@@ -296,6 +296,48 @@ export function renderContent(node: FormNode): ReactNode {
         </div>
       )
     }
+    case 'DataGrid': {
+      const cols = strings(p.columns)
+      return (
+        <div className="cmp cmp-datagrid">
+          {p.showHeader !== false && (
+            <div className="cmp-thead">
+              {cols.map((c, i) => (
+                <span key={i}>{c}</span>
+              ))}
+            </div>
+          )}
+          {p.filterable === true && <div className="cmp-grid-filter">🔍 filtros</div>}
+          <div className="cmp-grid-empty">{str(p.emptyMessage) || 'Sem dados'}</div>
+          {p.pagination === true && <div className="cmp-grid-pager">« ‹ Página 1 de 1 › »</div>}
+        </div>
+      )
+    }
+    case 'ListView':
+      return (
+        <div className="cmp cmp-input cmp-listview">
+          {strings(p.items).length === 0 && <div className="cmp-placeholder">{str(p.emptyMessage)}</div>}
+          {strings(p.items).map((item, i) => {
+            const split = item.indexOf('|')
+            const title = split < 0 ? item : item.slice(0, split)
+            const detail = split < 0 ? '' : item.slice(split + 1)
+            return (
+              <div key={i} className={`cmp-lv-item${p.selectedIndex === i ? ' on' : ''}`} style={{ minHeight: Number(p.itemHeight ?? 40) }}>
+                <b>{title.trim()}</b>
+                {detail.trim() && <small>{detail.trim()}</small>}
+              </div>
+            )
+          })}
+        </div>
+      )
+    case 'LogViewer':
+      return (
+        <div className="cmp cmp-log">
+          <div className="cmp-log-line">{p.showTimestamp !== false && '10:00:01 '}INFO&nbsp; Mensagem de exemplo</div>
+          <div className="cmp-log-line warning">{p.showTimestamp !== false && '10:00:05 '}AVISO Atenção</div>
+          <div className="cmp-log-line error">{p.showTimestamp !== false && '10:00:09 '}ERRO&nbsp; Algo falhou</div>
+        </div>
+      )
     default:
       return <div className="cmp cmp-unknown">? {node.type}</div>
   }

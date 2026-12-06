@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any, Callable
 if TYPE_CHECKING:
     from .runtime import Runtime
 
+from . import dataview  # noqa: E402
 from . import mask as masks  # noqa: E402
 from . import validation  # noqa: E402
 from .registry import ALIASES, EVENTS, METHODS, SELECTED_ITEM, SPECS, defaults, list_props  # noqa: E402  (tabelas vêm do registro)
@@ -66,6 +67,17 @@ class Event:
 
     def __repr__(self) -> str:
         return f"<Event {self.name} de {self.sender._id} {self.args}>"
+
+
+class _DualError:
+    """`error` é a mensagem de erro dos campos com validação (texto) e o método `error(texto)` do LogViewer."""
+
+    def __get__(self, obj: "Component | None", owner: Any = None) -> Any:
+        if obj is None:
+            return self
+        if "error" in obj._props:
+            return obj._props["error"]
+        return obj._log_error
 
 
 class Component:
@@ -500,6 +512,14 @@ class Component:
 
     def select(self, item: Any) -> None:
         self._require("select")
+        if self._type == "ListView":  # ListView: pelo número do item
+            items = self._props.get("items", [])
+            if isinstance(item, bool) or not isinstance(item, int) or not 0 <= item < len(items):
+                raise IndexError(f"'{self._id}' não tem o item {item!r}: ele vai de 0 a {len(items) - 1}.")
+            multiple = self._props.get("selectionMode") == "multiple"
+            self._set("selectedIndex", item)
+            self._set("selectedIndexes", sorted({*self._props.get("selectedIndexes", []), item}) if multiple else [item])
+            return
         if item not in self._props.get("items", []):
             raise ValueError(f"'{item}' não está na lista de '{self._id}'.")
         chosen = self._chosen()
@@ -582,6 +602,216 @@ class Component:
         self._require("scroll_to_bottom")
         self.scroll_to(self._props.get("scrollX", 0) or 0, 10_000_000)  # a janela limita ao fim do conteúdo
 
+    error = _DualError()
+
+    # ----- grade de dados (DataGrid) -----
+    MAX_DATA_CHARS = 3_000_000  # acima disso a mensagem para a IDE não cabe (veja PROTOCOL.md)
+
+    def _rows(self) -> list[list[Any]]:
+        return [list(r) if isinstance(r, (list, tuple)) else [r] for r in (self._props.get("rows") or [])]
+
+    def _row_index(self, index: Any) -> int:
+        count = len(self._props.get("rows") or [])
+        if isinstance(index, bool) or not isinstance(index, int):
+            raise TypeError(f"o número da linha deve ser um inteiro (recebeu {index!r}).")
+        if not 0 <= index < count:
+            raise IndexError(f"'{self._id}' não tem a linha {index}: ela vai de 0 a {count - 1}." if count else f"'{self._id}' não tem linhas.")
+        return index
+
+    def _column_index(self, column: Any) -> int:
+        columns = [str(c) for c in (self._props.get("columns") or [])]
+        if isinstance(column, str):
+            if column not in columns:
+                raise ValueError(f"não há a coluna '{column}'. Colunas: {', '.join(columns)}.")
+            return columns.index(column)
+        if isinstance(column, bool) or not isinstance(column, int) or not 0 <= column < len(columns):
+            raise IndexError(f"coluna inválida {column!r}: use o número (0 a {len(columns) - 1}) ou o título.")
+        return column
+
+    def set_data(self, rows: Any) -> None:
+        self._require("set_data")
+        import json
+
+        try:
+            data = [list(r) if isinstance(r, (list, tuple)) else [r] for r in rows]
+        except TypeError:
+            raise TypeError("set_data espera uma lista de linhas (cada linha é uma lista de valores).") from None
+        if len(json.dumps(data, default=str)) > self.MAX_DATA_CHARS:
+            raise ValueError("dados demais para uma grade (mais de ~3 MB): filtre antes ou envie só uma parte.")
+        self._set("rows", data)
+        self._set("selectedIndexes", [])
+        self._set("page", 0)
+
+    def update_row(self, index: Any, row: Any) -> None:
+        self._require("update_row")
+        i = self._row_index(index)
+        rows = self._rows()
+        rows[i] = list(row)
+        self._set("rows", rows)
+
+    def remove_row(self, index: Any) -> None:
+        self._require("remove_row")
+        i = self._row_index(index)
+        rows = self._rows()
+        del rows[i]
+        self._set("rows", rows)
+        # As linhas depois da removida sobem uma posição; a removida sai da seleção.
+        chosen = [j - 1 if j > i else j for j in self._props.get("selectedIndexes", []) if j != i]
+        self._set("selectedIndexes", chosen)
+
+    def get_row(self, index: Any) -> list[Any]:
+        self._require("get_row")
+        return self._rows()[self._row_index(index)]
+
+    def get_cell(self, row: Any, column: Any) -> Any:
+        self._require("get_cell")
+        r = self._rows()[self._row_index(row)]
+        c = self._column_index(column)
+        return r[c] if c < len(r) else None
+
+    def set_cell(self, row: Any, column: Any, value: Any) -> None:
+        self._require("set_cell")
+        i, c = self._row_index(row), self._column_index(column)
+        rows = self._rows()
+        rows[i] = rows[i] + [None] * (c + 1 - len(rows[i]))
+        rows[i][c] = value
+        self._set("rows", rows)
+
+    def sort_by(self, column: Any, descending: Any = False) -> None:
+        self._require("sort_by")
+        self._set("sortColumn", self._column_index(column))
+        self._set("sortDescending", bool(descending))
+        self._set("page", 0)
+
+    def filter(self, column: Any, text: Any) -> None:
+        self._require("filter")
+        key = "*" if column is None else str(self._column_index(column))
+        filters = dict(self._props.get("filters") or {})
+        value = "" if text is None else str(text)
+        if value == "":
+            filters.pop(key, None)
+        else:
+            filters[key] = value
+        self._set("filters", filters)
+        self._set("page", 0)
+
+    def clear_filters(self) -> None:
+        self._require("clear_filters")
+        self._set("filters", {})
+        self._set("page", 0)
+
+    def _view(self) -> list[int]:
+        return dataview.view_indexes(self._rows(), int(self._props.get("sortColumn", -1)), bool(self._props.get("sortDescending")), dict(self._props.get("filters") or {}))
+
+    def get_visible_data(self) -> list[list[Any]]:
+        self._require("get_visible_data")
+        rows = self._rows()
+        return [rows[i] for i in self._view()]
+
+    def select_row(self, index: Any) -> None:
+        self._require("select_row")
+        self._set("selectedIndexes", [] if index is None else [self._row_index(index)])
+
+    def get_selected_rows(self) -> list[int]:
+        self._require("get_selected_rows")
+        count = len(self._props.get("rows") or [])
+        return [i for i in self._props.get("selectedIndexes", []) if isinstance(i, int) and 0 <= i < count]
+
+    def get_selected_data(self) -> list[list[Any]]:
+        self._require("get_selected_data")
+        rows = self._rows()
+        return [rows[i] for i in self.get_selected_rows()]
+
+    def get_page_count(self) -> int:
+        self._require("get_page_count")
+        if self._props.get("pagination") is not True:
+            return 1
+        return dataview.page_count(len(self._view()), int(self._props.get("pageSize", 20) or 20))
+
+    def set_page(self, page: Any) -> None:
+        self._require("set_page")
+        if isinstance(page, bool) or not isinstance(page, int):
+            raise TypeError(f"o número da página deve ser um inteiro (recebeu {page!r}).")
+        last = self.get_page_count() - 1
+        if not 0 <= page <= last:
+            raise IndexError(f"'{self._id}' não tem a página {page}: ela vai de 0 a {last}.")
+        self._set("page", page)
+
+    def export_csv(self, path: Any, everything: Any = False) -> int:
+        self._require("export_csv")
+        rows = self._rows() if everything else [self._rows()[i] for i in self._view()]
+        return dataview.write_csv(path, [str(c) for c in (self._props.get("columns") or [])], rows)
+
+    # ----- lista com detalhe (ListView) -----
+    def set_items(self, items: Any) -> None:
+        self._require("set_items")
+        data = [str(i) for i in items]
+        self._set("items", data)
+        self._set("selectedIndex", -1)
+        self._set("selectedIndexes", [])
+
+    def get_selected_item(self) -> Any:
+        self._require("get_selected_item")
+        items, index = self._props.get("items", []), self._props.get("selectedIndex", -1)
+        return items[index] if isinstance(index, int) and 0 <= index < len(items) else None
+
+    def refresh(self) -> None:
+        self._require("refresh")
+        self._runtime.flush()
+
+    # ----- registro de mensagens (LogViewer) -----
+    _LEVELS = ("info", "warning", "error")
+
+    def append(self, text: Any, level: Any = "info") -> None:
+        self._require("append")
+        import datetime
+
+        if level not in self._LEVELS:
+            raise ValueError(f"nível inválido {level!r}: use info, warning ou error.")
+        now = datetime.datetime.now()
+        entry = {"time": now.strftime("%H:%M:%S"), "at": now.isoformat(timespec="seconds"), "level": level, "text": str(text)}
+        limit = max(10, int(self._props.get("maxEntries", 500) or 500))
+        self._set("entries", [*(self._props.get("entries") or []), entry][-limit:])
+
+    def info(self, text: Any) -> None:
+        self._require("info")
+        self.append(text, "info")
+
+    def warning(self, text: Any) -> None:
+        self._require("warning")
+        self.append(text, "warning")
+
+    def _log_error(self, text: Any) -> None:
+        self._require("error")
+        self.append(text, "error")
+
+    def filter_level(self, level: Any) -> None:
+        self._require("filter_level")
+        if level not in ("all", *self._LEVELS):
+            raise ValueError(f"nível inválido {level!r}: use all, info, warning ou error.")
+        self._set("filterLevel", level)
+
+    def scroll_to_end(self) -> None:
+        self._require("scroll_to_end")
+        self._runtime.flush()
+        self._runtime.send({"type": "command", "id": self._id, "name": "scroll", "x": 0, "y": 10_000_000})
+
+    def export(self, path: Any) -> int:
+        self._require("export")
+        entries = list(self._props.get("entries") or [])
+        if isinstance(path, str) and path.lower().endswith(".csv"):
+            return dataview.write_csv(path, ["Data e hora", "Nível", "Mensagem"], [[e.get("at", ""), e.get("level", ""), e.get("text", "")] for e in entries])
+        if not isinstance(path, str) or not path.strip():
+            raise ValueError("informe o caminho do arquivo (ex.: \"log.txt\").")
+        import os
+
+        if not os.path.isdir(os.path.dirname(os.path.abspath(path))):
+            raise ValueError(f"a pasta '{os.path.dirname(os.path.abspath(path))}' não existe.")
+        with open(path, "w", encoding="utf-8") as f:
+            for e in entries:
+                f.write(f"{e.get('at', '')} [{str(e.get('level', '')).upper()}] {e.get('text', '')}\n")
+        return len(entries)
+
     # ----- métodos de listas (ComboBox, ListBox, RadioGroup, Tabs, Table) -----
     def _require(self, method: str) -> None:
         """O registro diz quais métodos cada tipo tem: os outros dão um erro claro."""
@@ -631,6 +861,13 @@ class Component:
             self._set("selectedItems", [])
         if "paths" in self._props:
             self._set("paths", [])
+        if "entries" in self._props:  # LogViewer
+            self._set("entries", [])
+            return
+        if "selectedIndexes" in self._props:
+            self._set("selectedIndexes", [])
+        if "page" in self._props:
+            self._set("page", 0)
         if not any(k in self._props for k in ("items", "tabs", "rows")):
             self._set("value", "")
             return

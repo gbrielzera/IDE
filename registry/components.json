@@ -71,12 +71,12 @@
     },
     "clear": {
       "detail": "clear()",
-      "doc": "Limpa: remove todos os itens (listas e tabelas), esvazia o valor (campos) ou desfaz as escolhas (arquivos, seleções).",
+      "doc": "Limpa: remove todos os itens ou linhas (listas e tabelas), esvazia o valor (campos), desfaz as escolhas (arquivos, seleções) ou apaga as mensagens (LogViewer).",
       "insert": "clear()"
     },
     "add_row": {
       "detail": "add_row(linha)",
-      "doc": "Acrescenta uma linha (lista de valores).",
+      "doc": "Acrescenta uma linha (lista de valores) ao fim da tabela ou da grade de dados.",
       "insert": "add_row($0)"
     },
     "show": {
@@ -265,8 +265,8 @@
       "insert": "get_raw_value()"
     },
     "select": {
-      "detail": "select(item)",
-      "doc": "Marca um item da lista (ele precisa existir; respeita o máximo de escolhas).",
+      "detail": "select(item ou número)",
+      "doc": "MultiSelect: marca o item (ele precisa existir; respeita o máximo de escolhas). ListView: seleciona o item pelo número (o primeiro é 0).",
       "insert": "select($0)"
     },
     "deselect": {
@@ -338,6 +338,136 @@
       "detail": "scroll_to_bottom()",
       "doc": "Rola até o fim do conteúdo.",
       "insert": "scroll_to_bottom()"
+    },
+    "set_data": {
+      "detail": "set_data(linhas)",
+      "doc": "Troca todos os dados da grade por uma lista de linhas (cada linha é uma lista de valores). Limpa a seleção e volta à 1ª página.",
+      "insert": "set_data($0)"
+    },
+    "update_row": {
+      "detail": "update_row(índice, linha)",
+      "doc": "Troca o conteúdo de uma linha (o índice é o da lista de dados, não o da tela ordenada ou filtrada).",
+      "insert": "update_row($0)"
+    },
+    "remove_row": {
+      "detail": "remove_row(índice)",
+      "doc": "Remove a linha de número `índice` dos dados.",
+      "insert": "remove_row($0)"
+    },
+    "get_row": {
+      "detail": "get_row(índice)",
+      "doc": "A linha de número `índice` dos dados, como lista.",
+      "insert": "get_row($0)"
+    },
+    "get_cell": {
+      "detail": "get_cell(linha, coluna)",
+      "doc": "O valor de uma célula (números começam em 0).",
+      "insert": "get_cell($0)"
+    },
+    "set_cell": {
+      "detail": "set_cell(linha, coluna, valor)",
+      "doc": "Muda o valor de uma célula.",
+      "insert": "set_cell($0)"
+    },
+    "sort_by": {
+      "detail": "sort_by(coluna, decrescente=False)",
+      "doc": "Ordena a exibição pela coluna (número ou título). Números vêm como números; o resto, como texto sem diferenciar maiúsculas; vazios ficam no fim. Os dados não mudam de lugar.",
+      "insert": "sort_by($0)"
+    },
+    "filter": {
+      "detail": "filter(coluna, texto)",
+      "doc": "Mostra só as linhas cuja coluna contém o texto (sem diferenciar maiúsculas). Coluna None procura em todas. Os dados continuam intactos.",
+      "insert": "filter($0)"
+    },
+    "clear_filters": {
+      "detail": "clear_filters()",
+      "doc": "Tira todos os filtros.",
+      "insert": "clear_filters()"
+    },
+    "select_row": {
+      "detail": "select_row(índice)",
+      "doc": "Seleciona a linha de número `índice` dos dados (None limpa a seleção).",
+      "insert": "select_row($0)"
+    },
+    "get_selected_rows": {
+      "detail": "get_selected_rows()",
+      "doc": "Lista com os números (nos dados) das linhas selecionadas.",
+      "insert": "get_selected_rows()"
+    },
+    "get_selected_data": {
+      "detail": "get_selected_data()",
+      "doc": "Lista com o conteúdo das linhas selecionadas.",
+      "insert": "get_selected_data()"
+    },
+    "get_visible_data": {
+      "detail": "get_visible_data()",
+      "doc": "Todas as linhas que passam nos filtros, na ordem escolhida (de todas as páginas).",
+      "insert": "get_visible_data()"
+    },
+    "export_csv": {
+      "detail": "export_csv(caminho, tudo=False)",
+      "doc": "Grava um arquivo CSV (abre no Excel). Por padrão só o que está visível (filtros e ordem); com tudo=True, todos os dados. Textos que começam com =, +, - ou @ ganham um apóstrofo para não virarem fórmula. Devolve quantas linhas gravou.",
+      "insert": "export_csv($0)"
+    },
+    "set_page": {
+      "detail": "set_page(página)",
+      "doc": "Vai para uma página (a primeira é 0).",
+      "insert": "set_page($0)"
+    },
+    "get_page_count": {
+      "detail": "get_page_count()",
+      "doc": "Quantas páginas existem com os filtros atuais.",
+      "insert": "get_page_count()"
+    },
+    "set_items": {
+      "detail": "set_items(lista)",
+      "doc": "Troca todos os itens da lista.",
+      "insert": "set_items($0)"
+    },
+    "get_selected_item": {
+      "detail": "get_selected_item()",
+      "doc": "O item selecionado (None se não há).",
+      "insert": "get_selected_item()"
+    },
+    "refresh": {
+      "detail": "refresh()",
+      "doc": "Pede para redesenhar o componente.",
+      "insert": "refresh()"
+    },
+    "append": {
+      "detail": "append(texto, nivel=\"info\")",
+      "doc": "Acrescenta uma mensagem ao log (nível info, warning ou error), com a hora de agora.",
+      "insert": "append($0)"
+    },
+    "info": {
+      "detail": "info(texto)",
+      "doc": "Acrescenta uma mensagem de informação.",
+      "insert": "info($0)"
+    },
+    "warning": {
+      "detail": "warning(texto)",
+      "doc": "Acrescenta um aviso.",
+      "insert": "warning($0)"
+    },
+    "error": {
+      "detail": "error(texto)",
+      "doc": "Acrescenta uma mensagem de erro.",
+      "insert": "error($0)"
+    },
+    "export": {
+      "detail": "export(caminho)",
+      "doc": "Grava as mensagens do log num arquivo (.txt, ou .csv se terminar em .csv). Devolve quantas mensagens gravou.",
+      "insert": "export($0)"
+    },
+    "scroll_to_end": {
+      "detail": "scroll_to_end()",
+      "doc": "Rola até a última mensagem.",
+      "insert": "scroll_to_end()"
+    },
+    "filter_level": {
+      "detail": "filter_level(nível)",
+      "doc": "Mostra só mensagens daquele nível para cima: all, info, warning ou error.",
+      "insert": "filter_level($0)"
     }
   },
   "components": [
@@ -3490,6 +3620,388 @@
         "resumo": "Várias seções empilhadas, cada uma com um cabeçalho que abre e fecha o conteúdo.",
         "paraQue": "Formulários longos divididos em partes (Dados pessoais, Endereço, Contato), mostrando só o que importa.",
         "exemplo": "form.acdCadastro.expand(1)      # abre a 2ª seção\nform.acdCadastro.collapse_all()"
+      }
+    },
+    {
+      "type": "DataGrid",
+      "label": "DataGrid",
+      "category": "Dados",
+      "width": 420,
+      "height": 220,
+      "props": [
+        {
+          "key": "columns",
+          "label": "Colunas",
+          "type": "items",
+          "default": [
+            "Coluna 1",
+            "Coluna 2",
+            "Coluna 3"
+          ]
+        },
+        {
+          "key": "showHeader",
+          "label": "Mostrar o cabeçalho",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "sortable",
+          "label": "Ordenar clicando no cabeçalho",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "filterable",
+          "label": "Campos de filtro",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "selectable",
+          "label": "Permitir selecionar",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "selectionMode",
+          "label": "Seleção",
+          "type": "enum",
+          "default": "single",
+          "options": [
+            "single",
+            "multiple"
+          ]
+        },
+        {
+          "key": "editable",
+          "label": "Editar as células (dois cliques)",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "pagination",
+          "label": "Dividir em páginas",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "pageSize",
+          "label": "Linhas por página",
+          "type": "number",
+          "default": 20,
+          "min": 1,
+          "max": 1000
+        },
+        {
+          "key": "emptyMessage",
+          "label": "Mensagem sem dados",
+          "type": "string",
+          "default": "Sem dados"
+        },
+        {
+          "key": "alternatingRows",
+          "label": "Linhas alternadas",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "showGridLines",
+          "label": "Linhas de grade",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "rows": [],
+        "selectedIndexes": [],
+        "sortColumn": -1,
+        "sortDescending": false,
+        "filters": {},
+        "page": 0
+      },
+      "events": [
+        {
+          "name": "selection_change",
+          "doc": "Quando a seleção muda (ev.indexes são os números nos dados, ev.rows o conteúdo)."
+        },
+        {
+          "name": "row_click",
+          "doc": "Quando o usuário clica numa linha (ev.index e ev.row)."
+        },
+        {
+          "name": "row_double_click",
+          "doc": "Quando o usuário dá dois cliques numa linha (ev.index e ev.row)."
+        },
+        {
+          "name": "cell_edit",
+          "doc": "Quando o usuário termina de editar uma célula (ev.row, ev.column e ev.value)."
+        },
+        {
+          "name": "sort",
+          "doc": "Quando o usuário muda a ordenação (ev.column e ev.descending; column -1 = sem ordem)."
+        },
+        {
+          "name": "filter",
+          "doc": "Quando o usuário termina de digitar um filtro (ev.column e ev.value)."
+        },
+        {
+          "name": "page_change",
+          "doc": "Quando a página muda (ev.page, começando em 0)."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
+        }
+      ],
+      "methods": [
+        "set_data",
+        "add_row",
+        "update_row",
+        "remove_row",
+        "get_row",
+        "get_cell",
+        "set_cell",
+        "clear",
+        "sort_by",
+        "filter",
+        "clear_filters",
+        "select_row",
+        "get_selected_rows",
+        "get_selected_data",
+        "get_visible_data",
+        "export_csv",
+        "set_page",
+        "get_page_count",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset",
+        "focus",
+        "blur"
+      ],
+      "help": {
+        "resumo": "Uma tabela de dados com ordenação, filtros, seleção, edição e páginas.",
+        "paraQue": "Listar clientes, pedidos, resultados de uma consulta: qualquer conjunto de linhas e colunas que o usuário precise explorar. Exporta para CSV (Excel).",
+        "exemplo": "form.dgClientes.set_data([[\"Ana\", 31], [\"Bruno\", 27]])\nform.dgClientes.sort_by(1)\nform.dgClientes.export_csv(\"clientes.csv\")"
+      }
+    },
+    {
+      "type": "ListView",
+      "label": "ListView",
+      "category": "Dados",
+      "width": 240,
+      "height": 180,
+      "props": [
+        {
+          "key": "items",
+          "label": "Itens (use | para título | detalhe)",
+          "type": "items",
+          "default": [
+            "Primeiro | detalhe do primeiro",
+            "Segundo | detalhe do segundo",
+            "Terceiro"
+          ]
+        },
+        {
+          "key": "selectedIndex",
+          "label": "Índice selecionado",
+          "type": "number",
+          "default": -1,
+          "min": -1
+        },
+        {
+          "key": "selectionMode",
+          "label": "Seleção",
+          "type": "enum",
+          "default": "single",
+          "options": [
+            "single",
+            "multiple"
+          ]
+        },
+        {
+          "key": "itemHeight",
+          "label": "Altura de cada item",
+          "type": "number",
+          "default": 40,
+          "min": 20,
+          "max": 200
+        },
+        {
+          "key": "emptyMessage",
+          "label": "Mensagem sem itens",
+          "type": "string",
+          "default": "Lista vazia"
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "selectedIndexes": []
+      },
+      "selectedItem": true,
+      "events": [
+        {
+          "name": "change",
+          "doc": "Quando a seleção muda (ev.index, ev.value e ev.indexes)."
+        },
+        {
+          "name": "double_click",
+          "doc": "Quando o usuário dá dois cliques num item (ev.index e ev.value)."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
+        }
+      ],
+      "methods": [
+        "set_items",
+        "add_item",
+        "remove_item",
+        "remove_at",
+        "clear",
+        "select",
+        "get_selected_item",
+        "refresh",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset",
+        "focus",
+        "blur"
+      ],
+      "help": {
+        "resumo": "Uma lista de itens com título e detalhe, mais bonita que a lista simples.",
+        "paraQue": "Mensagens, contatos, tarefas: itens que merecem duas linhas. Escreva \"Título | detalhe\" em cada item.",
+        "exemplo": "form.lvTarefas.set_items([\"Comprar pão | até as 18h\", \"Pagar conta\"])\nprint(form.lvTarefas.get_selected_item())"
+      }
+    },
+    {
+      "type": "LogViewer",
+      "label": "LogViewer",
+      "category": "Dados",
+      "width": 360,
+      "height": 160,
+      "props": [
+        {
+          "key": "maxEntries",
+          "label": "Máximo de mensagens",
+          "type": "number",
+          "default": 500,
+          "min": 10,
+          "max": 10000
+        },
+        {
+          "key": "autoScroll",
+          "label": "Rolar para a última mensagem",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "showTimestamp",
+          "label": "Mostrar a hora",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "filterLevel",
+          "label": "Mostrar a partir do nível",
+          "type": "enum",
+          "default": "all",
+          "options": [
+            "all",
+            "info",
+            "warning",
+            "error"
+          ]
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "entries": []
+      },
+      "events": [
+        {
+          "name": "entry_click",
+          "doc": "Quando o usuário clica numa mensagem (ev.index, ev.text e ev.level)."
+        },
+        {
+          "name": "filter_change",
+          "doc": "Quando o usuário muda o filtro de nível pelo próprio componente (ev.level)."
+        }
+      ],
+      "methods": [
+        "append",
+        "info",
+        "warning",
+        "error",
+        "clear",
+        "export",
+        "scroll_to_end",
+        "filter_level",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset"
+      ],
+      "help": {
+        "resumo": "Uma janela de mensagens, como o console de um programa, com hora e cores por nível.",
+        "paraQue": "Acompanhar o que o programa está fazendo (importações, envios, erros) sem abrir o Console da IDE.",
+        "exemplo": "form.logAtividade.info(\"Importação iniciada\")\nform.logAtividade.error(\"Falhou a linha 7\")\nform.logAtividade.export(\"log.txt\")"
       }
     }
   ]

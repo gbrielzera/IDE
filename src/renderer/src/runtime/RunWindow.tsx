@@ -7,6 +7,7 @@ import { CATALOG_BY_TYPE } from '../components/catalog'
 import { activeTab, isSectioned, layoutOf } from '../core/props'
 import { accordionBands, expandedOf, initialExpanded, sectionTitles, toggledExpanded } from '../components/accordion'
 import { formatMasked, rawMasked } from '../components/mask'
+import { DataGridView, ListViewControl, LogViewControl } from './DataControls'
 import { ALERT_ICON, clamp, formatNumber, num, percentOf, rangeOf, safeUrl, toggleText } from '../components/numeric'
 import { insetTop } from '../core/tree'
 
@@ -655,6 +656,12 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
         </div>
       )
     }
+    case 'DataGrid':
+      return <DataGridView id={id} p={p} disabled={disabled} change={change} fire={fire} />
+    case 'ListView':
+      return <ListViewControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
+    case 'LogViewer':
+      return <LogViewControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
     default:
       return <div className="r-unknown">? {node.type}</div>
   }

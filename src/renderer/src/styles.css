@@ -2169,3 +2169,221 @@ body:has(.fatal-error) {
 .cmp-acc-head {
   pointer-events: auto; /* único trecho do Accordion que recebe clique no editor: escolhe a seção em edição */
 }
+
+/* ---------- V0.5: dados ---------- */
+.cmp-datagrid,
+.r-grid {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--c-bg, #fff);
+  border: 1px solid;
+  border-color: var(--f-sh) var(--f-hl) var(--f-hl) var(--f-sh);
+  font-size: var(--c-size, 12px);
+  color: var(--c-color, var(--f-text));
+  overflow: hidden;
+}
+.cmp-grid-filter,
+.cmp-grid-pager {
+  padding: 1px 6px;
+  color: var(--f-dk);
+  border-bottom: 1px solid var(--f-sh);
+  font-size: 11px;
+}
+.cmp-grid-pager {
+  margin-top: auto;
+  border-top: 1px solid var(--f-sh);
+  border-bottom: none;
+  text-align: center;
+}
+.cmp-grid-empty {
+  padding: 8px;
+  color: var(--f-dk);
+  text-align: center;
+}
+.r-grid-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+.r-grid table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.r-grid th,
+.r-grid td {
+  padding: 2px 8px;
+  text-align: left;
+  white-space: nowrap;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.r-grid th {
+  position: sticky;
+  top: 0;
+  background: var(--f-face);
+  font-weight: bold;
+  border-bottom: 1px solid var(--f-sh);
+  user-select: none;
+}
+.r-grid-filters th {
+  top: 22px;
+  padding: 1px 2px;
+  font-weight: normal;
+}
+.r-grid-filters input {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 40px;
+  font-size: 11px;
+}
+.r-grid th.sortable {
+  cursor: pointer;
+}
+.r-grid td.num {
+  text-align: right;
+}
+.r-grid:not(.no-lines) td {
+  border-bottom: 1px solid #e0dfd8;
+  border-right: 1px solid #ecebe4;
+}
+.r-grid.zebra tbody tr:nth-child(even) {
+  background: rgba(0, 0, 0, 0.035);
+}
+.r-grid tbody tr {
+  cursor: default;
+}
+.r-grid tbody tr.on {
+  background: #adbfd5;
+  color: #1c2430;
+}
+.r-cell-edit {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 0 2px;
+}
+.r-grid-empty {
+  padding: 10px;
+  text-align: center;
+  color: var(--f-dk);
+}
+.r-grid-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 2px 4px;
+  border-top: 1px solid var(--f-sh);
+  background: var(--f-face);
+  font-size: 11px;
+}
+.r-grid-pager button {
+  min-height: 0;
+  padding: 0 8px;
+}
+.cmp-listview,
+.r-listview {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+  background: var(--c-bg, #fff);
+  color: var(--c-color, var(--f-text));
+  font-size: var(--c-size, 12px);
+}
+.r-listview {
+  border: 1px solid var(--f-sh);
+}
+.cmp-lv-item,
+.r-lv-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  padding: 3px 10px;
+  border-bottom: 1px solid #e0dfd8;
+}
+.cmp-lv-item small,
+.r-lv-detail {
+  color: var(--f-dk);
+  font-size: 0.85em;
+}
+.cmp-lv-item.on,
+.r-lv-item.on {
+  background: #adbfd5;
+  color: #1c2430;
+}
+.r-lv-item {
+  cursor: pointer;
+}
+.r-lv-empty {
+  padding: 10px;
+  color: var(--f-dk);
+  text-align: center;
+}
+.cmp-log,
+.r-log {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--c-bg, #1e1f22);
+  color: var(--c-color, #d7d7d0);
+  font-family: 'Lucida Console', Consolas, monospace;
+  font-size: var(--c-size, 12px);
+}
+.cmp-log {
+  padding: 4px 8px;
+}
+.cmp-log-line.warning,
+.r-log-line.warning {
+  color: #e0b84f;
+}
+.cmp-log-line.error,
+.r-log-line.error {
+  color: #f08a80;
+}
+.r-log-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px;
+  background: #2b2c30;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  font-size: 11px;
+}
+.r-log-count {
+  color: #9a9a92;
+}
+.r-log-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 6px;
+}
+.r-log-line {
+  display: flex;
+  gap: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  cursor: default;
+}
+.r-log-time {
+  color: #8f8f88;
+  flex: none;
+}
+.r-log-level {
+  flex: none;
+  min-width: 56px;
+  font-weight: bold;
+}

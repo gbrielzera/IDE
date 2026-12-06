@@ -154,6 +154,20 @@ export const GUIDES: Guide[] = [
     ]
   },
   {
+    id: 'dados',
+    titulo: 'Dados: DataGrid, ListView e LogViewer',
+    blocos: [
+      { tipo: 'li', texto: 'DataGrid: tabela de dados. Dê os títulos em "Colunas" e carregue os dados pelo código com set_data([["Ana", 31], ["Bruno", 27]]). O usuário ordena clicando no cabeçalho (1º clique crescente, 2º decrescente, 3º sem ordem), filtra nos campos de filtro, muda de página e edita células com dois cliques (se ligado).' },
+      { tipo: 'li', texto: 'As linhas são sempre identificadas pelo número nos DADOS (a primeira é 0), mesmo com a tela ordenada ou filtrada: get_selected_rows() e os eventos trazem esses números. Ordenar e filtrar só mudam o que aparece; os dados não saem do lugar.' },
+      { tipo: 'li', texto: 'Ordem: números como números; o resto como texto, sem diferenciar maiúsculas; vazios sempre no fim. Para ordenar "10" depois de "9", guarde números, não textos.' },
+      { tipo: 'li', texto: 'export_csv("clientes.csv") grava o que está visível (filtros e ordem); export_csv("todos.csv", True) grava tudo. O arquivo abre no Excel (separador ; e acentos certos). Textos que começam com =, +, - ou @ ganham um apóstrofo na frente para não virarem fórmula.' },
+      { tipo: 'li', texto: 'Limite: a grade aceita até uns 3 MB de dados de uma vez. Com mais que isso, filtre antes ou mostre só uma parte.' },
+      { tipo: 'li', texto: 'ListView: itens de duas linhas. Escreva "Título | detalhe" em cada item. Aceita seleção única ou múltipla (Ctrl). select(1) escolhe pelo número; on_change e on_double_click avisam.' },
+      { tipo: 'li', texto: 'LogViewer: uma janela de mensagens com hora e cor por nível. info(), warning(), error() e append(texto, nivel) acrescentam; passando do máximo as mais antigas saem. O usuário filtra por nível; export("log.txt") grava (ou .csv).' },
+      { tipo: 'code', texto: 'form.dgClientes.set_data(buscar_clientes())\nform.dgClientes.sort_by("Nome")\nform.dgClientes.filter("Cidade", "sao")\nprint(form.dgClientes.get_selected_data())\nform.dgClientes.export_csv("clientes.csv")' }
+    ]
+  },
+  {
     id: 'validacao',
     titulo: 'Validação de campos',
     blocos: [
@@ -255,6 +269,7 @@ export const NOVIDADES: Novidade[] = [
   {
     titulo: 'Versão atual',
     itens: [
+      'Dados: DataGrid (ordenar, filtrar, paginar, editar, exportar CSV), ListView e LogViewer.',
       'Eventos input, focus e blur. Atenção: em campos de texto, senha e máscara, on_change agora só dispara quando o usuário termina de editar; para reagir a cada tecla use on_input.',
       'Accordion (seções que abrem e fecham) e ScrollArea (área com rolagem).',
       'Oito componentes novos: TimePicker, DateTimePicker, MaskedField (máscara), MultiSelect, ColorPicker, FilePicker (janela de arquivos do sistema), Grid (organiza em colunas) e NavigationPanel (menu lateral).',

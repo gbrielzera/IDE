@@ -46,6 +46,9 @@ def comps() -> dict:
         "acd": {"type": "Accordion", "props": {**COMMON, "sections": ["A", "B", "C"], "selectedIndex": 0, "sectionHeight": 100, "allowMultiple": False, "defaultExpanded": "first", "expandedIndexes": None}},
         "acm": {"type": "Accordion", "props": {**COMMON, "sections": ["A", "B", "C"], "selectedIndex": 0, "sectionHeight": 100, "allowMultiple": True, "defaultExpanded": "all", "expandedIndexes": None}},
         "scr": {"type": "ScrollArea", "props": {**COMMON, "contentWidth": 400, "contentHeight": 400, "horizontalScroll": True, "verticalScroll": True, "smoothScroll": False, "scrollX": 5, "scrollY": 0}},
+        "dg": {"type": "DataGrid", "props": {**COMMON, "columns": ["Nome", "Idade"], "pagination": True, "pageSize": 2, "rows": [], "selectedIndexes": [], "sortColumn": -1, "sortDescending": False, "filters": {}, "page": 0}},
+        "lv": {"type": "ListView", "props": {**COMMON, "items": ["a | 1", "b", "c"], "selectedIndex": -1, "selectionMode": "single", "selectedIndexes": []}},
+        "lg": {"type": "LogViewer", "props": {**COMMON, "maxEntries": 10, "entries": [], "filterLevel": "all"}},
         "crd": {"type": "Card", "props": {**COMMON, "title": "t", "subtitle": "", "collapsible": True, "collapsed": False}},
     }
 
@@ -305,7 +308,7 @@ class ErrorsTest(unittest.TestCase):
         h.load("""
             nome = "txtNome"
             form[nome].value = "via colchetes"
-            assert "btnOk" in form and "x" not in form and len(form) == 27
+            assert "btnOk" in form and "x" not in form and len(form) == 30
         """)
         self.assertEqual(h.errors(), [])
         self.assertEqual(h.of("patch")[0]["changes"][0]["value"], "via colchetes")
@@ -535,7 +538,7 @@ class RegistryTest(unittest.TestCase):
         from vform_runtime.components import Component
 
         for name in registry.DATA["methods"]:
-            self.assertTrue(callable(getattr(Component, name, None)), f"Component.{name} não existe")
+            self.assertIn(name, dir(Component), f"Component.{name} não existe")  # `error` é um descritor (propriedade nos campos, método no LogViewer)
         for comp_type, methods in registry.METHODS.items():
             self.assertLessEqual(methods, set(registry.DATA["methods"]), comp_type)
 
@@ -1139,3 +1142,190 @@ class AccordionScrollTest(unittest.TestCase):
             h = Harness()
             h.load(bad)
             self.assertEqual(len(h.errors()), 1, bad)
+
+
+class DataViewVectorsTest(unittest.TestCase):
+    """Os mesmos casos de tests/fixtures/dataview_vectors.json valem para o TypeScript (dataview.test.ts)."""
+
+    def test_vetores_compartilhados(self) -> None:
+        from vform_runtime import dataview
+
+        data = json.loads((Path(__file__).resolve().parent.parent / "fixtures" / "dataview_vectors.json").read_text(encoding="utf-8"))
+        for i, v in enumerate(data["views"]):
+            self.assertEqual(dataview.view_indexes(data["rows"], v["sort"], v["desc"], v["filters"]), v["out"], f"visão {i}")
+        for v in data["pages"]:
+            self.assertEqual(dataview.page_count(v["total"], v["size"]), v["count"], v)
+        for value, text in data["cells"]:
+            self.assertEqual(dataview.cell_text(value), text, value)
+
+    def test_csv_seguro_e_com_bom(self) -> None:
+        import tempfile
+        from vform_runtime import dataview
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "dados.csv")
+            n = dataview.write_csv(path, ["Nome", "Obs"], [["Ana", "=1+1"], ["Bruno; Jr", "ação"], ["C", "@cmd"], ["D", None]])
+            self.assertEqual(n, 4)
+            raw = Path(path).read_bytes()
+            self.assertTrue(raw.startswith(b"\xef\xbb\xbf"))  # BOM: o Excel acerta os acentos
+            text = raw.decode("utf-8-sig")
+            self.assertIn("Nome;Obs", text)
+            self.assertIn("Ana;'=1+1", text)  # fórmula neutralizada
+            self.assertIn('"Bruno; Jr";ação', text)  # separador dentro do texto vai entre aspas
+            self.assertIn("C;'@cmd", text)
+            with self.assertRaises(ValueError):
+                dataview.write_csv(os.path.join(tmp, "nao_existe", "x.csv"), None, [])
+            with self.assertRaises(ValueError):
+                dataview.write_csv("", None, [])
+
+
+class DataComponentsTest(unittest.TestCase):
+    def last(self, h: Harness) -> dict:
+        return {(c["id"], c["prop"]): c["value"] for m in h.of("patch") for c in m["changes"]}
+
+    DATA = '[["Bruno", 27], ["ana", 31], ["Carla", None], ["Davi", 5], ["Érica", 100]]'
+
+    def test_set_data_e_leitura(self) -> None:
+        h = Harness()
+        h.load(f"""
+            form.dg.set_data({self.DATA})
+            assert form.dg.get_row(1) == ["ana", 31]
+            assert form.dg.get_cell(0, "Idade") == 27
+            form.dg.set_cell(2, 1, 40)
+            form.dg.update_row(0, ["Bia", 1])
+            assert form.dg.rows[0] == ["Bia", 1] and form.dg.get_cell(2, 1) == 40
+            form.dg.add_row(["Zé", 9])
+            assert len(form.dg.rows) == 6
+        """)
+        self.assertEqual(h.errors(), [])
+
+    def test_ordenar_filtrar_paginar(self) -> None:
+        h = Harness()
+        h.load(f"""
+            form.dg.set_data({self.DATA})
+            form.dg.sort_by("Nome")
+            assert [r[0] for r in form.dg.get_visible_data()] == ["ana", "Bruno", "Carla", "Davi", "Érica"]
+            form.dg.sort_by(1, True)
+            assert [r[1] for r in form.dg.get_visible_data()] == [100, 31, 27, 5, None]   # vazios no fim
+            form.dg.filter("Nome", "A")
+            assert [r[0] for r in form.dg.get_visible_data()] == ["Érica", "ana", "Davi", "Carla"]   # com "a", na ordem pela idade (decrescente)
+            assert form.dg.get_page_count() == 2          # 4 linhas, 2 por página
+            form.dg.set_page(1)
+            form.dg.filter("Nome", "")                     # sem filtro
+            assert form.dg.page == 0                        # mudar o filtro volta à 1ª página
+            form.dg.filter(None, "bruno")
+            assert len(form.dg.get_visible_data()) == 1
+            form.dg.clear_filters()
+            assert form.dg.get_page_count() == 3
+        """)
+        self.assertEqual(h.errors(), [])
+
+    def test_selecao_e_remocao_corrigem_os_indices(self) -> None:
+        h = Harness()
+        h.load(f"""
+            form.dg.set_data({self.DATA})
+            form.dg.select_row(3)
+            assert form.dg.get_selected_rows() == [3] and form.dg.get_selected_data() == [["Davi", 5]]
+            form.dg.remove_row(1)                          # as de baixo sobem
+            assert form.dg.get_selected_rows() == [2]
+            form.dg.remove_row(2)                          # a selecionada saiu
+            assert form.dg.get_selected_rows() == []
+            form.dg.select_row(None)
+            form.dg.clear()
+            assert form.dg.rows == [] and form.dg.page == 0
+        """)
+        self.assertEqual(h.errors(), [])
+
+    def test_erros_claros(self) -> None:
+        for code, word in (
+            ("form.dg.get_row(0)", "não tem linhas"),
+            ("form.dg.set_data(5)", "lista de linhas"),
+            ("form.dg.sort_by('Nada')", "não há a coluna"),
+            ("form.dg.sort_by(9)", "coluna inválida"),
+            ("form.dg.set_page(3)", "não tem a página"),
+            ("form.dg.set_page('a')", "inteiro"),
+        ):
+            h = Harness()
+            h.load(code)
+            self.assertIn(word, h.errors()[0]["text"], code)
+
+    def test_exportar_csv_do_que_esta_visivel_ou_de_tudo(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            visivel = os.path.join(tmp, "v.csv").replace(os.sep, "/")
+            tudo = os.path.join(tmp, "t.csv").replace(os.sep, "/")
+            h = Harness()
+            h.load(f"""
+                form.dg.set_data({self.DATA})
+                form.dg.filter("Nome", "a")
+                form.dg.sort_by("Nome")
+                assert form.dg.export_csv("{visivel}") == 4
+                assert form.dg.export_csv("{tudo}", True) == 5
+            """)
+            self.assertEqual(h.errors(), [])
+            linhas = Path(visivel).read_text(encoding="utf-8-sig").splitlines()
+            self.assertEqual(linhas, ["Nome;Idade", "ana;31", "Carla;", "Davi;5", "Érica;100"])
+            self.assertEqual(len(Path(tudo).read_text(encoding="utf-8-sig").splitlines()), 6)
+
+    def test_listview(self) -> None:
+        h = Harness()
+        h.load("""
+            assert form.lv.get_selected_item() is None
+            form.lv.select(1)
+            assert form.lv.get_selected_item() == "b" and form.lv.selected_item == "b"
+            form.lv.set_items(["x | y", "z"])
+            assert form.lv.selected_index == -1 and form.lv.items == ["x | y", "z"]
+            form.lv.add_item("w")
+            form.lv.clear()
+            assert form.lv.items == []
+        """)
+        self.assertEqual(h.errors(), [])
+        h = Harness()
+        h.load("form.lv.select(9)")
+        self.assertIn("não tem o item 9", h.errors()[0]["text"])
+
+    def test_logviewer(self) -> None:
+        h = Harness()
+        h.load("""
+            form.lg.info("começou")
+            form.lg.warning("cuidado")
+            form.lg.error("quebrou")
+            assert [e["level"] for e in form.lg.entries] == ["info", "warning", "error"]
+            assert len(form.lg.entries[0]["time"]) == 8
+            for i in range(20):
+                form.lg.append(f"linha {i}")
+            assert len(form.lg.entries) == 10           # máximo de mensagens
+            assert form.lg.entries[-1]["text"] == "linha 19"
+            form.lg.filter_level("error")
+            form.lg.clear()
+            assert form.lg.entries == []
+        """)
+        self.assertEqual(h.errors(), [])
+        h = Harness()
+        h.load("form.lg.append('x', 'grave')")
+        self.assertIn("nível inválido", h.errors()[0]["text"])
+
+    def test_error_continua_sendo_a_mensagem_dos_campos_com_validacao(self) -> None:
+        h = Harness()
+        h.load("assert form.ema.error == ''\nform.ema.set_error('x')\nassert form.ema.error == 'x'")
+        self.assertEqual(h.errors(), [])
+
+    def test_logviewer_exporta_txt_e_csv(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            txt = os.path.join(tmp, "l.txt").replace(os.sep, "/")
+            csv_ = os.path.join(tmp, "l.csv").replace(os.sep, "/")
+            h = Harness()
+            h.load(f"""
+                form.lg.info("a")
+                form.lg.error("=cmd")
+                assert form.lg.export("{txt}") == 2
+                assert form.lg.export("{csv_}") == 2
+                form.lg.scroll_to_end()
+            """)
+            self.assertEqual(h.errors(), [])
+            self.assertIn("[ERROR] =cmd", Path(txt).read_text(encoding="utf-8"))
+            self.assertIn("'=cmd", Path(csv_).read_text(encoding="utf-8-sig"))  # fórmula neutralizada
+            self.assertEqual(h.of("command")[-1]["name"], "scroll")
