@@ -1,6 +1,6 @@
 // Verificação leve do script: avisa de IDs e propriedades que não existem (antes de executar).
 import type { FormDocument } from '@shared/project'
-import { APP_MEMBERS, componentMembers, membersOf, typeOfId } from './pyapi'
+import { APP_MEMBERS, componentMembers, FORM_MEMBER_NAMES, membersOf, typeOfId } from './pyapi'
 
 export interface Diagnostic {
   /** Linha (base 1) e colunas (base 1, fim exclusivo) do trecho com problema. */
@@ -104,7 +104,7 @@ export function lintScript(script: string, doc: FormDocument | null): Diagnostic
     for (const m of line.matchAll(/(?<![\p{L}\p{N}_.])form\.([\p{L}\p{N}_]+)(?:\.([\p{L}\p{N}_]+))?/gu)) {
       const id = m[1]
       const idStart = m.index + 'form.'.length
-      if (id === 'on_load') continue
+      if (FORM_MEMBER_NAMES.includes(id)) continue
       const type = typeOfId(doc, id)
       if (!type) {
         out.push({

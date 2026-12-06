@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useReducer, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useReducer, useRef, useState } from 'react'
 import type { FormNode } from '@shared/project'
 import type { RunChange, RunComponent, RunInit } from '@shared/run'
 import { childBoxStyle, childrenLayerStyle } from '../components/layoutStyle'
@@ -459,7 +459,7 @@ function NumberInput(props: { text: string; min: number; max: number; step: numb
 }
 
 function RunNode({ node, parent }: { node: FormNode; parent: FormNode | null }): React.JSX.Element | null {
-  const { state } = useContext(RunContext)
+  const { state, fire } = useContext(RunContext)
   const p = state[node.id]
   if (!p) return null
   // Os componentes enxergam o estado atual (não o do arquivo): é ele que muda em execução.
@@ -481,10 +481,22 @@ function RunNode({ node, parent }: { node: FormNode; parent: FormNode | null }):
       : (node.children ?? [])
 
   return (
-    <div className="run-node" data-run-id={node.id} style={style} title={typeof p.tooltip === 'string' && p.tooltip ? p.tooltip : undefined}>
-      <div className="run-ctl" style={appearanceStyle(self)}>
+    <div
+      className="run-node"
+      data-run-id={node.id}
+      onBlur={(e) => {
+        // Saiu do campo: se ele valida ao sair, pede a verificação ao Python.
+        if (p.validateOnBlur !== false && 'validateOnBlur' in p && !e.currentTarget.contains(e.relatedTarget as Node | null)) fire(node.id, '_validate')
+      }}
+      style={style} title={typeof p.tooltip === 'string' && p.tooltip ? p.tooltip : undefined}>
+      <div className={`run-ctl${typeof p.error === 'string' && p.error ? ' has-error' : ''}`} style={appearanceStyle(self)}>
         <Control node={node} p={p} />
       </div>
+      {typeof p.error === 'string' && p.error && (
+        <div className="r-error" role="alert" data-testid={`error-${node.id}`}>
+          {p.error}
+        </div>
+      )}
       {node.children && !collapsed && (
         <div className="run-children" style={childrenLayerStyle(self)}>
           {children.map((child) => (
@@ -501,6 +513,9 @@ export function RunApp(): React.JSX.Element {
   const [init, setInit] = useState<RunInit | null>(null)
   const [missing, setMissing] = useState(false)
   const [state, dispatch] = useReducer(reducer, {})
+  /** Quais campos validam ao mudar / ao sair (vem do estado atual; o Python faz a verificação). */
+  const validateOn = useRef<Record<string, { change: boolean; blur: boolean }>>({})
+  validateOn.current = Object.fromEntries(Object.entries(state).map(([id, p]) => [id, { change: p.validateOnChange === true, blur: p.validateOnBlur !== false && 'validateOnBlur' in p }]))
 
   useEffect(() => {
     const api = window.vform.run
@@ -546,6 +561,7 @@ export function RunApp(): React.JSX.Element {
     dispatch({ type: 'set', changes: [{ id, prop, value }] })
     window.vform.run.send({ type: 'sync', id, prop, value }) // antes do evento: o handler já vê o valor novo
     if (event) window.vform.run.send({ type: 'event', id, name: event.name, args: event.args })
+    if (event && validateOn.current[id]?.change) window.vform.run.send({ type: 'event', id, name: '_validate' })
   }, [])
 
   if (missing) return <p className="run-error">Esta janela não tem uma execução associada.</p>

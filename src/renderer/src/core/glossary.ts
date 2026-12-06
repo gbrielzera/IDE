@@ -139,6 +139,20 @@ export const GUIDES: Guide[] = [
     ]
   },
   {
+    id: 'validacao',
+    titulo: 'Validação de campos',
+    blocos: [
+      { tipo: 'p', texto: 'Campos de texto, senha, data, caixa de seleção, grupo de opções e caixa de marcar podem conferir o que o usuário digitou. A mensagem de erro aparece junto do campo, em vermelho.' },
+      { tipo: 'li', texto: 'No painel Propriedades: Obrigatório, Mínimo/Máximo de caracteres, Regra pronta (e-mail, endereço web, inteiro, número ou só dígitos), Padrão (expressão regular), Mensagem de erro e quando validar (ao mudar e/ou ao sair do campo).' },
+      { tipo: 'li', texto: 'Campo vazio e opcional nunca dá erro. As regras são só estas, nenhum código é executado a partir do arquivo do formulário.' },
+      { tipo: 'li', texto: 'No código: form.txtEmail.validate() confere e mostra o erro; is_valid() só diz se está certo; set_error("texto") e clear_error() mexem na mensagem; set_required(True) liga a obrigatoriedade.' },
+      { tipo: 'li', texto: 'form.validate() confere todos os campos visíveis e habilitados, mostra os erros e leva o cursor ao primeiro com problema. form.is_valid() só responde; form.clear_errors() limpa as mensagens.' },
+      { tipo: 'li', texto: 'O evento on_invalid avisa quando a validação de um campo falha (ev.message traz o texto).' },
+      { tipo: 'code', texto: '@form.btnEnviar.on_click\ndef enviar():\    if form.validate():\n        app.show_message("Enviado!")' },
+      { tipo: 'p', texto: 'Cuidado: um padrão (expressão regular) muito complicado pode demorar; os padrões têm no máximo 200 caracteres e só os 10 mil primeiros caracteres do texto são conferidos.' }
+    ]
+  },
+  {
     id: 'executar',
     titulo: 'Executar e pré-visualização ao vivo',
     blocos: [
@@ -211,6 +225,7 @@ export const NOVIDADES: Novidade[] = [
   {
     titulo: 'Versão atual',
     itens: [
+      'Validação nativa: Obrigatório, tamanhos, regras prontas e padrão, com o erro junto do campo; validate(), is_valid(), set_error(), clear_error(), set_required(), form.validate() e o evento invalid.',
       'Componentes novos mais completos: prefixo/sufixo e sem negativos no NumericField, limite de caracteres na senha, botões Hoje e limpar na data, orientação vertical, textos do interruptor, aviso que pode ser fechado, Card e GroupBox que recolhem, e os eventos release, dismiss, collapse, expand e complete.',
       'Dez componentes novos: NumericField, PasswordField, DatePicker, Slider, ToggleSwitch, ProgressBar, Alert, Link, Card e GroupBox. A lista de componentes agora é agrupada por categoria.',
       'API comum de componentes: show/hide, enable/disable, focus/blur, set_tooltip, set_position, set_size e reset, declaradas no registro por tipo.',

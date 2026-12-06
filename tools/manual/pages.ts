@@ -101,7 +101,8 @@ function apiBody(): string {
     '<h2>app — a janela em execução</h2>',
     rows(APP_MEMBERS.map((m) => ({ ...m, detail: m.kind === 'method' ? m.detail : m.name })), 'app.'),
     '<h2>form — a tela</h2>',
-    rows(FORM_EXTRAS, '@form.'),
+    rows(FORM_EXTRAS.filter((m) => m.kind === 'event'), '@form.'),
+    rows(FORM_EXTRAS.filter((m) => m.kind === 'method'), ''),
     '<p>Os componentes são acessados por ID: <code>form.meuId.propriedade</code>. Cada tipo de componente tem sua página com as propriedades, eventos e ações.</p>'
   ].join('\n')
 }

@@ -165,6 +165,12 @@ class Runtime:
     def _event(self, message: dict[str, Any]) -> None:
         comp = self._component(message.get("id"))
         name = str(message.get("name"))
+        if comp is not None and name == "_validate":
+            # Pedido da janela (o campo mudou ou perdeu o foco): valida e mostra o erro, sem handler do usuário no meio.
+            if comp._validates():
+                self._guard(comp.validate)
+            self.flush()
+            return
         if comp is None or name not in EVENTS.get(comp.type, ()):
             return
         event = Event(comp, name, message.get("args") or {})

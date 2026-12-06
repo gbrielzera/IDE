@@ -101,8 +101,14 @@ export const APP_MEMBERS: Member[] = [
 ]
 
 export const FORM_EXTRAS: Member[] = [
-  { name: 'on_load', kind: 'event', detail: 'evento (decorador)', doc: 'Roda quando o formulário termina de carregar.' }
+  { name: 'on_load', kind: 'event', detail: 'evento (decorador)', doc: 'Roda quando o formulário termina de carregar.' },
+  { name: 'validate', kind: 'method', detail: 'form.validate()', doc: 'Valida todos os campos visíveis e habilitados, mostra os erros e leva o foco ao primeiro com problema. Devolve True se está tudo certo.', insert: 'validate()' },
+  { name: 'is_valid', kind: 'method', detail: 'form.is_valid()', doc: 'Diz se todos os campos passam nas regras, sem mostrar erros.', insert: 'is_valid()' },
+  { name: 'clear_errors', kind: 'method', detail: 'form.clear_errors()', doc: 'Tira a mensagem de erro de todos os campos.', insert: 'clear_errors()' }
 ]
+
+/** Nomes de `form.` que são métodos/eventos da própria tela (não são IDs de componentes). */
+export const FORM_MEMBER_NAMES: string[] = FORM_EXTRAS.map((m) => m.name)
 
 /** Componentes do formulário como membros de `form.`. */
 export function componentMembers(doc: FormDocument | null): Member[] {

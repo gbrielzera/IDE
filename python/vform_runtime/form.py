@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, Callable, Iterator
 
 from .components import Component
+from .registry import METHODS
 
 if TYPE_CHECKING:
     from .runtime import Runtime
@@ -22,6 +23,35 @@ class Form:
         """Decorador: `@form.on_load` roda quando o formulário termina de carregar."""
         self._on_load.append(fn)
         return fn
+
+    def validate(self) -> bool:
+        """Valida todos os campos visíveis e habilitados. Mostra os erros e leva o foco ao primeiro campo com problema."""
+        first: Component | None = None
+        ok = True
+        for comp in self._components.values():
+            if not comp._validates() or comp._props.get("visible") is False or comp._props.get("enabled") is False:
+                continue
+            if not comp.validate():
+                ok = False
+                if first is None:
+                    first = comp
+        if first is not None and "focus" in METHODS.get(first.type, ()):
+            first.focus()
+        return ok
+
+    def is_valid(self) -> bool:
+        """True se todos os campos visíveis e habilitados passam nas regras (não mostra erros)."""
+        return all(
+            c.is_valid()
+            for c in self._components.values()
+            if c._validates() and c._props.get("visible") is not False and c._props.get("enabled") is not False
+        )
+
+    def clear_errors(self) -> None:
+        """Tira a mensagem de erro de todos os campos."""
+        for comp in self._components.values():
+            if comp._validates():
+                comp.clear_error()
 
     def _unknown(self, name: str) -> AttributeError:
         ids = ", ".join(sorted(self._components)) or "(o formulário não tem componentes)"
@@ -57,7 +87,7 @@ class Form:
         return len(self._components)
 
     def __dir__(self) -> list[str]:
-        return sorted([*self._components, "on_load"])
+        return sorted([*self._components, "on_load", "validate", "is_valid", "clear_errors"])
 
 
 class App:

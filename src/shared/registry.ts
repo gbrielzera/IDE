@@ -47,6 +47,8 @@ export interface ComponentSpec {
   runtimeProps?: Record<string, unknown>
   /** Apelidos no script: `{ text: 'value' }` faz `form.x.text` valer `form.x.value`. */
   aliases?: Record<string, string>
+  /** Tem validação nativa (`required`, `validate()`, `is_valid()`, `set_error()`...). */
+  validates?: boolean
   /** Tem `selected_item` (o item selecionado), derivado de `items` + `selectedIndex`. */
   selectedItem?: boolean
   events: EventSpec[]

@@ -12,7 +12,8 @@ from typing import TYPE_CHECKING, Any, Callable
 if TYPE_CHECKING:
     from .runtime import Runtime
 
-from .registry import ALIASES, EVENTS, METHODS, SELECTED_ITEM, defaults, list_props  # noqa: E402  (tabelas vêm do registro)
+from . import validation  # noqa: E402
+from .registry import ALIASES, EVENTS, METHODS, SELECTED_ITEM, SPECS, defaults, list_props  # noqa: E402  (tabelas vêm do registro)
 
 
 def to_camel(name: str) -> str:
@@ -345,6 +346,39 @@ class Component:
         self._require("open")
         self._runtime.flush()
         self._runtime.send({"type": "open_url", "url": str(self._props.get("url", ""))})
+
+    # ----- validação nativa (só nos tipos que o registro marca com `validates`) -----
+    def _validates(self) -> bool:
+        return bool(SPECS.get(self._type, {}).get("validates"))
+
+    def _rule_error(self) -> str | None:
+        return validation.check(self._type, self._props)
+
+    def validate(self) -> bool:
+        """Confere as regras, mostra o erro junto do campo e devolve True se está tudo certo."""
+        self._require("validate")
+        message = self._rule_error()
+        self._set("error", message or "")
+        if message:
+            self._runtime.emit(self, "invalid", {"message": message})
+        return message is None
+
+    def is_valid(self) -> bool:
+        """Diz se o campo passa nas regras, sem mostrar nem apagar nenhum erro."""
+        self._require("is_valid")
+        return self._rule_error() is None
+
+    def set_error(self, message: Any) -> None:
+        self._require("set_error")
+        self._set("error", "" if message is None else str(message))
+
+    def clear_error(self) -> None:
+        self._require("clear_error")
+        self._set("error", "")
+
+    def set_required(self, required: Any) -> None:
+        self._require("set_required")
+        self._set("required", bool(required))
 
     # ----- métodos de listas (ComboBox, ListBox, RadioGroup, Tabs, Table) -----
     def _require(self, method: str) -> None:

@@ -10,7 +10,7 @@ const PY_KEYWORDS = [
  * Nomes que o script já usa: `form` é o objeto do formulário e `on_load` é o decorador dele
  * (`form.on_load`), então nenhum componente pode ter esses nomes.
  */
-const RESERVED = new Set([...PY_KEYWORDS, 'form', 'on_load'])
+const RESERVED = new Set([...PY_KEYWORDS, 'form', 'on_load', 'validate', 'is_valid', 'clear_errors'])
 
 const IDENTIFIER = /^[\p{L}_][\p{L}\p{N}_]*$/u
 

@@ -208,6 +208,31 @@
       "detail": "stop_indeterminate()",
       "doc": "Desliga a animação e volta a mostrar o valor.",
       "insert": "stop_indeterminate()"
+    },
+    "validate": {
+      "detail": "validate()",
+      "doc": "Confere as regras do campo (obrigatório, tamanho, regra pronta, padrão). Mostra o erro junto do campo e devolve True se está tudo certo.",
+      "insert": "validate()"
+    },
+    "is_valid": {
+      "detail": "is_valid()",
+      "doc": "Diz se o campo passa nas regras, sem mostrar erro nenhum.",
+      "insert": "is_valid()"
+    },
+    "set_error": {
+      "detail": "set_error(mensagem)",
+      "doc": "Mostra uma mensagem de erro junto do campo (ela some em clear_error() ou na próxima validação que passar).",
+      "insert": "set_error($0)"
+    },
+    "clear_error": {
+      "detail": "clear_error()",
+      "doc": "Tira a mensagem de erro do campo.",
+      "insert": "clear_error()"
+    },
+    "set_required": {
+      "detail": "set_required(obrigatório)",
+      "doc": "Liga (True) ou desliga (False) a obrigatoriedade do campo.",
+      "insert": "set_required($0)"
     }
   },
   "components": [
@@ -294,6 +319,66 @@
           "label": "Somente leitura",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "required",
+          "label": "Obrigatório",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "errorMessage",
+          "label": "Mensagem de erro (vazio = a padrão)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "validateOnChange",
+          "label": "Validar a cada mudança",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "validateOnBlur",
+          "label": "Validar ao sair do campo",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "minLength",
+          "label": "Mínimo de caracteres",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "key": "maxLength",
+          "label": "Máximo de caracteres (0 = sem limite)",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "key": "validation",
+          "label": "Regra pronta",
+          "type": "enum",
+          "default": "none",
+          "options": [
+            "none",
+            "email",
+            "url",
+            "integer",
+            "number",
+            "digits"
+          ]
+        },
+        {
+          "key": "pattern",
+          "label": "Padrão (expressão regular)",
+          "type": "string",
+          "default": ""
         }
       ],
       "common": [
@@ -313,6 +398,10 @@
         {
           "name": "change",
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "invalid",
+          "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
         }
       ],
       "methods": [
@@ -328,12 +417,21 @@
         "set_size",
         "reset",
         "focus",
-        "blur"
+        "blur",
+        "validate",
+        "is_valid",
+        "set_error",
+        "clear_error",
+        "set_required"
       ],
       "help": {
         "resumo": "Uma caixinha onde o usuário digita uma linha de texto.",
         "paraQue": "Pedir nome, e-mail, número... qualquer resposta curta.",
         "exemplo": "nome = form.txtNome.value"
+      },
+      "validates": true,
+      "runtimeProps": {
+        "error": ""
       }
     },
     {
@@ -354,6 +452,66 @@
           "label": "Somente leitura",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "required",
+          "label": "Obrigatório",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "errorMessage",
+          "label": "Mensagem de erro (vazio = a padrão)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "validateOnChange",
+          "label": "Validar a cada mudança",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "validateOnBlur",
+          "label": "Validar ao sair do campo",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "minLength",
+          "label": "Mínimo de caracteres",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "key": "maxLength",
+          "label": "Máximo de caracteres (0 = sem limite)",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "key": "validation",
+          "label": "Regra pronta",
+          "type": "enum",
+          "default": "none",
+          "options": [
+            "none",
+            "email",
+            "url",
+            "integer",
+            "number",
+            "digits"
+          ]
+        },
+        {
+          "key": "pattern",
+          "label": "Padrão (expressão regular)",
+          "type": "string",
+          "default": ""
         }
       ],
       "common": [
@@ -373,6 +531,10 @@
         {
           "name": "change",
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "invalid",
+          "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
         }
       ],
       "methods": [
@@ -388,12 +550,21 @@
         "set_size",
         "reset",
         "focus",
-        "blur"
+        "blur",
+        "validate",
+        "is_valid",
+        "set_error",
+        "clear_error",
+        "set_required"
       ],
       "help": {
         "resumo": "Uma caixa grande para digitar vários parágrafos.",
         "paraQue": "Observações, comentários, textos longos.",
         "exemplo": "form.txtObs.value = \"Texto com\\nvárias linhas\""
+      },
+      "validates": true,
+      "runtimeProps": {
+        "error": ""
       }
     },
     {
@@ -464,6 +635,30 @@
           "label": "Marcado",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "required",
+          "label": "Obrigatório",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "errorMessage",
+          "label": "Mensagem de erro (vazio = a padrão)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "validateOnChange",
+          "label": "Validar a cada mudança",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "validateOnBlur",
+          "label": "Validar ao sair do campo",
+          "type": "boolean",
+          "default": true
         }
       ],
       "common": [
@@ -480,6 +675,10 @@
         {
           "name": "change",
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "invalid",
+          "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
         }
       ],
       "methods": [
@@ -494,12 +693,21 @@
         "set_size",
         "reset",
         "focus",
-        "blur"
+        "blur",
+        "validate",
+        "is_valid",
+        "set_error",
+        "clear_error",
+        "set_required"
       ],
       "help": {
         "resumo": "Uma caixinha de marcar, com duas respostas: marcada ou não.",
         "paraQue": "Opções de sim/não, como \"Lembrar de mim\".",
         "exemplo": "if form.chkLembrar.checked:\n    print(\"marcado\")"
+      },
+      "validates": true,
+      "runtimeProps": {
+        "error": ""
       }
     },
     {
@@ -524,6 +732,30 @@
           "type": "number",
           "default": 0,
           "min": -1
+        },
+        {
+          "key": "required",
+          "label": "Obrigatório",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "errorMessage",
+          "label": "Mensagem de erro (vazio = a padrão)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "validateOnChange",
+          "label": "Validar a cada mudança",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "validateOnBlur",
+          "label": "Validar ao sair do campo",
+          "type": "boolean",
+          "default": true
         }
       ],
       "common": [
@@ -541,6 +773,10 @@
         {
           "name": "change",
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "invalid",
+          "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
         }
       ],
       "methods": [
@@ -559,12 +795,21 @@
         "set_size",
         "reset",
         "focus",
-        "blur"
+        "blur",
+        "validate",
+        "is_valid",
+        "set_error",
+        "clear_error",
+        "set_required"
       ],
       "help": {
         "resumo": "Um grupo de bolinhas em que só uma pode ser escolhida.",
         "paraQue": "Escolher uma opção entre poucas, como o estado civil.",
         "exemplo": "escolhida = form.rgSexo.selected_item"
+      },
+      "validates": true,
+      "runtimeProps": {
+        "error": ""
       }
     },
     {
@@ -589,6 +834,30 @@
           "type": "number",
           "default": -1,
           "min": -1
+        },
+        {
+          "key": "required",
+          "label": "Obrigatório",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "errorMessage",
+          "label": "Mensagem de erro (vazio = a padrão)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "validateOnChange",
+          "label": "Validar a cada mudança",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "validateOnBlur",
+          "label": "Validar ao sair do campo",
+          "type": "boolean",
+          "default": true
         }
       ],
       "common": [
@@ -606,6 +875,10 @@
         {
           "name": "change",
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "invalid",
+          "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
         }
       ],
       "methods": [
@@ -624,12 +897,21 @@
         "set_size",
         "reset",
         "focus",
-        "blur"
+        "blur",
+        "validate",
+        "is_valid",
+        "set_error",
+        "clear_error",
+        "set_required"
       ],
       "help": {
         "resumo": "Uma lista que se abre ao clicar, para escolher um item.",
         "paraQue": "Escolher uma opção entre muitas, ocupando pouco espaço (UF, cidade).",
         "exemplo": "form.cbUF.add_item(\"SP\")\nprint(form.cbUF.selected_item)"
+      },
+      "validates": true,
+      "runtimeProps": {
+        "error": ""
       }
     },
     {
@@ -1114,6 +1396,44 @@
           "default": 0,
           "min": 0,
           "max": 10000
+        },
+        {
+          "key": "required",
+          "label": "Obrigatório",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "errorMessage",
+          "label": "Mensagem de erro (vazio = a padrão)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "validateOnChange",
+          "label": "Validar a cada mudança",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "validateOnBlur",
+          "label": "Validar ao sair do campo",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "minLength",
+          "label": "Mínimo de caracteres",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "key": "pattern",
+          "label": "Padrão (expressão regular)",
+          "type": "string",
+          "default": ""
         }
       ],
       "common": [
@@ -1127,7 +1447,8 @@
         "tooltip"
       ],
       "runtimeProps": {
-        "revealed": false
+        "revealed": false,
+        "error": ""
       },
       "aliases": {
         "text": "value"
@@ -1136,6 +1457,10 @@
         {
           "name": "change",
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "invalid",
+          "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
         }
       ],
       "methods": [
@@ -1153,13 +1478,19 @@
         "set_size",
         "reset",
         "focus",
-        "blur"
+        "blur",
+        "validate",
+        "is_valid",
+        "set_error",
+        "clear_error",
+        "set_required"
       ],
       "help": {
         "resumo": "Um campo de texto que esconde o que é digitado, para senhas.",
         "paraQue": "Telas de login e qualquer dado que não deve aparecer na tela.",
         "exemplo": "if form.pwdSenha.value == \"1234\":\n    app.show_message(\"Bem-vindo!\")"
-      }
+      },
+      "validates": true
     },
     {
       "type": "DatePicker",
@@ -1197,6 +1528,30 @@
           "label": "Botão \"Hoje\"",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "required",
+          "label": "Obrigatório",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "errorMessage",
+          "label": "Mensagem de erro (vazio = a padrão)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "validateOnChange",
+          "label": "Validar a cada mudança",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "validateOnBlur",
+          "label": "Validar ao sair do campo",
+          "type": "boolean",
+          "default": true
         }
       ],
       "common": [
@@ -1213,6 +1568,10 @@
         {
           "name": "change",
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "invalid",
+          "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
         }
       ],
       "methods": [
@@ -1229,12 +1588,21 @@
         "set_size",
         "reset",
         "focus",
-        "blur"
+        "blur",
+        "validate",
+        "is_valid",
+        "set_error",
+        "clear_error",
+        "set_required"
       ],
       "help": {
         "resumo": "Um campo para escolher uma data num calendário.",
         "paraQue": "Data de nascimento, prazo, agendamento. O valor é um texto no formato AAAA-MM-DD.",
         "exemplo": "form.dtNasc.set_today()\nprint(form.dtNasc.value)   # 2026-01-31"
+      },
+      "validates": true,
+      "runtimeProps": {
+        "error": ""
       }
     },
     {

@@ -34,6 +34,8 @@ def comps() -> dict:
         "dt": {"type": "DatePicker", "props": {**COMMON, "value": "2020-01-01", "minDate": "", "maxDate": ""}},
         "pwd": {"type": "PasswordField", "props": {**COMMON, "value": "abc", "placeholder": "", "showToggle": False, "readOnly": False, "revealed": False}},
         "lnk": {"type": "Link", "props": {**COMMON, "text": "site", "url": "https://exemplo.org/"}},
+        "ema": {"type": "TextField", "props": {**COMMON, "value": "", "placeholder": "", "readOnly": False, "required": True, "minLength": 0, "maxLength": 0, "validation": "email", "pattern": "", "errorMessage": "", "validateOnChange": False, "validateOnBlur": True, "error": ""}},
+        "chkAceito": {"type": "CheckBox", "props": {**COMMON, "text": "li", "checked": False, "required": True, "errorMessage": "", "validateOnChange": False, "validateOnBlur": True, "error": ""}},
         "crd": {"type": "Card", "props": {**COMMON, "title": "t", "subtitle": "", "collapsible": True, "collapsed": False}},
     }
 
@@ -293,7 +295,7 @@ class ErrorsTest(unittest.TestCase):
         h.load("""
             nome = "txtNome"
             form[nome].value = "via colchetes"
-            assert "btnOk" in form and "x" not in form and len(form) == 15
+            assert "btnOk" in form and "x" not in form and len(form) == 17
         """)
         self.assertEqual(h.errors(), [])
         self.assertEqual(h.of("patch")[0]["changes"][0]["value"], "via colchetes")
@@ -754,3 +756,123 @@ class V03PropsTest(unittest.TestCase):
             form.num.decrement(100)
         """)
         self.assertEqual(self.last(h)[("num", "value")], 0)
+
+
+class ValidationTest(unittest.TestCase):
+    def last(self, h: Harness) -> dict:
+        return {(c["id"], c["prop"]): c["value"] for m in h.of("patch") for c in m["changes"]}
+
+    def test_regras_basicas_do_modulo(self) -> None:
+        from vform_runtime.validation import check
+
+        base = {"required": False, "minLength": 0, "maxLength": 0, "validation": "none", "pattern": "", "errorMessage": ""}
+        tf = lambda **kw: check("TextField", {**base, **kw})  # noqa: E731
+        self.assertIsNone(tf(value=""))  # vazio e opcional
+        self.assertIn("obrigatório", tf(value="  ", required=True))
+        self.assertIn("pelo menos 3", tf(value="ab", minLength=3))
+        self.assertIn("no máximo 3", tf(value="abcd", maxLength=3))
+        self.assertIsNone(tf(value="abc", minLength=3, maxLength=3))
+        for rule, good, bad in (
+            ("email", "ana@exemplo.com", "ana@"),
+            ("url", "https://a.com/x", "ftp://a.com"),
+            ("integer", "-42", "4.2"),
+            ("number", "4,5", "4,5,6"),
+            ("digits", "0123", "12a"),
+        ):
+            self.assertIsNone(tf(value=good, validation=rule), rule)
+            self.assertIsNotNone(tf(value=bad, validation=rule), rule)
+        self.assertIsNone(tf(value="AB-123", pattern="[A-Z]{2}-\d{3}"))
+        self.assertIn("formato", tf(value="AB-12", pattern="[A-Z]{2}-\d{3}"))
+
+    def test_mensagem_propria_substitui_a_padrao(self) -> None:
+        from vform_runtime.validation import check
+
+        self.assertEqual(check("TextField", {"value": "x", "validation": "email", "errorMessage": " Ops "}), "Ops")
+
+    def test_padrao_invalido_ou_enorme_nao_derruba(self) -> None:
+        from vform_runtime.validation import check
+
+        self.assertIn("inválido", check("TextField", {"value": "x", "pattern": "("}))
+        self.assertIn("longo demais", check("TextField", {"value": "x", "pattern": "a" * 300}))
+        self.assertIn("longo demais", check("TextField", {"value": "x" * 20000}))
+
+    def test_combo_radio_checkbox_e_data(self) -> None:
+        from vform_runtime.validation import check
+
+        self.assertIn("Selecione", check("ComboBox", {"required": True, "items": ["a"], "selectedIndex": -1}))
+        self.assertIsNone(check("ComboBox", {"required": True, "items": ["a"], "selectedIndex": 0}))
+        self.assertIn("Marque", check("CheckBox", {"required": True, "checked": False}))
+        self.assertIsNone(check("CheckBox", {"required": False, "checked": False}))
+        self.assertIn("2020-01-01", check("DatePicker", {"value": "2019-12-31", "minDate": "2020-01-01"}))
+        self.assertIn("2020-12-31", check("DatePicker", {"value": "2021-01-01", "maxDate": "2020-12-31"}))
+
+    def test_validate_mostra_o_erro_dispara_invalid_e_devolve_bool(self) -> None:
+        h = Harness()
+        h.load("""
+            vistos = []
+
+            @form.ema.on_invalid
+            def ruim(ev):
+                vistos.append(ev.message)
+
+            assert form.ema.validate() is False
+            form.ema.value = "ana@exemplo.com"
+            assert form.ema.validate() is True
+            assert vistos == ["Este campo é obrigatório."], vistos
+        """)
+        self.assertEqual(h.errors(), [])
+        self.assertEqual(self.last(h)[("ema", "error")], "")  # a última validação passou
+
+    def test_is_valid_nao_mexe_na_tela(self) -> None:
+        h = Harness()
+        h.load("assert form.ema.is_valid() is False")
+        self.assertEqual(h.errors(), [])
+        self.assertNotIn(("ema", "error"), self.last(h))
+
+    def test_set_error_clear_error_e_set_required(self) -> None:
+        h = Harness()
+        h.load("""
+            form.ema.set_error("Já existe")
+            assert form.ema.error == "Já existe"
+            form.ema.clear_error()
+            form.ema.set_required(False)
+            assert form.ema.validate() is True   # vazio e agora opcional
+        """)
+        self.assertEqual(h.errors(), [])
+
+    def test_form_validate_valida_tudo_e_leva_o_foco_ao_primeiro_erro(self) -> None:
+        h = Harness()
+        h.load("""
+            resultado = form.validate()
+            assert resultado is False
+            assert form.is_valid() is False
+            form.clear_errors()
+            assert form.ema.error == "" and form.chkAceito.error == ""
+        """)
+        self.assertEqual(h.errors(), [])
+        self.assertEqual(h.of("command")[0], {"type": "command", "id": "ema", "name": "focus"})
+
+    def test_form_validate_ignora_campos_ocultos_e_desabilitados(self) -> None:
+        h = Harness()
+        h.load("""
+            form.ema.hide()
+            form.chkAceito.disable()
+            assert form.validate() is True
+        """)
+        self.assertEqual(h.errors(), [])
+
+    def test_pedido_de_validacao_da_janela(self) -> None:
+        h = Harness()
+        h.load("")
+        h.clear()
+        h.rt.handle({"type": "event", "id": "ema", "name": "_validate", "args": {}})
+        self.assertEqual(self.last(h)[("ema", "error")], "Este campo é obrigatório.")
+        h.clear()
+        h.sync("ema", "value", "ana@exemplo.com")
+        h.rt.handle({"type": "event", "id": "ema", "name": "_validate", "args": {}})
+        self.assertEqual(self.last(h)[("ema", "error")], "")
+
+    def test_tipos_sem_validacao_dao_erro_claro(self) -> None:
+        h = Harness()
+        h.load("form.btnOk.validate()")
+        self.assertIn("não tem o método 'validate'", h.errors()[0]["text"])
