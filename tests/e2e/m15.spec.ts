@@ -91,7 +91,7 @@ def say(texto):
 def hora(ev):
     say("hora " + ev.value)
 
-@form.mf.on_change
+@form.mf.on_input
 def mascara(ev):
     say("raw " + ev.raw)
 

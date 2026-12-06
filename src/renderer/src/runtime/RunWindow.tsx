@@ -3,11 +3,15 @@ import type { FormNode } from '@shared/project'
 import type { RunChange, RunComponent, RunInit } from '@shared/run'
 import { childBoxStyle, childrenLayerStyle } from '../components/layoutStyle'
 import { appearanceStyle } from '../components/render'
+import { CATALOG_BY_TYPE } from '../components/catalog'
 import { activeTab, isSectioned, layoutOf } from '../core/props'
 import { accordionBands, expandedOf, initialExpanded, sectionTitles, toggledExpanded } from '../components/accordion'
 import { formatMasked, rawMasked } from '../components/mask'
 import { ALERT_ICON, clamp, formatNumber, num, percentOf, rangeOf, safeUrl, toggleText } from '../components/numeric'
 import { insetTop } from '../core/tree'
+
+/** O tipo declara esse evento no registro? (só então a janela o envia ao Python) */
+const hasEvent = (type: string, name: string): boolean => CATALOG_BY_TYPE[type]?.events.some((e) => e.name === name) === true
 
 /** Propriedades atuais de cada componente: o "espelho" que a janela mostra. */
 type RunState = Record<string, Record<string, unknown>>
@@ -41,6 +45,35 @@ const RunContext = createContext<Ctx>(null as unknown as Ctx)
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : [])
 const str = (v: unknown): string => (typeof v === 'string' ? v : v == null ? '' : String(v))
 const JUSTIFY: Record<string, string> = { left: 'flex-start', center: 'center', right: 'flex-end' }
+
+/** Valor de cada campo de texto quando ele ganhou o foco: `change` só dispara se, ao sair, o valor for outro. */
+const focusValues = new Map<string, string>()
+
+/**
+ * Eventos de edição de um campo de texto: `input` a cada tecla (feito por quem chama, com `change()`), e `change`
+ * quando o usuário termina: sai do campo, ou aperta Enter (campos de uma linha), com o valor diferente do inicial.
+ */
+function commitHandlers(id: string, fire: Ctx['fire'], enter: boolean): {
+  onFocus(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>): void
+  onBlur(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>): void
+  onKeyDown?(e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>): void
+} {
+  const commit = (value: string): void => {
+    const before = focusValues.get(id)
+    if (before !== undefined && before !== value) {
+      focusValues.set(id, value)
+      fire(id, 'change', { value })
+    }
+  }
+  return {
+    onFocus: (e) => focusValues.set(id, e.target.value),
+    onBlur: (e) => {
+      commit(e.target.value)
+      focusValues.delete(id)
+    },
+    onKeyDown: enter ? (e) => e.key === 'Enter' && commit(e.currentTarget.value) : undefined
+  }
+}
 
 const PALETTE = ['#b3261e', '#e8710a', '#f2c200', '#2e7d32', '#1a73e8', '#41618a', '#7b3fa0', '#25251f']
 
@@ -111,7 +144,8 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
           placeholder={str(p.placeholder)}
           readOnly={p.readOnly === true}
           disabled={disabled}
-          onChange={(e) => change(id, 'value', e.target.value, { name: 'change', args: { value: e.target.value } })}
+          onChange={(e) => change(id, 'value', e.target.value, { name: 'input', args: { value: e.target.value } })}
+          {...commitHandlers(id, fire, true)}
         />
       )
     case 'TextArea':
@@ -121,7 +155,8 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
           value={str(p.value)}
           readOnly={p.readOnly === true}
           disabled={disabled}
-          onChange={(e) => change(id, 'value', e.target.value, { name: 'change', args: { value: e.target.value } })}
+          onChange={(e) => change(id, 'value', e.target.value, { name: 'input', args: { value: e.target.value } })}
+          {...commitHandlers(id, fire, false)}
         />
       )
     case 'CheckBox':
@@ -266,6 +301,7 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
             disabled={disabled}
             readOnly={p.readOnly === true}
             onCommit={set}
+            onInput={(value) => fire(id, 'input', { value })}
           />
           {str(p.suffix) && <span className="r-affix">{str(p.suffix)}</span>}
         </div>
@@ -284,7 +320,8 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
             readOnly={p.readOnly === true}
             disabled={disabled}
             autoComplete="off"
-            onChange={(e) => change(id, 'value', e.target.value, { name: 'change', args: {} })}
+            onChange={(e) => change(id, 'value', e.target.value, { name: 'input', args: { value: e.target.value } })}
+            {...commitHandlers(id, fire, true)}
           />
           {p.showToggle === true && (
             <button className="r-button r-eye" disabled={disabled} title={p.revealed === true ? 'Esconder' : 'Mostrar'} onClick={() => change(id, 'revealed', p.revealed !== true)}>
@@ -334,9 +371,16 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
             step={num(p.step, 1) > 0 ? num(p.step, 1) : 1}
             value={clamp(num(p.value), min, max)}
             disabled={disabled}
+            ref={(el) => {
+              // O "change" nativo de um range só dispara quando o usuário termina (solta o mouse, confirma com o teclado).
+              if (el && !el.dataset.commitBound) {
+                el.dataset.commitBound = '1'
+                el.addEventListener('change', () => fire(id, 'change', { value: Number(el.value) }))
+              }
+            }}
             onChange={(e) => {
               const value = Number(e.target.value)
-              change(id, 'value', value, { name: 'change', args: { value } })
+              change(id, 'value', value, { name: 'input', args: { value } })
             }}
             onPointerUp={release}
             onKeyUp={(e) => /^(Arrow|Page|Home|End)/.test(e.key) && release()}
@@ -516,8 +560,9 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
           disabled={disabled}
           onChange={(e) => {
             const value = formatMasked(str(p.mask), e.target.value)
-            change(id, 'value', value, { name: 'change', args: { value, raw: rawMasked(str(p.mask), value) } })
+            change(id, 'value', value, { name: 'input', args: { value, raw: rawMasked(str(p.mask), value) } })
           }}
+          {...commitHandlers(id, fire, true)}
         />
       )
     case 'MultiSelect': {
@@ -619,7 +664,7 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
  * Campo numérico: o texto fica livre enquanto se digita (dá para apagar e escrever "-") e só vira número,
  * já dentro da faixa, ao sair do campo, apertar Enter ou usar as setinhas.
  */
-function NumberInput(props: { text: string; min: number; max: number; step: number; placeholder?: string; disabled: boolean; readOnly: boolean; onCommit(value: number): void }): React.JSX.Element {
+function NumberInput(props: { text: string; min: number; max: number; step: number; placeholder?: string; disabled: boolean; readOnly: boolean; onCommit(value: number): void; onInput?(value: number): void }): React.JSX.Element {
   const [text, setText] = useState(props.text)
   useEffect(() => setText(props.text), [props.text]) // o valor mudou por fora (script, setinhas): mostra o novo
   const commit = (raw: string): void => {
@@ -647,6 +692,10 @@ function NumberInput(props: { text: string; min: number; max: number; step: numb
         // Setinhas e roda do mouse mudam o valor sem o campo "sair": confirma na hora.
         const native = e.nativeEvent as InputEvent
         if (native.inputType === undefined || native.inputType === 'insertReplacementText') commit(e.target.value)
+        else {
+          const typed = Number(e.target.value.replace(',', '.'))
+          if (e.target.value.trim() !== '' && Number.isFinite(typed)) props.onInput?.(typed)
+        }
       }}
       onBlur={(e) => commit(e.target.value)}
       onKeyDown={(e) => e.key === 'Enter' && commit((e.target as HTMLInputElement).value)}
@@ -706,9 +755,15 @@ function RunNode({ node, parent, offsetY = 0 }: { node: FormNode; parent: FormNo
     <div
       className="run-node"
       data-run-id={node.id}
+      onFocus={(e) => {
+        // Chegou no componente (vindo de fora dele): evento focus.
+        if (hasEvent(node.type, 'focus') && !e.currentTarget.contains(e.relatedTarget as Node | null)) fire(node.id, 'focus')
+      }}
       onBlur={(e) => {
-        // Saiu do campo: se ele valida ao sair, pede a verificação ao Python.
-        if (p.validateOnBlur !== false && 'validateOnBlur' in p && !e.currentTarget.contains(e.relatedTarget as Node | null)) fire(node.id, '_validate')
+        if (e.currentTarget.contains(e.relatedTarget as Node | null)) return // o foco só mudou de lugar dentro do componente
+        // Saiu do componente: evento blur e, se ele valida ao sair, pede a verificação ao Python.
+        if (hasEvent(node.type, 'blur')) fire(node.id, 'blur')
+        if (p.validateOnBlur !== false && 'validateOnBlur' in p) fire(node.id, '_validate')
       }}
       style={style}
       title={typeof p.tooltip === 'string' && p.tooltip ? p.tooltip : undefined}

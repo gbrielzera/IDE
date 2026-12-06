@@ -139,6 +139,21 @@ export const GUIDES: Guide[] = [
     ]
   },
   {
+    id: 'eventos',
+    titulo: 'Eventos: click, input, change, focus e blur',
+    blocos: [
+      { tipo: 'p', texto: 'Um evento é algo que acontece na tela e que o seu código pode escutar com @form.<id>.on_<evento>. Cada componente só oferece os eventos que fazem sentido para ele (aparecem no autocompletar).' },
+      { tipo: 'li', texto: 'on_click: o usuário clicou (botões, rótulos, painéis...).' },
+      { tipo: 'li', texto: 'on_input: acontece ENQUANTO o usuário edita: a cada tecla em campos de texto, de senha e com máscara, ao digitar um número, a cada passo ao arrastar um Slider. ev.value traz o que há até agora.' },
+      { tipo: 'li', texto: 'on_change: acontece quando a edição TERMINA. Em campos de texto, senha e máscara: o usuário sai do campo (ou aperta Enter) com um valor diferente do que tinha ao entrar. No Slider: solta o botão ou confirma pelo teclado. No NumericField: Enter, sair do campo ou setinhas. Em caixas de marcar, listas e escolhas: na hora da escolha.' },
+      { tipo: 'li', texto: 'on_focus e on_blur: o componente ganhou ou perdeu o foco do teclado (clique ou Tab). on_blur vem depois de on_change quando os dois acontecem ao sair de um campo.' },
+      { tipo: 'li', texto: 'Mudanças feitas pelo seu próprio código (form.txt.value = "x") não disparam eventos: só o que o usuário faz. Assim um handler nunca provoca a si mesmo em laço.' },
+      { tipo: 'li', texto: 'Dica: para reagir a cada tecla (busca ao vivo, contador de caracteres) use on_input; para gravar ou calcular com o valor final, use on_change.' },
+      { tipo: 'code', texto: '@form.txtBusca.on_input\ndef buscando(ev):\n    form.lblContador.text = str(len(ev.value)) + " caracteres"\n\n@form.txtBusca.on_change\ndef terminou(ev):\n    print("valor final:", ev.value)' },
+      { tipo: 'p', texto: 'Atenção (mudança de versão): em campos de texto, on_change antes disparava a cada tecla. Agora isso é on_input; troque o decorador nos scripts antigos que precisam reagir tecla a tecla.' }
+    ]
+  },
+  {
     id: 'validacao',
     titulo: 'Validação de campos',
     blocos: [
@@ -240,6 +255,7 @@ export const NOVIDADES: Novidade[] = [
   {
     titulo: 'Versão atual',
     itens: [
+      'Eventos input, focus e blur. Atenção: em campos de texto, senha e máscara, on_change agora só dispara quando o usuário termina de editar; para reagir a cada tecla use on_input.',
       'Accordion (seções que abrem e fecham) e ScrollArea (área com rolagem).',
       'Oito componentes novos: TimePicker, DateTimePicker, MaskedField (máscara), MultiSelect, ColorPicker, FilePicker (janela de arquivos do sistema), Grid (organiza em colunas) e NavigationPanel (menu lateral).',
       'Validação nativa: Obrigatório, tamanhos, regras prontas e padrão, com o erro junto do campo; validate(), is_valid(), set_error(), clear_error(), set_required(), form.validate() e o evento invalid.',

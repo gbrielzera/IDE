@@ -542,7 +542,7 @@ class RegistryTest(unittest.TestCase):
     def test_eventos_e_listas_vem_do_registro(self) -> None:
         from vform_runtime import registry
 
-        self.assertEqual(registry.EVENTS["ListBox"], ("change", "double_click"))
+        self.assertEqual(registry.EVENTS["ListBox"], ("change", "double_click", "focus", "blur"))
         self.assertEqual(registry.list_props("Table"), frozenset({"columns", "rows"}))
         self.assertEqual(registry.ALIASES["TextField"], {"text": "value"})
         self.assertIn("ComboBox", registry.SELECTED_ITEM)

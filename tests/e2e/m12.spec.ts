@@ -88,7 +88,7 @@ def trocou(ev):
 def deslizou(ev):
     form.pb.value = ev.value
 
-@form.pwd.on_change
+@form.pwd.on_input
 def senha(ev):
     form.out.text = "senha com " + str(len(form.pwd.value)) + " letras"
 

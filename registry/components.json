@@ -502,7 +502,19 @@
       "events": [
         {
           "name": "change",
-          "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+          "doc": "Quando o usuário TERMINA de editar: sai do campo (ou aperta Enter) com o valor diferente do que tinha ao entrar. Use `on_input` para reagir a cada tecla. O handler pode receber `ev` (ev.value)."
+        },
+        {
+          "name": "input",
+          "doc": "A cada tecla digitada, enquanto o usuário edita (ev.value traz o texto até agora). Para o valor final, use `on_change`."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         },
         {
           "name": "invalid",
@@ -635,7 +647,19 @@
       "events": [
         {
           "name": "change",
-          "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+          "doc": "Quando o usuário TERMINA de editar: sai do campo (ou aperta Enter) com o valor diferente do que tinha ao entrar. Use `on_input` para reagir a cada tecla. O handler pode receber `ev` (ev.value)."
+        },
+        {
+          "name": "input",
+          "doc": "A cada tecla digitada, enquanto o usuário edita (ev.value traz o texto até agora). Para o valor final, use `on_change`."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         },
         {
           "name": "invalid",
@@ -700,6 +724,14 @@
         {
           "name": "click",
           "doc": "Quando o usuário clica."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         }
       ],
       "methods": [
@@ -780,6 +812,14 @@
         {
           "name": "change",
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         },
         {
           "name": "invalid",
@@ -878,6 +918,14 @@
         {
           "name": "change",
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         },
         {
           "name": "invalid",
@@ -982,6 +1030,14 @@
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
         },
         {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
         }
@@ -1063,6 +1119,14 @@
         {
           "name": "double_click",
           "doc": "Quando o usuário dá dois cliques num item."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         }
       ],
       "methods": [
@@ -1322,6 +1386,14 @@
         {
           "name": "change",
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         }
       ],
       "methods": [
@@ -1437,7 +1509,19 @@
       "events": [
         {
           "name": "change",
-          "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+          "doc": "Quando o valor numérico é confirmado: Enter, sair do campo ou setinhas (ev.value, já dentro do mínimo e do máximo). `on_input` avisa durante a digitação."
+        },
+        {
+          "name": "input",
+          "doc": "Enquanto o usuário digita o número (ev.value é o que foi digitado até agora, ainda não confirmado)."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         }
       ],
       "methods": [
@@ -1561,7 +1645,19 @@
       "events": [
         {
           "name": "change",
-          "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+          "doc": "Quando o usuário TERMINA de editar: sai do campo (ou aperta Enter) com o valor diferente do que tinha ao entrar. Use `on_input` para reagir a cada tecla. O handler pode receber `ev` (ev.value)."
+        },
+        {
+          "name": "input",
+          "doc": "A cada tecla digitada, enquanto o usuário edita (ev.value traz o texto até agora). Para o valor final, use `on_change`."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         },
         {
           "name": "invalid",
@@ -1675,6 +1771,14 @@
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
         },
         {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
         }
@@ -1772,11 +1876,23 @@
       "events": [
         {
           "name": "change",
-          "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+          "doc": "Quando o usuário termina de mexer: solta o botão deslizante ou confirma com o teclado (ev.value). `on_input` avisa a cada passo do arraste."
+        },
+        {
+          "name": "input",
+          "doc": "A cada passo enquanto o usuário arrasta o botão deslizante (ev.value)."
         },
         {
           "name": "release",
           "doc": "Quando o usuário solta o botão deslizante (ev.value é o valor final)."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         }
       ],
       "methods": [
@@ -1864,6 +1980,14 @@
         {
           "name": "change",
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         }
       ],
       "methods": [
@@ -2101,6 +2225,14 @@
         {
           "name": "click",
           "doc": "Quando o usuário clica."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         }
       ],
       "methods": [
@@ -2186,12 +2318,12 @@
           "doc": "Quando o usuário clica."
         },
         {
-          "name": "collapse",
-          "doc": "Quando o usuário recolhe pelo cabeçalho."
-        },
-        {
           "name": "expand",
           "doc": "Quando o usuário expande pelo cabeçalho."
+        },
+        {
+          "name": "collapse",
+          "doc": "Quando o usuário recolhe pelo cabeçalho."
         }
       ],
       "methods": [
@@ -2265,12 +2397,12 @@
           "doc": "Quando o usuário clica."
         },
         {
-          "name": "collapse",
-          "doc": "Quando o usuário recolhe pelo cabeçalho."
-        },
-        {
           "name": "expand",
           "doc": "Quando o usuário expande pelo cabeçalho."
+        },
+        {
+          "name": "collapse",
+          "doc": "Quando o usuário recolhe pelo cabeçalho."
         }
       ],
       "methods": [
@@ -2376,6 +2508,14 @@
         {
           "name": "change",
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         },
         {
           "name": "invalid",
@@ -2494,6 +2634,14 @@
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
         },
         {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
         }
@@ -2599,7 +2747,19 @@
       "events": [
         {
           "name": "change",
-          "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+          "doc": "Quando o usuário TERMINA de editar: sai do campo (ou aperta Enter) com o valor diferente do que tinha ao entrar. Use `on_input` para reagir a cada tecla. O handler pode receber `ev` (ev.value)."
+        },
+        {
+          "name": "input",
+          "doc": "A cada tecla digitada, enquanto o usuário edita (ev.value traz o texto até agora). Para o valor final, use `on_change`."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         },
         {
           "name": "invalid",
@@ -2731,6 +2891,14 @@
           "doc": "Quando o usuário desmarca um item (ev.value é o item)."
         },
         {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
         }
@@ -2802,6 +2970,14 @@
         {
           "name": "change",
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         }
       ],
       "methods": [
@@ -2905,6 +3081,14 @@
         {
           "name": "cancel",
           "doc": "Quando o usuário fecha a janela sem escolher."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         },
         {
           "name": "invalid",
@@ -3085,6 +3269,14 @@
         {
           "name": "navigate",
           "doc": "Quando o usuário escolhe um item do menu (ev.index e ev.value)."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
         }
       ],
       "methods": [
@@ -3170,12 +3362,12 @@
       },
       "events": [
         {
-          "name": "scroll",
-          "doc": "Quando o usuário rola a área (ev.x e ev.y são a posição)."
-        },
-        {
           "name": "click",
           "doc": "Quando o usuário clica."
+        },
+        {
+          "name": "scroll",
+          "doc": "Quando o usuário rola a área (ev.x e ev.y são a posição)."
         }
       ],
       "methods": [

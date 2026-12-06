@@ -274,6 +274,7 @@ def i():
   await run(rp, 'lst').getByText('tres').dblclick()
   await expect(out).toHaveText('dbl=tres')
   await run(rp, 'txt').locator('textarea').fill('novo')
+  await run(rp, 'txt').locator('textarea').blur() // change só dispara quando o usuário termina de editar
   await expect(out).toHaveText('txt=novo')
 
   await run(rp, 'tabs').locator('.r-tab', { hasText: 'T2' }).click()

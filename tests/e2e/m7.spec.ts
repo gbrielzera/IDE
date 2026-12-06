@@ -32,7 +32,7 @@ test('dicionário: F1 abre, navega entre componentes e termos, Esc fecha', async
 
   await dict.getByRole('button', { name: 'ComboBox' }).click()
   await expect(s.page.getByTestId('dictionary-page')).toContainText('add_item')
-  await dict.getByRole('button', { name: 'Evento' }).click()
+  await dict.getByRole('button', { name: 'Evento', exact: true }).click()
   await expect(s.page.getByTestId('dictionary-page')).toContainText('Algo que acontece na tela')
 
   await s.page.keyboard.press('Escape')
