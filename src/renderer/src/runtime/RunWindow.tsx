@@ -4,6 +4,7 @@ import type { RunChange, RunComponent, RunInit } from '@shared/run'
 import { childBoxStyle, childrenLayerStyle } from '../components/layoutStyle'
 import { appearanceStyle } from '../components/render'
 import { activeTab, layoutOf } from '../core/props'
+import { formatMasked, rawMasked } from '../components/mask'
 import { ALERT_ICON, clamp, formatNumber, num, percentOf, rangeOf, safeUrl, toggleText } from '../components/numeric'
 import { insetTop } from '../core/tree'
 
@@ -27,6 +28,8 @@ interface Ctx {
   /** O usuário mexeu num componente: atualiza a tela, avisa o Python (sync) e dispara o evento. */
   change(id: string, prop: string, value: unknown, event?: { name: string; args?: Record<string, unknown> }): void
   fire(id: string, name: string, args?: Record<string, unknown>): void
+  /** Abre a janela de escolha de arquivo do FilePicker e entrega o resultado ao Python. */
+  pickFile(id: string): Promise<void>
 }
 
 const RunContext = createContext<Ctx>(null as unknown as Ctx)
@@ -35,8 +38,44 @@ const strings = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []
 const str = (v: unknown): string => (typeof v === 'string' ? v : v == null ? '' : String(v))
 const JUSTIFY: Record<string, string> = { left: 'flex-start', center: 'center', right: 'flex-end' }
 
-function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): React.JSX.Element | null {
+const PALETTE = ['#b3261e', '#e8710a', '#f2c200', '#2e7d32', '#1a73e8', '#41618a', '#7b3fa0', '#25251f']
+
+/** Lista de caixinhas do MultiSelect (com busca opcional). */
+function MultiList(props: { id: string; p: Record<string, unknown>; items: string[]; chosen: string[]; limit: number; disabled: boolean }): React.JSX.Element {
   const { change, fire } = useContext(RunContext)
+  const [query, setQuery] = useState('')
+  const { id, p, items, chosen, limit, disabled } = props
+  const shown = p.searchable === true && query ? items.filter((i) => i.toLowerCase().includes(query.toLowerCase())) : items
+  const toggle = (item: string): void => {
+    const on = chosen.includes(item)
+    if (!on && limit > 0 && chosen.length >= limit) return // no máximo de escolhas
+    const next = on ? chosen.filter((c) => c !== item) : [...chosen, item]
+    change(id, 'selectedItems', next, { name: 'change', args: { value: next, items: next } })
+    fire(id, on ? 'deselect' : 'select', { value: item })
+  }
+  return (
+    <div className="r-input r-list r-multi" role="group">
+      {p.searchable === true && (
+        <input className="r-multi-search" type="search" placeholder="Buscar..." value={query} onChange={(e) => setQuery(e.target.value)} disabled={disabled} />
+      )}
+      {items.length === 0 && <div className="r-multi-empty">{str(p.emptyMessage)}</div>}
+      {shown.map((item, i) => (
+        <label key={i} className="r-list-item r-multi-item">
+          <input
+            type="checkbox"
+            checked={chosen.includes(item)}
+            disabled={disabled || (!chosen.includes(item) && limit > 0 && chosen.length >= limit)}
+            onChange={() => toggle(item)}
+          />
+          {item}
+        </label>
+      ))}
+    </div>
+  )
+}
+
+function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): React.JSX.Element | null {
+  const { change, fire, pickFile } = useContext(RunContext)
   const id = node.id
   const disabled = p.enabled === false
   const items = strings(p.items)
@@ -414,6 +453,131 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
         </div>
       )
     }
+    case 'TimePicker': {
+      const setTime = (value: string): void => {
+        if (value !== str(p.value)) change(id, 'value', value, { name: 'change', args: { value } })
+      }
+      return (
+        <div className="r-password">
+          <input
+            className="r-input"
+            type="time"
+            step={Math.max(1, Math.round(num(p.minuteStep, 1))) * 60}
+            value={str(p.value)}
+            min={str(p.minTime) || undefined}
+            max={str(p.maxTime) || undefined}
+            disabled={disabled}
+            onChange={(e) => setTime(e.target.value)}
+          />
+          {p.allowClear === true && (
+            <button className="r-button r-eye" disabled={disabled || str(p.value) === ''} title="Limpar o horário" onClick={() => setTime('')}>
+              ×
+            </button>
+          )}
+        </div>
+      )
+    }
+    case 'DateTimePicker': {
+      const setMoment = (value: string): void => {
+        if (value !== str(p.value)) change(id, 'value', value, { name: 'change', args: { value } })
+      }
+      return (
+        <div className="r-password">
+          <input
+            className="r-input"
+            type="datetime-local"
+            step={Math.max(1, Math.round(num(p.minuteStep, 1))) * 60}
+            value={str(p.value)}
+            min={str(p.minDateTime) || undefined}
+            max={str(p.maxDateTime) || undefined}
+            disabled={disabled}
+            onChange={(e) => setMoment(e.target.value)}
+          />
+          {p.allowClear === true && (
+            <button className="r-button r-eye" disabled={disabled || str(p.value) === ''} title="Limpar a data e hora" onClick={() => setMoment('')}>
+              ×
+            </button>
+          )}
+        </div>
+      )
+    }
+    case 'MaskedField':
+      return (
+        <input
+          className="r-input"
+          type="text"
+          value={str(p.value)}
+          placeholder={str(p.placeholder) || str(p.mask).replace(/[#A*]/g, '_')}
+          readOnly={p.readOnly === true}
+          disabled={disabled}
+          onChange={(e) => {
+            const value = formatMasked(str(p.mask), e.target.value)
+            change(id, 'value', value, { name: 'change', args: { value, raw: rawMasked(str(p.mask), value) } })
+          }}
+        />
+      )
+    case 'MultiSelect': {
+      const chosen = strings(p.selectedItems)
+      const limit = Math.max(0, Math.round(num(p.maxSelections, 0)))
+      return <MultiList id={id} p={p} items={items} chosen={chosen} limit={limit} disabled={disabled} />
+    }
+    case 'ColorPicker': {
+      const hex = /^#[0-9a-fA-F]{6}$/.test(str(p.value)) ? str(p.value).toLowerCase() : '#000000'
+      const setColor = (value: string): void => {
+        if (value !== str(p.value)) change(id, 'value', value, { name: 'change', args: { value } })
+      }
+      return (
+        <div className="r-color">
+          <input type="color" value={hex} disabled={disabled} onChange={(e) => setColor(e.target.value)} aria-label="Escolher a cor" />
+          <span className="r-color-hex">{hex}</span>
+          {p.showPalette === true &&
+            PALETTE.map((c) => (
+              <button key={c} className="r-swatch" style={{ background: c }} title={c} disabled={disabled} onClick={() => setColor(c)} />
+            ))}
+        </div>
+      )
+    }
+    case 'FilePicker':
+      return (
+        <div className="r-password r-filepicker">
+          <input className="r-input" type="text" readOnly value={str(p.value)} placeholder="Nenhum arquivo" disabled={disabled} title={str(p.value)} />
+          <button className="r-button r-mini" disabled={disabled} onClick={() => void pickFile(id)}>
+            {str(p.buttonText) || 'Procurar...'}
+          </button>
+        </div>
+      )
+    case 'Grid':
+      return <div className="r-panel" onClick={click} />
+    case 'NavigationPanel': {
+      const collapsed = p.collapsed === true
+      return (
+        <nav className={`r-nav${collapsed ? ' collapsed' : ''}`}>
+          <div className="r-nav-head">
+            {!collapsed && <b>{str(p.title)}</b>}
+            {p.collapsible === true && (
+              <button className="r-chevron" aria-label={collapsed ? 'Expandir o menu' : 'Recolher o menu'} disabled={disabled} onClick={() => change(id, 'collapsed', !collapsed)}>
+                {collapsed ? '»' : '«'}
+              </button>
+            )}
+          </div>
+          {items.map((item, i) => (
+            <button
+              key={i}
+              className={`r-nav-item${selected === i ? ' on' : ''}`}
+              disabled={disabled}
+              title={collapsed ? item : undefined}
+              aria-current={selected === i ? 'page' : undefined}
+              onClick={() => {
+                change(id, 'selectedIndex', i, { name: 'change', args: { index: i, value: item } })
+                fire(id, 'navigate', { index: i, value: item })
+              }}
+            >
+              {collapsed ? item.slice(0, 1) : item}
+            </button>
+          ))}
+        </nav>
+      )
+    }
     default:
       return <div className="r-unknown">? {node.type}</div>
   }
@@ -521,6 +685,10 @@ export function RunApp(): React.JSX.Element {
     const api = window.vform.run
     let alive = true
     const off = api.onMessage((msg) => {
+      if (msg.type === 'command' && msg.name === 'pick_file') {
+        void pickRef.current(msg.id)
+        return
+      }
       if (msg.type === 'command') {
         // focus()/blur() do script: acha o controle real do componente e leva (ou tira) o foco.
         const root = document.querySelector(`[data-run-id="${CSS.escape(msg.id)}"]`)
@@ -553,6 +721,32 @@ export function RunApp(): React.JSX.Element {
     }
   }, [])
 
+  const stateRef = useRef(state)
+  stateRef.current = state
+
+  const pickFile = useCallback(async (id: string): Promise<void> => {
+    const p = stateRef.current[id]
+    if (!p) return
+    const res = await window.vform.run.pickFile({
+      title: typeof p.dialogTitle === 'string' ? p.dialogTitle : '',
+      filters: typeof p.filters === 'string' ? p.filters : '',
+      multiple: p.multiple === true,
+      directories: p.allowDirectories === true
+    })
+    if (res.canceled || res.paths.length === 0) {
+      window.vform.run.send({ type: 'event', id, name: 'cancel' })
+      return
+    }
+    dispatch({ type: 'set', changes: [{ id, prop: 'paths', value: res.paths }] })
+    window.vform.run.send({ type: 'sync', id, prop: 'paths', value: res.paths })
+    const text = res.paths.join('; ')
+    dispatch({ type: 'set', changes: [{ id, prop: 'value', value: text }] })
+    window.vform.run.send({ type: 'sync', id, prop: 'value', value: text })
+    window.vform.run.send({ type: 'event', id, name: 'select', args: { path: res.paths[0], paths: res.paths } })
+  }, [])
+  const pickRef = useRef(pickFile)
+  pickRef.current = pickFile
+
   const fire = useCallback((id: string, name: string, args?: Record<string, unknown>) => {
     window.vform.run.send({ type: 'event', id, name, args })
   }, [])
@@ -568,7 +762,7 @@ export function RunApp(): React.JSX.Element {
   if (!init) return <div className="run-viewport" />
 
   return (
-    <RunContext.Provider value={{ state, change, fire }}>
+    <RunContext.Provider value={{ state, change, fire, pickFile }}>
       <div className="run-viewport">
         <div className="run-root" style={{ width: init.doc.width, height: init.doc.height }}>
           {init.doc.children.map((node) => (

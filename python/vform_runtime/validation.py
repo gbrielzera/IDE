@@ -8,6 +8,8 @@ import re
 from typing import Any
 from urllib.parse import urlparse
 
+from . import mask as masks
+
 # Limites que protegem o runtime de uma expressão regular lenta ou de um texto gigante.
 MAX_PATTERN_CHARS = 200
 MAX_CHECKED_CHARS = 10_000
@@ -47,6 +49,14 @@ _RULE_MESSAGE = {
 }
 
 
+# Tipos com valor ISO comparável como texto: (propriedade mínima, máxima, como a mensagem chama o valor).
+_RANGES = {
+    "DatePicker": ("minDate", "maxDate", "A data"),
+    "TimePicker": ("minTime", "maxTime", "O horário"),
+    "DateTimePicker": ("minDateTime", "maxDateTime", "A data e hora"),
+}
+
+
 def _number(value: Any, default: int = 0) -> int:
     return int(value) if isinstance(value, (int, float)) and not isinstance(value, bool) and value == value else default
 
@@ -69,6 +79,14 @@ def _check(comp_type: str, props: dict[str, Any]) -> str | None:
     if comp_type == "CheckBox":
         return "Marque esta opção para continuar." if required and props.get("checked") is not True else None
 
+    if comp_type == "MultiSelect":
+        chosen = props.get("selectedItems") or []
+        return "Selecione ao menos uma opção." if required and len(chosen) == 0 else None
+
+    if comp_type == "FilePicker":
+        chosen = props.get("paths") or ([props["value"]] if props.get("value") else [])
+        return "Escolha um arquivo." if required and len(chosen) == 0 else None
+
     if comp_type in ("ComboBox", "RadioGroup"):
         index = props.get("selectedIndex")
         items = props.get("items") or []
@@ -79,13 +97,19 @@ def _check(comp_type: str, props: dict[str, Any]) -> str | None:
     if text.strip() == "":
         return "Este campo é obrigatório." if required else None  # vazio e opcional: nada mais a conferir
 
-    if comp_type == "DatePicker":
-        low, high = _text(props.get("minDate")), _text(props.get("maxDate"))
+    if comp_type in _RANGES:
+        low_key, high_key, noun = _RANGES[comp_type]
+        low, high = _text(props.get(low_key)), _text(props.get(high_key))
         if low and text < low:
-            return f"A data deve ser {low} ou depois."
+            return f"{noun} deve ser {low} ou depois."
         if high and text > high:
-            return f"A data deve ser {high} ou antes."
+            return f"{noun} deve ser {high} ou antes."
         return None
+
+    if comp_type == "MaskedField":
+        mask = _text(props.get("mask"))
+        if mask and not masks.is_complete(mask, text):
+            return "Preencha todo o formato pedido."
 
     if len(text) > MAX_CHECKED_CHARS:
         return f"Texto longo demais (mais de {MAX_CHECKED_CHARS} caracteres)."

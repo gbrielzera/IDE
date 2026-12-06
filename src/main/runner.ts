@@ -6,7 +6,7 @@ import type { FormDocument } from '@shared/project'
 import { NO_PREVIEW_WINDOW, type RunConsoleMessage, type RunEnded, type RunInit, type RunPayload, type RunStartResult, type RunToPython } from '@shared/run'
 import type { RunScreen } from '@shared/run'
 import { getProjectDir } from './projectFs'
-import { clampText, sanitizePatch } from './protocol'
+import { clampText, parsePickFileOptions, sanitizePatch } from './protocol'
 import { insideProjectReal } from './pathSafety'
 import { findPython, PythonHost, type PyMessage, type PythonCommand } from './pythonHost'
 
@@ -191,7 +191,7 @@ function onPythonMessage(run: Run, msg: PyMessage): void {
     }
     case 'command':
       // Pedidos do script à janela de execução (foco). Só os nomes conhecidos, para um id/nome qualquer não passar adiante.
-      if (typeof msg.id === 'string' && (msg.name === 'focus' || msg.name === 'blur') && !run.win.isDestroyed())
+      if (typeof msg.id === 'string' && (msg.name === 'focus' || msg.name === 'blur' || msg.name === 'pick_file') && !run.win.isDestroyed())
         run.win.webContents.send('run:message', { type: 'command', id: msg.id, name: msg.name })
       break
     case 'loaded':
@@ -425,6 +425,19 @@ export function registerRunIpc(): void {
       script: run.script,
       script_name: basename(run.scriptPath)
     })
+  })
+  // Janela de escolha de arquivo: só a janela de execução pode pedir, e o pedido é validado. Quem escolhe é o usuário;
+  // o script só recebe o caminho do que ele escolheu (nunca lê nem varre pastas por conta própria).
+  ipcMain.handle('run:pick-file', async (e: IpcMainInvokeEvent, raw: unknown) => {
+    const run = byRunWindow.get(e.sender.id)
+    const options = parsePickFileOptions(raw)
+    if (!run || !options || run.win.isDestroyed()) return { canceled: true, paths: [] }
+    const res = await dialog.showOpenDialog(run.win, {
+      title: options.title || undefined,
+      properties: [options.directories ? 'openDirectory' : 'openFile', ...(options.multiple ? (['multiSelections'] as const) : [])],
+      filters: options.extensions.length > 0 && !options.directories ? [{ name: 'Arquivos aceitos', extensions: options.extensions }, { name: 'Todos os arquivos', extensions: ['*'] }] : undefined
+    })
+    return { canceled: res.canceled, paths: res.canceled ? [] : res.filePaths.slice(0, 500) }
   })
   ipcMain.on('run:open-url', (e: IpcMainEvent, url: unknown) => {
     const run = byRunWindow.get(e.sender.id)

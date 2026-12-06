@@ -75,7 +75,7 @@ export interface RunChange {
 }
 
 /** Do Python para a janela de execução. */
-export type RunFromPython = { type: 'patch'; changes: RunChange[] } | { type: 'command'; id: string; name: 'focus' | 'blur' }
+export type RunFromPython = { type: 'patch'; changes: RunChange[] } | { type: 'command'; id: string; name: 'focus' | 'blur' | 'pick_file' }
 
 export interface RunApi {
   // --- usadas pela IDE ---
@@ -89,6 +89,8 @@ export interface RunApi {
   send(msg: RunToPython): void
   /** Pede ao processo principal que abra um endereço no navegador (ele valida: só http, https e mailto). */
   openUrl(url: string): void
+  /** Abre a janela do sistema para escolher arquivos (o processo principal valida o pedido). */
+  pickFile(options: { title: string; filters: string; multiple: boolean; directories: boolean }): Promise<{ canceled: boolean; paths: string[] }>
   onMessage(cb: (msg: RunFromPython) => void): () => void
   /** A IDE atualizou o formulário/script: busque os dados de novo (`init`) e avise com `ready`. */
   onReload(cb: () => void): () => void

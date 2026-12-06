@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampText, LineSplitter, MAX_MESSAGE_CHARS, MAX_PENDING_CHARS, sanitizePatch } from '../../src/main/protocol'
+import { clampText, LineSplitter, MAX_MESSAGE_CHARS, MAX_PENDING_CHARS, parsePickFileOptions, sanitizePatch } from '../../src/main/protocol'
 
 describe('LineSplitter', () => {
   it('junta pedaços e devolve só linhas completas', () => {
@@ -45,3 +45,24 @@ describe('clampText', () => {
     expect(clampText('a'.repeat(30), 10)).toContain('cortado: 20')
   })
 })
+
+describe('parsePickFileOptions (diálogo de arquivo pedido pela janela de execução)', () => {
+  it('aceita opções normais e limpa as extensões', () => {
+    expect(parsePickFileOptions({ title: 'Escolha', filters: 'png, .jpg; *.gif', multiple: true })).toEqual({
+      title: 'Escolha',
+      extensions: ['png', 'jpg', 'gif'],
+      multiple: true,
+      directories: false
+    })
+    expect(parsePickFileOptions({ filters: '*' })?.extensions).toEqual([]) // qualquer arquivo
+  })
+  it('recusa lixo, filtros com caracteres estranhos e filtros enormes; corta o título', () => {
+    expect(parsePickFileOptions(null)).toBeNull()
+    expect(parsePickFileOptions('x')).toBeNull()
+    expect(parsePickFileOptions({ filters: 'png|../../x' })).toBeNull()
+    expect(parsePickFileOptions({ filters: 'a,'.repeat(200) })).toBeNull()
+    expect(parsePickFileOptions({ title: 'x'.repeat(500) })?.title).toHaveLength(200)
+    expect(parsePickFileOptions({ multiple: 'sim', directories: 1 })).toMatchObject({ multiple: false, directories: false })
+  })
+})
+

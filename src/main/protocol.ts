@@ -73,3 +73,26 @@ export function sanitizePatch(raw: unknown): { changes: PatchChange[]; rejected:
   }
   return { changes, rejected }
 }
+
+export interface PickFileOptions {
+  title: string
+  /** Extensões aceitas, sem ponto (ex.: ["png", "jpg"]). Vazio = qualquer arquivo. */
+  extensions: string[]
+  multiple: boolean
+  directories: boolean
+}
+
+/** Valida o pedido de "escolher arquivo" vindo da janela de execução; devolve null se estiver malformado. */
+export function parsePickFileOptions(raw: unknown): PickFileOptions | null {
+  if (typeof raw !== 'object' || raw === null) return null
+  const o = raw as Record<string, unknown>
+  const title = typeof o.title === 'string' ? o.title.slice(0, 200) : ''
+  const filters = typeof o.filters === 'string' ? o.filters : ''
+  if (filters.length > 200 || !/^[A-Za-z0-9_,;\s*.]*$/.test(filters)) return null
+  const extensions = filters
+    .split(/[,;\s]+/)
+    .map((e) => e.replace(/^\*?\./, '').trim())
+    .filter((e) => e !== '' && e !== '*')
+    .slice(0, 30)
+  return { title, extensions, multiple: o.multiple === true, directories: o.directories === true }
+}

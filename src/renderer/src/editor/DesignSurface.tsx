@@ -91,6 +91,11 @@ function insertionIndex(layer: HTMLElement, mode: LayoutMode, pointer: Point, ex
   for (const el of layer.querySelectorAll<HTMLElement>(':scope > .node')) {
     if (el.dataset.nodeId && exclude.has(el.dataset.nodeId)) continue
     const r = el.getBoundingClientRect()
+    if (mode === 'grid') {
+      // Na grade: passou de uma linha inteira, ou está na linha e à direita do meio da célula, entra depois dela.
+      if (pointer.y > r.bottom || (pointer.y >= r.top && pointer.x > r.left + r.width / 2)) index++
+      continue
+    }
     const mid = mode === 'vertical' ? r.top + r.height / 2 : r.left + r.width / 2
     if ((mode === 'vertical' ? pointer.y : pointer.x) > mid) index++
   }

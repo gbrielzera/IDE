@@ -24,6 +24,10 @@ interface Box {
 export function childBoxStyle(box: Box, parentLayout: LayoutInfo | null): CSSProperties {
   if (parentLayout && parentLayout.mode !== 'absolute') {
     const stretch = parentLayout.align === 'stretch'
+    if (parentLayout.mode === 'grid') {
+      // Na grade, cada filho ocupa uma célula; "stretch" preenche a célula inteira.
+      return { position: 'relative', width: stretch ? undefined : box.width, height: stretch ? undefined : box.height, minWidth: 0 }
+    }
     return {
       position: 'relative',
       flex: 'none',
@@ -38,7 +42,18 @@ export function childBoxStyle(box: Box, parentLayout: LayoutInfo | null): CSSPro
 export function childrenLayerStyle(node: FormNode): CSSProperties {
   const own = layoutOf(node)
   const style: CSSProperties = { top: insetTop(node) }
-  if (own.mode !== 'absolute') {
+  if (own.mode === 'grid') {
+    Object.assign(style, {
+      display: 'grid',
+      gridTemplateColumns: `repeat(${own.columns}, minmax(0, 1fr))`,
+      columnGap: own.gap,
+      rowGap: own.rowGap,
+      padding: own.padding,
+      alignItems: ALIGN[own.align],
+      justifyItems: own.align === 'stretch' ? 'stretch' : ALIGN[own.align],
+      alignContent: 'start'
+    })
+  } else if (own.mode !== 'absolute') {
     Object.assign(style, {
       display: 'flex',
       flexDirection: own.mode === 'vertical' ? 'column' : 'row',

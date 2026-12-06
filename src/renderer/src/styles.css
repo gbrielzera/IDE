@@ -1945,3 +1945,145 @@ body:has(.fatal-error) {
   background: #b3261e;
   pointer-events: none;
 }
+
+/* ---------- V0.4 ---------- */
+.cmp-search {
+  padding: 1px 4px;
+  color: var(--f-dk);
+  border-bottom: 1px solid var(--f-sh);
+}
+.cmp-multi {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cmp-color {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cmp-swatch {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--f-dk);
+}
+.cmp-filepicker {
+  display: flex;
+  gap: 4px;
+  background: transparent;
+}
+.cmp-filepicker > .cmp-input {
+  flex: 1;
+  min-width: 0;
+}
+.cmp-filepicker > .cmp-button {
+  flex: none;
+  width: auto;
+  padding: 0 8px;
+}
+.cmp-grid {
+  background-image: linear-gradient(to right, var(--grid-dot) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.cmp-nav,
+.r-nav {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+  background: var(--c-bg, #f3f2ec);
+  border: 1px solid var(--f-sh);
+  color: var(--c-color, var(--f-text));
+  font-size: var(--c-size, 12px);
+}
+.cmp-nav-head,
+.r-nav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 26px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--f-sh);
+}
+.cmp-nav-item,
+.r-nav-item {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 10px;
+  text-align: left;
+  border: none;
+  box-shadow: none;
+  background: none;
+  min-height: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.cmp-nav-item.on,
+.r-nav-item.on {
+  background: #41618a;
+  color: #fff;
+}
+.r-nav.collapsed .r-nav-item {
+  text-align: center;
+  padding: 5px 0;
+}
+.r-color {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  flex-wrap: wrap;
+  overflow: hidden;
+}
+.r-color input[type='color'] {
+  flex: none;
+  width: 32px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--f-dk);
+}
+.r-color-hex {
+  font-family: 'Lucida Console', Consolas, monospace;
+  font-size: 11px;
+}
+.r-swatch {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--f-dk);
+  cursor: pointer;
+}
+.r-multi {
+  overflow: auto;
+}
+.r-multi-search {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 2px;
+}
+.r-multi-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.r-multi-item input {
+  margin: 0;
+}
+.r-multi-empty {
+  color: var(--f-dk);
+  padding: 2px 4px;
+}
+.r-filepicker .r-input {
+  text-overflow: ellipsis;
+}

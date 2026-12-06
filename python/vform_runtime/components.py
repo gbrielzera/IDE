@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any, Callable
 if TYPE_CHECKING:
     from .runtime import Runtime
 
+from . import mask as masks  # noqa: E402
 from . import validation  # noqa: E402
 from .registry import ALIASES, EVENTS, METHODS, SELECTED_ITEM, SPECS, defaults, list_props  # noqa: E402  (tabelas vêm do registro)
 
@@ -345,7 +346,10 @@ class Component:
         """Abre o endereço do link no navegador. A IDE só aceita http, https e mailto."""
         self._require("open")
         self._runtime.flush()
-        self._runtime.send({"type": "open_url", "url": str(self._props.get("url", ""))})
+        if self._type == "FilePicker":
+            self._runtime.send({"type": "command", "id": self._id, "name": "pick_file"})  # a janela de escolha é do Electron
+        else:
+            self._runtime.send({"type": "open_url", "url": str(self._props.get("url", ""))})
 
     # ----- validação nativa (só nos tipos que o registro marca com `validates`) -----
     def _validates(self) -> bool:
@@ -379,6 +383,132 @@ class Component:
     def set_required(self, required: Any) -> None:
         self._require("set_required")
         self._set("required", bool(required))
+
+    # ----- horário, data e hora -----
+    _TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+
+    def set_time(self, value: Any) -> None:
+        self._require("set_time")
+        import datetime
+
+        text = value.strftime("%H:%M") if isinstance(value, (datetime.time, datetime.datetime)) else str(value)
+        if self._TIME.match(text) is None:
+            raise ValueError(f"horário inválido {value!r}: use o formato HH:MM (ex.: \"08:30\").")
+        self._set("value", text)
+
+    def set_datetime(self, value: Any) -> None:
+        self._require("set_datetime")
+        import datetime
+
+        if isinstance(value, datetime.datetime):
+            moment = value
+        else:
+            try:
+                moment = datetime.datetime.fromisoformat(str(value).strip().replace(" ", "T", 1))
+            except ValueError:
+                raise ValueError(f"data e hora inválidas {value!r}: use AAAA-MM-DD HH:MM.") from None
+        self._set("value", moment.strftime("%Y-%m-%dT%H:%M"))
+
+    def set_now(self) -> None:
+        self._require("set_now")
+        import datetime
+
+        now = datetime.datetime.now()  # sempre o horário local, sem fuso
+        self._set("value", now.strftime("%H:%M") if self._type == "TimePicker" else now.strftime("%Y-%m-%dT%H:%M"))
+
+    # ----- máscara -----
+    def set_mask(self, mask: Any) -> None:
+        self._require("set_mask")
+        text = "" if mask is None else str(mask)
+        if len(text) > masks.MAX_MASK_CHARS:
+            raise ValueError(f"máscara longa demais (máximo {masks.MAX_MASK_CHARS} caracteres).")
+        self._set("mask", text)
+        self._set("value", masks.format_value(text, str(self._props.get("value", ""))))
+
+    def set_value(self, text: Any) -> None:
+        self._require("set_value")
+        self._set("value", masks.format_value(str(self._props.get("mask", "")), "" if text is None else str(text)))
+
+    def get_raw_value(self) -> str:
+        self._require("get_raw_value")
+        return masks.raw_value(str(self._props.get("mask", "")), str(self._props.get("value", "")))
+
+    # ----- seleção múltipla -----
+    def _chosen(self) -> list[Any]:
+        return list(self._props.get("selectedItems") or [])
+
+    def _limit(self) -> int:
+        limit = self._props.get("maxSelections")
+        return int(limit) if isinstance(limit, (int, float)) and not isinstance(limit, bool) and limit > 0 else 0
+
+    def select(self, item: Any) -> None:
+        self._require("select")
+        if item not in self._props.get("items", []):
+            raise ValueError(f"'{item}' não está na lista de '{self._id}'.")
+        chosen = self._chosen()
+        if item in chosen:
+            return
+        if self._limit() and len(chosen) >= self._limit():
+            raise ValueError(f"'{self._id}' aceita no máximo {self._limit()} escolha(s).")
+        self._set("selectedItems", [*chosen, item])
+
+    def deselect(self, item: Any) -> None:
+        self._require("deselect")
+        self._set("selectedItems", [i for i in self._chosen() if i != item])
+
+    def select_all(self) -> None:
+        self._require("select_all")
+        items = list(self._props.get("items", []))
+        self._set("selectedItems", items[: self._limit()] if self._limit() else items)
+
+    def clear_selection(self) -> None:
+        self._require("clear_selection")
+        self._set("selectedItems", [])
+
+    def select_item(self, item: Any) -> None:
+        self._require("select_item")
+        items = list(self._props.get("items", []))
+        if item not in items:
+            raise ValueError(f"'{item}' não está na lista de '{self._id}'.")
+        self._set("selectedIndex", items.index(item))
+
+    # ----- cor -----
+    _HEX = re.compile(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+
+    def set_color(self, value: Any) -> None:
+        self._require("set_color")
+        text = str(value).strip()
+        if self._HEX.match(text) is None:
+            raise ValueError(f"cor inválida {value!r}: use #rgb ou #rrggbb.")
+        if len(text) == 4:
+            text = "#" + "".join(ch * 2 for ch in text[1:])
+        self._set("value", text.lower())
+
+    def get_rgb(self) -> tuple[int, int, int]:
+        self._require("get_rgb")
+        text = str(self._props.get("value", "#000000"))
+        if self._HEX.match(text) is None:
+            return (0, 0, 0)
+        if len(text) == 4:
+            text = "#" + "".join(ch * 2 for ch in text[1:])
+        return (int(text[1:3], 16), int(text[3:5], 16), int(text[5:7], 16))
+
+    # ----- arquivos -----
+    def get_paths(self) -> list[str]:
+        self._require("get_paths")
+        return [str(p) for p in self._props.get("paths", [])]
+
+    def get_path(self) -> str:
+        self._require("get_path")
+        paths = self._props.get("paths", [])
+        return str(paths[0]) if paths else ""
+
+    def exists(self) -> bool:
+        self._require("exists")
+        import os
+
+        path = self.get_path()
+        return bool(path) and os.path.exists(path)
 
     # ----- métodos de listas (ComboBox, ListBox, RadioGroup, Tabs, Table) -----
     def _require(self, method: str) -> None:
@@ -425,6 +555,10 @@ class Component:
     def clear(self) -> None:
         """Listas e tabelas: remove todos os itens. Campos: esvazia o valor."""
         self._require("clear")
+        if "selectedItems" in self._props:
+            self._set("selectedItems", [])
+        if "paths" in self._props:
+            self._set("paths", [])
         if not any(k in self._props for k in ("items", "tabs", "rows")):
             self._set("value", "")
             return
@@ -434,6 +568,9 @@ class Component:
             self._set("selectedIndex", -1)
 
     def _fix_selection(self, removed_index: int) -> None:
+        if "selectedItems" in self._props:  # MultiSelect: quem saiu da lista também sai das escolhas
+            left = [i for i in self._props["selectedItems"] if i in self._props.get("items", [])]
+            self._set("selectedItems", left)
         if "selectedIndex" not in self._props:
             return
         selected = self._props["selectedIndex"]

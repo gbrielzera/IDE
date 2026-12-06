@@ -153,6 +153,19 @@ export const GUIDES: Guide[] = [
     ]
   },
   {
+    id: 'campos-especiais',
+    titulo: 'Máscaras, arquivos e grade',
+    blocos: [
+      { tipo: 'li', texto: 'MaskedField: na máscara, # é um dígito, A uma letra, * letra ou dígito, e o resto é fixo. Ex.: (##) #####-####. form.mf.set_value("11999998888") formata, e get_raw_value() devolve só os dígitos.' },
+      { tipo: 'li', texto: 'FilePicker: o botão abre a janela de arquivos do sistema. O programa só recebe o caminho do que o usuário escolheu (ev.path, get_path(), get_paths()). Em "Extensões aceitas" escreva, por exemplo, png,jpg.' },
+      { tipo: 'li', texto: 'MultiSelect: marque vários itens; "Máximo de escolhas" limita quantos. form.ms.selected_items traz a lista marcada.' },
+      { tipo: 'li', texto: 'TimePicker e DateTimePicker usam sempre o horário local do computador, sem fuso: os valores são textos HH:MM e AAAA-MM-DDTHH:MM.' },
+      { tipo: 'li', texto: 'Grid: componentes soltos dentro dele entram em colunas, na ordem; mude o número de colunas e os espaços no painel Propriedades. Em uma grade quem manda na posição é a grade (x e y não valem).' },
+      { tipo: 'li', texto: 'NavigationPanel: um menu lateral; on_navigate avisa o item escolhido, e dá para recolhê-lo com collapse().' },
+      { tipo: 'code', texto: '@form.navMenu.on_navigate\ndef foi(ev):\n    form.pnlRelatorios.visible = (ev.value == "Relatórios")' }
+    ]
+  },
+  {
     id: 'executar',
     titulo: 'Executar e pré-visualização ao vivo',
     blocos: [
@@ -225,6 +238,7 @@ export const NOVIDADES: Novidade[] = [
   {
     titulo: 'Versão atual',
     itens: [
+      'Oito componentes novos: TimePicker, DateTimePicker, MaskedField (máscara), MultiSelect, ColorPicker, FilePicker (janela de arquivos do sistema), Grid (organiza em colunas) e NavigationPanel (menu lateral).',
       'Validação nativa: Obrigatório, tamanhos, regras prontas e padrão, com o erro junto do campo; validate(), is_valid(), set_error(), clear_error(), set_required(), form.validate() e o evento invalid.',
       'Componentes novos mais completos: prefixo/sufixo e sem negativos no NumericField, limite de caracteres na senha, botões Hoje e limpar na data, orientação vertical, textos do interruptor, aviso que pode ser fechado, Card e GroupBox que recolhem, e os eventos release, dismiss, collapse, expand e complete.',
       'Dez componentes novos: NumericField, PasswordField, DatePicker, Slider, ToggleSwitch, ProgressBar, Alert, Link, Card e GroupBox. A lista de componentes agora é agrupada por categoria.',

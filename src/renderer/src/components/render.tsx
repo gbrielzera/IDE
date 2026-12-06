@@ -204,6 +204,72 @@ export function renderContent(node: FormNode): ReactNode {
           </span>
         </div>
       )
+    case 'TimePicker':
+      return (
+        <div className="cmp cmp-input cmp-combo">
+          <span>{str(p.value) || <span className="cmp-placeholder">hh:mm</span>}</span>
+          <span className="cmp-caret">{p.allowClear === true && '× '}🕐</span>
+        </div>
+      )
+    case 'DateTimePicker':
+      return (
+        <div className="cmp cmp-input cmp-combo">
+          <span>{str(p.value).replace('T', ' ') || <span className="cmp-placeholder">dd/mm/aaaa hh:mm</span>}</span>
+          <span className="cmp-caret">{p.allowClear === true && '× '}▦</span>
+        </div>
+      )
+    case 'MaskedField':
+      return (
+        <div className="cmp cmp-input">
+          {str(p.value) || <span className="cmp-placeholder">{str(p.placeholder) || str(p.mask).replace(/[#A*]/g, '_')}</span>}
+        </div>
+      )
+    case 'MultiSelect':
+      return (
+        <div className="cmp cmp-input cmp-list">
+          {p.searchable === true && <div className="cmp-search">🔍 buscar...</div>}
+          {strings(p.items).length === 0 && <div className="cmp-placeholder">{str(p.emptyMessage)}</div>}
+          {strings(p.items).map((item, i) => (
+            <div key={i} className="cmp-list-item cmp-multi">
+              <span className={`cmp-box${strings(p.selectedItems).includes(item) ? ' on' : ''}`}>{strings(p.selectedItems).includes(item) ? '✓' : ''}</span>
+              {item}
+            </div>
+          ))}
+        </div>
+      )
+    case 'ColorPicker':
+      return (
+        <div className="cmp cmp-input cmp-color">
+          <span className="cmp-swatch" style={{ background: str(p.value) || '#000' }} />
+          <span>{str(p.value)}</span>
+        </div>
+      )
+    case 'FilePicker':
+      return (
+        <div className="cmp cmp-filepicker">
+          <div className="cmp cmp-input">{str(p.value) || <span className="cmp-placeholder">Nenhum arquivo</span>}</div>
+          <div className="cmp cmp-button">{str(p.buttonText) || 'Procurar...'}</div>
+        </div>
+      )
+    case 'Grid':
+      return <div className="cmp cmp-panel cmp-grid" />
+    case 'NavigationPanel': {
+      const collapsed = p.collapsed === true
+      const sel = typeof p.selectedIndex === 'number' ? p.selectedIndex : -1
+      return (
+        <div className="cmp cmp-nav">
+          <div className="cmp-nav-head">
+            {!collapsed && <b>{str(p.title)}</b>}
+            {p.collapsible === true && <span className="cmp-chevron">{collapsed ? '»' : '«'}</span>}
+          </div>
+          {strings(p.items).map((item, i) => (
+            <div key={i} className={`cmp-nav-item${sel === i ? ' on' : ''}`}>
+              {collapsed ? item.slice(0, 1) : item}
+            </div>
+          ))}
+        </div>
+      )
+    }
     default:
       return <div className="cmp cmp-unknown">? {node.type}</div>
   }

@@ -36,6 +36,13 @@ def comps() -> dict:
         "lnk": {"type": "Link", "props": {**COMMON, "text": "site", "url": "https://exemplo.org/"}},
         "ema": {"type": "TextField", "props": {**COMMON, "value": "", "placeholder": "", "readOnly": False, "required": True, "minLength": 0, "maxLength": 0, "validation": "email", "pattern": "", "errorMessage": "", "validateOnChange": False, "validateOnBlur": True, "error": ""}},
         "chkAceito": {"type": "CheckBox", "props": {**COMMON, "text": "li", "checked": False, "required": True, "errorMessage": "", "validateOnChange": False, "validateOnBlur": True, "error": ""}},
+        "tp": {"type": "TimePicker", "props": {**COMMON, "value": "", "minuteStep": 1, "minTime": "09:00", "maxTime": "18:00", "allowClear": False, "required": False, "errorMessage": "", "validateOnChange": False, "validateOnBlur": True, "error": ""}},
+        "dtp": {"type": "DateTimePicker", "props": {**COMMON, "value": "", "minuteStep": 1, "minDateTime": "", "maxDateTime": "", "allowClear": False, "required": False, "errorMessage": "", "validateOnChange": False, "validateOnBlur": True, "error": ""}},
+        "mf": {"type": "MaskedField", "props": {**COMMON, "value": "", "mask": "(##) #####-####", "placeholder": "", "readOnly": False, "required": False, "errorMessage": "", "validateOnChange": False, "validateOnBlur": True, "error": ""}},
+        "ms": {"type": "MultiSelect", "props": {**COMMON, "items": ["a", "b", "c"], "selectedItems": [], "maxSelections": 2, "searchable": False, "emptyMessage": "", "required": False, "errorMessage": "", "validateOnChange": False, "validateOnBlur": True, "error": ""}},
+        "cp": {"type": "ColorPicker", "props": {**COMMON, "value": "#41618a", "showPalette": False}},
+        "fp": {"type": "FilePicker", "props": {**COMMON, "value": "", "paths": [], "buttonText": "", "dialogTitle": "", "filters": "", "multiple": False, "allowDirectories": False, "required": False, "errorMessage": "", "validateOnChange": False, "validateOnBlur": True, "error": ""}},
+        "nav": {"type": "NavigationPanel", "props": {**COMMON, "title": "Menu", "items": ["Início", "Dados"], "selectedIndex": 0, "collapsible": False, "collapsed": False}},
         "crd": {"type": "Card", "props": {**COMMON, "title": "t", "subtitle": "", "collapsible": True, "collapsed": False}},
     }
 
@@ -295,7 +302,7 @@ class ErrorsTest(unittest.TestCase):
         h.load("""
             nome = "txtNome"
             form[nome].value = "via colchetes"
-            assert "btnOk" in form and "x" not in form and len(form) == 17
+            assert "btnOk" in form and "x" not in form and len(form) == 24
         """)
         self.assertEqual(h.errors(), [])
         self.assertEqual(h.of("patch")[0]["changes"][0]["value"], "via colchetes")
@@ -876,3 +883,183 @@ class ValidationTest(unittest.TestCase):
         h = Harness()
         h.load("form.btnOk.validate()")
         self.assertIn("não tem o método 'validate'", h.errors()[0]["text"])
+
+
+class MaskVectorsTest(unittest.TestCase):
+    """Os mesmos casos de tests/fixtures/mask_vectors.json valem para o TypeScript (mask.test.ts)."""
+
+    def test_vetores_compartilhados(self) -> None:
+        from vform_runtime import mask
+
+        data = json.loads((Path(__file__).resolve().parent.parent / "fixtures" / "mask_vectors.json").read_text(encoding="utf-8"))
+        for v in data["format"]:
+            self.assertEqual(mask.format_value(v["mask"], v["input"]), v["out"], v)
+        for v in data["raw"]:
+            self.assertEqual(mask.raw_value(v["mask"], v["text"]), v["out"], v)
+        for v in data["complete"]:
+            self.assertEqual(mask.is_complete(v["mask"], v["text"]), v["out"], v)
+
+
+class V04ComponentsTest(unittest.TestCase):
+    def last(self, h: Harness) -> dict:
+        return {(c["id"], c["prop"]): c["value"] for m in h.of("patch") for c in m["changes"]}
+
+    def test_horario(self) -> None:
+        h = Harness()
+        h.load("""
+            import datetime
+            form.tp.set_time("08:05")
+            assert form.tp.value == "08:05"
+            form.tp.set_time(datetime.time(23, 59))
+            assert form.tp.value == "23:59"
+            form.tp.set_now()
+            assert len(form.tp.value) == 5
+        """)
+        self.assertEqual(h.errors(), [])
+        for bad in ("8:5", "24:00", "ab:cd", "08:60"):
+            h = Harness()
+            h.load(f"form.tp.set_time({bad!r})")
+            self.assertIn("HH:MM", h.errors()[0]["text"], bad)
+
+    def test_horario_fora_da_faixa_nao_passa_na_validacao(self) -> None:
+        h = Harness()
+        h.load("""
+            form.tp.set_time("08:00")
+            assert form.tp.validate() is False
+            form.tp.set_time("12:00")
+            assert form.tp.validate() is True
+            form.tp.set_time("19:30")
+            assert "18:00" in form.tp.error or form.tp.validate() is False
+        """)
+        self.assertEqual(h.errors(), [])
+
+    def test_data_e_hora(self) -> None:
+        h = Harness()
+        h.load("""
+            import datetime
+            form.dtp.set_datetime("2026-03-01 14:30")
+            assert form.dtp.value == "2026-03-01T14:30"
+            form.dtp.set_datetime(datetime.datetime(2025, 12, 31, 23, 59, 30))
+            assert form.dtp.value == "2025-12-31T23:59"
+            form.dtp.set_now()
+            assert "T" in form.dtp.value
+            form.dtp.clear()
+            assert form.dtp.value == ""
+        """)
+        self.assertEqual(h.errors(), [])
+        h = Harness()
+        h.load("form.dtp.set_datetime('ontem')")
+        self.assertIn("inválidas", h.errors()[0]["text"])
+
+    def test_mascara(self) -> None:
+        h = Harness()
+        h.load("""
+            form.mf.set_value("11999998888")
+            assert form.mf.value == "(11) 99999-8888"
+            assert form.mf.get_raw_value() == "11999998888"
+            assert form.mf.validate() is True
+            form.mf.set_value("119")
+            assert form.mf.value == "(11) 9"
+            assert form.mf.validate() is False
+            form.mf.set_mask("###.###")
+            assert form.mf.value == "119"
+            form.mf.clear()
+            assert form.mf.value == ""
+        """)
+        self.assertEqual(h.errors(), [])
+        h = Harness()
+        h.load("form.mf.set_mask('#' * 200)")
+        self.assertIn("longa demais", h.errors()[0]["text"])
+
+    def test_multiselecao(self) -> None:
+        h = Harness()
+        h.load("""
+            form.ms.select("a")
+            form.ms.select("a")           # repetir não duplica
+            form.ms.select("c")
+            assert form.ms.selected_items == ["a", "c"]
+            form.ms.deselect("a")
+            form.ms.select_all()          # máximo 2
+            assert form.ms.selected_items == ["a", "b"]
+            form.ms.remove_item("a")      # sai da lista e das escolhas
+            assert form.ms.selected_items == ["b"]
+            form.ms.clear_selection()
+            assert form.ms.selected_items == []
+            form.ms.select("b")
+            form.ms.clear()
+            assert form.ms.items == [] and form.ms.selected_items == []
+        """)
+        self.assertEqual(h.errors(), [])
+
+    def test_multiselecao_erros_claros(self) -> None:
+        h = Harness()
+        h.load("form.ms.select('zzz')")
+        self.assertIn("não está na lista", h.errors()[0]["text"])
+        h = Harness()
+        h.load("form.ms.select('a')\nform.ms.select('b')\nform.ms.select('c')")
+        self.assertIn("no máximo 2", h.errors()[0]["text"])
+
+    def test_multiselecao_obrigatoria(self) -> None:
+        h = Harness()
+        h.load("form.ms.set_required(True)\nassert form.ms.validate() is False\nform.ms.select('a')\nassert form.ms.validate() is True")
+        self.assertEqual(h.errors(), [])
+
+    def test_cor(self) -> None:
+        h = Harness()
+        h.load("""
+            form.cp.set_color("#FA0")
+            assert form.cp.value == "#ffaa00"
+            assert form.cp.get_rgb() == (255, 170, 0)
+            form.cp.set_color("#00ff7f")
+            assert form.cp.get_rgb() == (0, 255, 127)
+        """)
+        self.assertEqual(h.errors(), [])
+        h = Harness()
+        h.load("form.cp.set_color('vermelho')")
+        self.assertIn("cor inválida", h.errors()[0]["text"])
+
+    def test_arquivo_open_pede_a_janela_e_get_path(self) -> None:
+        h = Harness()
+        h.load("form.fp.open()")
+        self.assertEqual(h.of("command"), [{"type": "command", "id": "fp", "name": "pick_file"}])
+        h = Harness()
+        h.load("form.fp.set_required(True)\nassert form.fp.validate() is False\nassert form.fp.get_path() == '' and form.fp.get_paths() == [] and form.fp.exists() is False")
+        self.assertEqual(h.errors(), [])
+        # Caminhos escolhidos pelo usuário chegam por sync (a janela do Electron faz o resto).
+        h = Harness()
+        h.load("")
+        h.sync("fp", "paths", [__file__, "outro"])
+        h.load("""
+            assert form.fp.get_path() == "" and form.fp.exists() is False   # recarregar zera o espelho
+        """)
+        self.assertEqual(h.errors(), [])
+        rt = Harness()
+        rt.rt.handle({"type": "load_form", "form": {"name": "Main", "title": "t", "width": 10, "height": 10}, "components": {"fp": {"type": "FilePicker", "props": {**COMMON, "value": __file__, "paths": [__file__, "x"], "multiple": True}}}, "script": "assert form.fp.get_path().endswith('test_runtime.py') and form.fp.exists() and len(form.fp.get_paths()) == 2", "script_name": "Main.py"})
+        self.assertEqual([m for m in rt.sent if m["type"] == "console"], [])
+
+    def test_arquivo_clear_zera_tudo(self) -> None:
+        h = Harness()
+        h.load("""
+            form.fp.value = "a.txt"
+            form.fp.clear()
+            assert form.fp.value == "" and form.fp.get_paths() == []
+        """)
+        self.assertEqual(h.errors(), [])
+
+    def test_navegacao(self) -> None:
+        h = Harness()
+        h.load("""
+            form.nav.select_item("Dados")
+            assert form.nav.selected_index == 1
+            form.nav.add_item("Ajuda")
+            form.nav.collapse()
+            assert form.nav.collapsed is True
+            form.nav.toggle()
+            assert form.nav.collapsed is False
+            form.nav.remove_item("Dados")   # o selecionado saiu
+            assert form.nav.selected_index == -1
+        """)
+        self.assertEqual(h.errors(), [])
+        h = Harness()
+        h.load("form.nav.select_item('x')")
+        self.assertIn("não está na lista", h.errors()[0]["text"])

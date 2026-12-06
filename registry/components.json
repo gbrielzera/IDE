@@ -71,7 +71,7 @@
     },
     "clear": {
       "detail": "clear()",
-      "doc": "Limpa: remove todos os itens (listas e tabelas) ou esvazia o valor (campos).",
+      "doc": "Limpa: remove todos os itens (listas e tabelas), esvazia o valor (campos) ou desfaz as escolhas (arquivos, seleções).",
       "insert": "clear()"
     },
     "add_row": {
@@ -186,7 +186,7 @@
     },
     "open": {
       "detail": "open()",
-      "doc": "Abre o endereço do link no navegador (só http, https e mailto).",
+      "doc": "Link: abre o endereço no navegador (só http, https e mailto). FilePicker: abre a janela de escolha de arquivo.",
       "insert": "open()"
     },
     "collapse": {
@@ -233,6 +233,86 @@
       "detail": "set_required(obrigatório)",
       "doc": "Liga (True) ou desliga (False) a obrigatoriedade do campo.",
       "insert": "set_required($0)"
+    },
+    "set_time": {
+      "detail": "set_time(\"HH:MM\")",
+      "doc": "Define o horário (texto \"HH:MM\" ou um datetime.time).",
+      "insert": "set_time($0)"
+    },
+    "set_datetime": {
+      "detail": "set_datetime(\"AAAA-MM-DD HH:MM\")",
+      "doc": "Define data e hora (texto ou um datetime). Sempre no horário local, sem fuso.",
+      "insert": "set_datetime($0)"
+    },
+    "set_now": {
+      "detail": "set_now()",
+      "doc": "Coloca a hora (ou data e hora) de agora, no horário local.",
+      "insert": "set_now()"
+    },
+    "set_mask": {
+      "detail": "set_mask(máscara)",
+      "doc": "Troca a máscara (# dígito, A letra, * letra ou dígito; o resto é fixo) e reformata o valor.",
+      "insert": "set_mask($0)"
+    },
+    "set_value": {
+      "detail": "set_value(texto)",
+      "doc": "Define o valor, aplicando a máscara ao texto (aceita só os dígitos).",
+      "insert": "set_value($0)"
+    },
+    "get_raw_value": {
+      "detail": "get_raw_value()",
+      "doc": "O valor sem os símbolos fixos da máscara (ex.: só os dígitos do telefone).",
+      "insert": "get_raw_value()"
+    },
+    "select": {
+      "detail": "select(item)",
+      "doc": "Marca um item da lista (ele precisa existir; respeita o máximo de escolhas).",
+      "insert": "select($0)"
+    },
+    "deselect": {
+      "detail": "deselect(item)",
+      "doc": "Desmarca um item.",
+      "insert": "deselect($0)"
+    },
+    "select_all": {
+      "detail": "select_all()",
+      "doc": "Marca todos os itens (até o máximo permitido).",
+      "insert": "select_all()"
+    },
+    "clear_selection": {
+      "detail": "clear_selection()",
+      "doc": "Desmarca todos os itens, mantendo a lista.",
+      "insert": "clear_selection()"
+    },
+    "select_item": {
+      "detail": "select_item(item)",
+      "doc": "Seleciona o item pelo texto (ele precisa existir).",
+      "insert": "select_item($0)"
+    },
+    "set_color": {
+      "detail": "set_color(\"#rrggbb\")",
+      "doc": "Define a cor (aceita #rgb ou #rrggbb).",
+      "insert": "set_color($0)"
+    },
+    "get_rgb": {
+      "detail": "get_rgb()",
+      "doc": "A cor como três números (vermelho, verde, azul), de 0 a 255.",
+      "insert": "get_rgb()"
+    },
+    "get_path": {
+      "detail": "get_path()",
+      "doc": "O primeiro arquivo escolhido (texto vazio se nenhum).",
+      "insert": "get_path()"
+    },
+    "get_paths": {
+      "detail": "get_paths()",
+      "doc": "Lista com todos os arquivos escolhidos.",
+      "insert": "get_paths()"
+    },
+    "exists": {
+      "detail": "exists()",
+      "doc": "True se o arquivo escolhido existe no computador.",
+      "insert": "exists()"
     }
   },
   "components": [
@@ -2187,6 +2267,827 @@
         "resumo": "Uma moldura com um título no topo, para agrupar componentes.",
         "paraQue": "Juntar opções relacionadas, como um grupo de caixas de marcar.",
         "exemplo": "form.grpOpcoes.title = \"Opções de entrega\""
+      }
+    },
+    {
+      "type": "TimePicker",
+      "label": "TimePicker",
+      "category": "Entradas",
+      "width": 120,
+      "height": 28,
+      "props": [
+        {
+          "key": "value",
+          "label": "Horário (HH:MM)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "minuteStep",
+          "label": "Passo dos minutos",
+          "type": "number",
+          "default": 1,
+          "min": 1,
+          "max": 60
+        },
+        {
+          "key": "minTime",
+          "label": "Horário mínimo",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "maxTime",
+          "label": "Horário máximo",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "allowClear",
+          "label": "Botão de limpar",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "required",
+          "label": "Obrigatório",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "errorMessage",
+          "label": "Mensagem de erro (vazio = a padrão)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "validateOnChange",
+          "label": "Validar a cada mudança",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "validateOnBlur",
+          "label": "Validar ao sair do campo",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "error": ""
+      },
+      "validates": true,
+      "events": [
+        {
+          "name": "change",
+          "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "invalid",
+          "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        }
+      ],
+      "methods": [
+        "set_time",
+        "set_now",
+        "clear",
+        "validate",
+        "is_valid",
+        "set_error",
+        "clear_error",
+        "set_required",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset",
+        "focus",
+        "blur"
+      ],
+      "help": {
+        "resumo": "Um campo para escolher um horário (horas e minutos).",
+        "paraQue": "Hora de início, horário de atendimento, alarme. O valor é um texto no formato HH:MM.",
+        "exemplo": "form.tpInicio.set_time(\"08:30\")\nprint(form.tpInicio.value)   # 08:30"
+      }
+    },
+    {
+      "type": "DateTimePicker",
+      "label": "DateTimePicker",
+      "category": "Entradas",
+      "width": 190,
+      "height": 28,
+      "props": [
+        {
+          "key": "value",
+          "label": "Data e hora (AAAA-MM-DDTHH:MM)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "minuteStep",
+          "label": "Passo dos minutos",
+          "type": "number",
+          "default": 1,
+          "min": 1,
+          "max": 60
+        },
+        {
+          "key": "minDateTime",
+          "label": "Mínimo",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "maxDateTime",
+          "label": "Máximo",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "allowClear",
+          "label": "Botão de limpar",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "required",
+          "label": "Obrigatório",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "errorMessage",
+          "label": "Mensagem de erro (vazio = a padrão)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "validateOnChange",
+          "label": "Validar a cada mudança",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "validateOnBlur",
+          "label": "Validar ao sair do campo",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "error": ""
+      },
+      "validates": true,
+      "events": [
+        {
+          "name": "change",
+          "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "invalid",
+          "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        }
+      ],
+      "methods": [
+        "set_datetime",
+        "set_now",
+        "clear",
+        "validate",
+        "is_valid",
+        "set_error",
+        "clear_error",
+        "set_required",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset",
+        "focus",
+        "blur"
+      ],
+      "help": {
+        "resumo": "Um campo para escolher data e horário juntos.",
+        "paraQue": "Agendamentos e prazos com hora marcada. Vale sempre o horário local do computador (sem fuso horário).",
+        "exemplo": "form.dtReuniao.set_now()\nprint(form.dtReuniao.value)   # 2026-03-01T14:30"
+      }
+    },
+    {
+      "type": "MaskedField",
+      "label": "MaskedField",
+      "category": "Entradas",
+      "width": 170,
+      "height": 28,
+      "props": [
+        {
+          "key": "value",
+          "label": "Valor",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "mask",
+          "label": "Máscara",
+          "type": "string",
+          "default": "(##) #####-####"
+        },
+        {
+          "key": "placeholder",
+          "label": "Dica (placeholder)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "readOnly",
+          "label": "Somente leitura",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "required",
+          "label": "Obrigatório",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "errorMessage",
+          "label": "Mensagem de erro (vazio = a padrão)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "validateOnChange",
+          "label": "Validar a cada mudança",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "validateOnBlur",
+          "label": "Validar ao sair do campo",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "error": ""
+      },
+      "validates": true,
+      "events": [
+        {
+          "name": "change",
+          "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "invalid",
+          "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        }
+      ],
+      "methods": [
+        "set_mask",
+        "set_value",
+        "get_raw_value",
+        "clear",
+        "validate",
+        "is_valid",
+        "set_error",
+        "clear_error",
+        "set_required",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset",
+        "focus",
+        "blur"
+      ],
+      "help": {
+        "resumo": "Um campo de texto que formata o que é digitado, como telefone, CPF ou CEP.",
+        "paraQue": "Dados com formato fixo. Na máscara, # é um dígito, A uma letra, * letra ou dígito, e o resto aparece como está.",
+        "exemplo": "form.mfCpf.set_mask(\"###.###.###-##\")\nform.mfCpf.set_value(\"12345678901\")   # 123.456.789-01\nprint(form.mfCpf.get_raw_value())      # 12345678901"
+      }
+    },
+    {
+      "type": "MultiSelect",
+      "label": "MultiSelect",
+      "category": "Entradas",
+      "width": 170,
+      "height": 110,
+      "props": [
+        {
+          "key": "items",
+          "label": "Itens",
+          "type": "items",
+          "default": [
+            "Item 1",
+            "Item 2",
+            "Item 3"
+          ]
+        },
+        {
+          "key": "selectedItems",
+          "label": "Itens marcados",
+          "type": "items",
+          "default": []
+        },
+        {
+          "key": "maxSelections",
+          "label": "Máximo de escolhas (0 = sem limite)",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "key": "searchable",
+          "label": "Campo de busca",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "emptyMessage",
+          "label": "Mensagem sem itens",
+          "type": "string",
+          "default": "Sem itens"
+        },
+        {
+          "key": "required",
+          "label": "Obrigatório",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "errorMessage",
+          "label": "Mensagem de erro (vazio = a padrão)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "validateOnChange",
+          "label": "Validar a cada mudança",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "validateOnBlur",
+          "label": "Validar ao sair do campo",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "error": ""
+      },
+      "validates": true,
+      "events": [
+        {
+          "name": "change",
+          "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "select",
+          "doc": "Quando o usuário marca um item (ev.value é o item)."
+        },
+        {
+          "name": "deselect",
+          "doc": "Quando o usuário desmarca um item (ev.value é o item)."
+        },
+        {
+          "name": "invalid",
+          "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        }
+      ],
+      "methods": [
+        "add_item",
+        "remove_item",
+        "remove_at",
+        "clear",
+        "select",
+        "deselect",
+        "select_all",
+        "clear_selection",
+        "validate",
+        "is_valid",
+        "set_error",
+        "clear_error",
+        "set_required",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset",
+        "focus",
+        "blur"
+      ],
+      "help": {
+        "resumo": "Uma lista em que dá para marcar vários itens ao mesmo tempo.",
+        "paraQue": "Escolher várias opções: interesses, dias da semana, permissões.",
+        "exemplo": "form.msDias.select(\"Seg\")\nprint(form.msDias.selected_items)   # ['Seg']"
+      }
+    },
+    {
+      "type": "ColorPicker",
+      "label": "ColorPicker",
+      "category": "Entradas",
+      "width": 130,
+      "height": 28,
+      "props": [
+        {
+          "key": "value",
+          "label": "Cor (#rrggbb)",
+          "type": "string",
+          "default": "#41618a"
+        },
+        {
+          "key": "showPalette",
+          "label": "Mostrar cores prontas",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "events": [
+        {
+          "name": "change",
+          "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        }
+      ],
+      "methods": [
+        "set_color",
+        "get_rgb",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset",
+        "focus",
+        "blur"
+      ],
+      "help": {
+        "resumo": "Um seletor de cores.",
+        "paraQue": "Deixar o usuário escolher a cor de um tema, de um texto ou de um desenho. O valor é um texto como #41618a.",
+        "exemplo": "form.cpFundo.set_color(\"#ffcc00\")\nr, g, b = form.cpFundo.get_rgb()"
+      }
+    },
+    {
+      "type": "FilePicker",
+      "label": "FilePicker",
+      "category": "Entradas",
+      "width": 260,
+      "height": 28,
+      "props": [
+        {
+          "key": "value",
+          "label": "Arquivo(s) escolhido(s)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "buttonText",
+          "label": "Texto do botão",
+          "type": "string",
+          "default": "Procurar..."
+        },
+        {
+          "key": "dialogTitle",
+          "label": "Título da janela",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "filters",
+          "label": "Extensões aceitas (ex.: png,jpg)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "multiple",
+          "label": "Vários arquivos",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "allowDirectories",
+          "label": "Escolher pastas",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "required",
+          "label": "Obrigatório",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "errorMessage",
+          "label": "Mensagem de erro (vazio = a padrão)",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "error": "",
+        "paths": []
+      },
+      "validates": true,
+      "events": [
+        {
+          "name": "select",
+          "doc": "Quando o usuário escolhe arquivo(s) (ev.path é o primeiro, ev.paths a lista)."
+        },
+        {
+          "name": "cancel",
+          "doc": "Quando o usuário fecha a janela sem escolher."
+        },
+        {
+          "name": "invalid",
+          "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        }
+      ],
+      "methods": [
+        "open",
+        "get_path",
+        "get_paths",
+        "exists",
+        "clear",
+        "validate",
+        "is_valid",
+        "set_error",
+        "clear_error",
+        "set_required",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset",
+        "focus",
+        "blur"
+      ],
+      "help": {
+        "resumo": "Um botão que abre a janela do Windows para escolher arquivos.",
+        "paraQue": "Anexar documentos, importar planilhas, escolher uma imagem. O programa recebe o caminho do arquivo escolhido.",
+        "exemplo": "@form.fpDoc.on_select\ndef escolheu(ev):\n    print(ev.path)\nform.fpDoc.open()"
+      }
+    },
+    {
+      "type": "Grid",
+      "label": "Grid",
+      "category": "Containers",
+      "width": 280,
+      "height": 160,
+      "container": true,
+      "props": [
+        {
+          "key": "columns",
+          "label": "Colunas",
+          "type": "number",
+          "default": 2,
+          "min": 1,
+          "max": 12
+        },
+        {
+          "key": "columnGap",
+          "label": "Espaço entre colunas",
+          "type": "number",
+          "default": 8,
+          "min": 0,
+          "max": 200
+        },
+        {
+          "key": "rowGap",
+          "label": "Espaço entre linhas",
+          "type": "number",
+          "default": 8,
+          "min": 0,
+          "max": 200
+        },
+        {
+          "key": "padding",
+          "label": "Margem interna",
+          "type": "number",
+          "default": 8,
+          "min": 0,
+          "max": 200
+        },
+        {
+          "key": "align",
+          "label": "Alinhamento na célula",
+          "type": "enum",
+          "default": "stretch",
+          "options": [
+            "start",
+            "center",
+            "end",
+            "stretch"
+          ]
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "background",
+        "tooltip"
+      ],
+      "events": [
+        {
+          "name": "click",
+          "doc": "Quando o usuário clica."
+        }
+      ],
+      "methods": [
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset"
+      ],
+      "help": {
+        "resumo": "Uma área que organiza os componentes em linhas e colunas, como uma grade.",
+        "paraQue": "Formulários alinhados (rótulo e campo lado a lado) sem precisar acertar as posições uma por uma.",
+        "exemplo": "form.grdCampos.reset()   # volta ao padrão: 2 colunas"
+      }
+    },
+    {
+      "type": "NavigationPanel",
+      "label": "NavigationPanel",
+      "category": "Entradas",
+      "width": 160,
+      "height": 200,
+      "props": [
+        {
+          "key": "title",
+          "label": "Título",
+          "type": "string",
+          "default": "Menu"
+        },
+        {
+          "key": "items",
+          "label": "Itens",
+          "type": "items",
+          "default": [
+            "Início",
+            "Cadastros",
+            "Relatórios"
+          ]
+        },
+        {
+          "key": "selectedIndex",
+          "label": "Índice selecionado",
+          "type": "number",
+          "default": 0,
+          "min": -1
+        },
+        {
+          "key": "collapsible",
+          "label": "Pode recolher",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "collapsed",
+          "label": "Recolhido",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "events": [
+        {
+          "name": "change",
+          "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "navigate",
+          "doc": "Quando o usuário escolhe um item do menu (ev.index e ev.value)."
+        }
+      ],
+      "methods": [
+        "add_item",
+        "remove_item",
+        "remove_at",
+        "clear",
+        "select_item",
+        "collapse",
+        "expand",
+        "toggle",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset",
+        "focus",
+        "blur"
+      ],
+      "help": {
+        "resumo": "Um menu lateral: uma lista de seções para o usuário navegar.",
+        "paraQue": "Trocar de assunto na tela (Início, Cadastros, Relatórios), por exemplo mostrando e escondendo painéis.",
+        "exemplo": "@form.navMenu.on_navigate\ndef foi(ev):\n    form.pnlRelatorios.visible = (ev.value == \"Relatórios\")"
       }
     }
   ]

@@ -96,7 +96,7 @@ describe('auto-layout e reordenação', () => {
   it('layoutOf lê o auto-layout do Panel com padrões; outros tipos são sempre absolutos', () => {
     let t = panelWithChildren()
     const panel = (): ReturnType<typeof layoutOf> => layoutOf(locate(t.doc, 'panel1')!.node)
-    expect(panel()).toEqual({ mode: 'absolute', gap: 8, padding: 8, align: 'start' })
+    expect(panel()).toEqual({ mode: 'absolute', gap: 8, rowGap: 8, columns: 1, padding: 8, align: 'start' })
     t = edit(t, (d) => setProp(d, 'panel1', 'layout', 'vertical'))
     expect(panel().mode).toBe('vertical')
     expect(isAutoLayout(locate(t.doc, 'panel1')!.node)).toBe(true)
@@ -275,5 +275,19 @@ describe('store: propriedades', () => {
     expect(useIde.getState().currentDoc()?.children[0].props.background).toBe('#dd0000')
     useIde.getState().undo()
     expect('background' in useIde.getState().currentDoc()!.children[0].props).toBe(false)
+  })
+})
+
+describe('Grid (layout em grade)', () => {
+  it('layoutOf lê colunas, espaços e alinhamento do Grid, com padrões', () => {
+    let t = panelWithChildren()
+    t = edit(t, (d) => {
+      d.children.push({ uid: 'u-grid', id: 'grd', type: 'Grid', x: 0, y: 0, width: 200, height: 100, props: {}, children: [] })
+    })
+    const info = layoutOf(locate(t.doc, 'grd')!.node)
+    expect(info).toEqual({ mode: 'grid', gap: 8, rowGap: 8, columns: 2, padding: 8, align: 'stretch' })
+    t = edit(t, (d) => setProp(d, 'grd', 'columns', 99))
+    expect(layoutOf(locate(t.doc, 'grd')!.node).columns).toBe(12) // no máximo 12 colunas
+    expect(isAutoLayout(locate(t.doc, 'grd')!.node)).toBe(true)
   })
 })
