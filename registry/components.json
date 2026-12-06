@@ -155,8 +155,8 @@
       "insert": "set_range($0)"
     },
     "toggle": {
-      "detail": "toggle(índice=None)",
-      "doc": "Inverte. Interruptor: liga/desliga. Card e GroupBox: recolhe/expande. Accordion: abre/fecha a seção `índice`.",
+      "detail": "toggle(alvo=None)",
+      "doc": "Inverte. Interruptor: liga/desliga. Card e GroupBox: recolhe/expande. Accordion: abre/fecha a seção `alvo`. TreeView: abre/fecha o nó `alvo`.",
       "insert": "toggle($0)"
     },
     "turn_on": {
@@ -190,13 +190,13 @@
       "insert": "open()"
     },
     "collapse": {
-      "detail": "collapse(índice=None)",
-      "doc": "Recolhe. Card e GroupBox: esconde o conteúdo. Accordion: fecha a seção de número `índice`.",
+      "detail": "collapse(alvo=None)",
+      "doc": "Recolhe. Card e GroupBox: esconde o conteúdo. Accordion: fecha a seção `alvo`. TreeView: fecha o nó de caminho `alvo`.",
       "insert": "collapse($0)"
     },
     "expand": {
-      "detail": "expand(índice=None)",
-      "doc": "Expande. Card e GroupBox: mostra o conteúdo. Accordion: abre a seção de número `índice` (a primeira é 0).",
+      "detail": "expand(alvo=None)",
+      "doc": "Expande. Card e GroupBox: mostra o conteúdo. Accordion: abre a seção de número `alvo` (a primeira é 0). TreeView: abre o nó de caminho `alvo` (ex.: \"Pasta/Sub\").",
       "insert": "expand($0)"
     },
     "start_indeterminate": {
@@ -256,7 +256,7 @@
     },
     "set_value": {
       "detail": "set_value(texto)",
-      "doc": "Define o valor, aplicando a máscara ao texto (aceita só os dígitos).",
+      "doc": "MaskedField: define o valor aplicando a máscara. PropertyGrid: set_value(nome, valor) muda ou cria uma propriedade.",
       "insert": "set_value($0)"
     },
     "get_raw_value": {
@@ -265,8 +265,8 @@
       "insert": "get_raw_value()"
     },
     "select": {
-      "detail": "select(item ou número)",
-      "doc": "MultiSelect: marca o item (ele precisa existir; respeita o máximo de escolhas). ListView: seleciona o item pelo número (o primeiro é 0).",
+      "detail": "select(alvo)",
+      "doc": "MultiSelect: marca o item (ele precisa existir; respeita o máximo de escolhas). ListView: seleciona o item pelo número (o primeiro é 0). TreeView: seleciona o nó pelo caminho (ex.: \"Pasta/Sub\").",
       "insert": "select($0)"
     },
     "deselect": {
@@ -316,12 +316,12 @@
     },
     "expand_all": {
       "detail": "expand_all()",
-      "doc": "Abre todas as seções (o Accordion precisa permitir várias abertas).",
+      "doc": "Abre todas as seções do Accordion (ele precisa permitir várias abertas) ou todos os nós da TreeView.",
       "insert": "expand_all()"
     },
     "collapse_all": {
       "detail": "collapse_all()",
-      "doc": "Fecha todas as seções.",
+      "doc": "Fecha todas as seções do Accordion ou todos os nós da TreeView.",
       "insert": "collapse_all()"
     },
     "scroll_to": {
@@ -340,8 +340,8 @@
       "insert": "scroll_to_bottom()"
     },
     "set_data": {
-      "detail": "set_data(linhas)",
-      "doc": "Troca todos os dados da grade por uma lista de linhas (cada linha é uma lista de valores). Limpa a seleção e volta à 1ª página.",
+      "detail": "set_data(dados)",
+      "doc": "DataGrid: troca todas as linhas por uma lista de linhas (cada uma é uma lista de valores). Chart: troca os pontos por um dicionário {rótulo: valor} ou lista de pares.",
       "insert": "set_data($0)"
     },
     "update_row": {
@@ -468,6 +468,56 @@
       "detail": "filter_level(nível)",
       "doc": "Mostra só mensagens daquele nível para cima: all, info, warning ou error.",
       "insert": "filter_level($0)"
+    },
+    "add_node": {
+      "detail": "add_node(texto, pai=None)",
+      "doc": "Acrescenta um nó (no fim dos filhos de `pai`, que é o caminho de um nó, ou na raiz). Devolve o caminho do novo nó.",
+      "insert": "add_node($0)"
+    },
+    "remove_node": {
+      "detail": "remove_node(caminho)",
+      "doc": "Remove o nó e tudo que está dentro dele.",
+      "insert": "remove_node($0)"
+    },
+    "get_selected_node": {
+      "detail": "get_selected_node()",
+      "doc": "O caminho do nó selecionado (None se não há).",
+      "insert": "get_selected_node()"
+    },
+    "get_children": {
+      "detail": "get_children(caminho=None)",
+      "doc": "Lista com os caminhos dos filhos diretos de um nó (None = a raiz).",
+      "insert": "get_children($0)"
+    },
+    "set_title": {
+      "detail": "set_title(texto)",
+      "doc": "Muda o título do gráfico.",
+      "insert": "set_title($0)"
+    },
+    "add_data": {
+      "detail": "add_data(rótulo, valor)",
+      "doc": "Acrescenta um ponto ao gráfico.",
+      "insert": "add_data($0)"
+    },
+    "get_data": {
+      "detail": "get_data()",
+      "doc": "Lista de pares (rótulo, valor) do gráfico.",
+      "insert": "get_data()"
+    },
+    "set_properties": {
+      "detail": "set_properties(dicionário)",
+      "doc": "Troca todas as propriedades mostradas por um dicionário {nome: valor}.",
+      "insert": "set_properties($0)"
+    },
+    "get_properties": {
+      "detail": "get_properties()",
+      "doc": "Todas as propriedades como dicionário {nome: valor}; os tipos (número, sim/não, texto) são deduzidos do texto.",
+      "insert": "get_properties()"
+    },
+    "get_value": {
+      "detail": "get_value(nome, padrão=None)",
+      "doc": "O valor de uma propriedade (padrão se ela não existe).",
+      "insert": "get_value($0)"
     }
   },
   "components": [
@@ -4002,6 +4052,309 @@
         "resumo": "Uma janela de mensagens, como o console de um programa, com hora e cores por nível.",
         "paraQue": "Acompanhar o que o programa está fazendo (importações, envios, erros) sem abrir o Console da IDE.",
         "exemplo": "form.logAtividade.info(\"Importação iniciada\")\nform.logAtividade.error(\"Falhou a linha 7\")\nform.logAtividade.export(\"log.txt\")"
+      }
+    },
+    {
+      "type": "TreeView",
+      "label": "TreeView",
+      "category": "Dados",
+      "width": 220,
+      "height": 200,
+      "props": [
+        {
+          "key": "nodes",
+          "label": "Nós (use > no começo para os filhos)",
+          "type": "items",
+          "default": [
+            "Projeto",
+            ">Documentos",
+            ">>Relatório.pdf",
+            ">Imagens",
+            "Arquivo morto"
+          ]
+        },
+        {
+          "key": "showIcons",
+          "label": "Mostrar ícones",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "indentSize",
+          "label": "Recuo de cada nível (px)",
+          "type": "number",
+          "default": 18,
+          "min": 8,
+          "max": 60
+        },
+        {
+          "key": "expandAll",
+          "label": "Abrir tudo ao iniciar",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "expandedPaths": null,
+        "selectedNode": ""
+      },
+      "events": [
+        {
+          "name": "select",
+          "doc": "Quando o usuário seleciona um nó (ev.path e ev.text)."
+        },
+        {
+          "name": "expand",
+          "doc": "Quando o usuário abre um nó (ev.path)."
+        },
+        {
+          "name": "collapse",
+          "doc": "Quando o usuário fecha um nó (ev.path)."
+        },
+        {
+          "name": "double_click",
+          "doc": "Quando o usuário dá dois cliques num nó (ev.path e ev.text)."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
+        }
+      ],
+      "methods": [
+        "add_node",
+        "remove_node",
+        "expand",
+        "collapse",
+        "toggle",
+        "select",
+        "get_selected_node",
+        "get_children",
+        "expand_all",
+        "collapse_all",
+        "clear",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset",
+        "focus",
+        "blur"
+      ],
+      "help": {
+        "resumo": "Uma árvore de pastas e itens que abrem e fecham.",
+        "paraQue": "Mostrar o que tem dentro do que: pastas e arquivos, categorias, organogramas. Cada nó tem um caminho, como \"Projeto/Documentos\".",
+        "exemplo": "caminho = form.trvArquivos.add_node(\"Novos\")\nform.trvArquivos.add_node(\"a.txt\", caminho)\nform.trvArquivos.expand(caminho)"
+      }
+    },
+    {
+      "type": "Chart",
+      "label": "Chart",
+      "category": "Dados",
+      "width": 380,
+      "height": 240,
+      "props": [
+        {
+          "key": "kind",
+          "label": "Tipo de gráfico",
+          "type": "enum",
+          "default": "bar",
+          "options": [
+            "bar",
+            "line",
+            "area",
+            "pie",
+            "donut"
+          ]
+        },
+        {
+          "key": "title",
+          "label": "Título",
+          "type": "string",
+          "default": "Vendas por mês"
+        },
+        {
+          "key": "data",
+          "label": "Dados (Rótulo: valor)",
+          "type": "items",
+          "default": [
+            "Jan: 10",
+            "Fev: 25",
+            "Mar: 18",
+            "Abr: 32"
+          ]
+        },
+        {
+          "key": "showLegend",
+          "label": "Mostrar a legenda",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "showGrid",
+          "label": "Linhas de grade",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "showValues",
+          "label": "Mostrar os valores",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "xAxis",
+          "label": "Título do eixo X",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "yAxis",
+          "label": "Título do eixo Y",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "events": [
+        {
+          "name": "point_click",
+          "doc": "Quando o usuário clica numa barra, ponto ou fatia (ev.index, ev.label e ev.value)."
+        },
+        {
+          "name": "legend_click",
+          "doc": "Quando o usuário clica num item da legenda (ev.index e ev.label)."
+        }
+      ],
+      "methods": [
+        "set_data",
+        "add_data",
+        "get_data",
+        "clear",
+        "set_title",
+        "refresh",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset"
+      ],
+      "help": {
+        "resumo": "Gráficos de barras, linhas, área, pizza e rosca, desenhados a partir de uma lista de rótulo e valor.",
+        "paraQue": "Mostrar números de forma visual: vendas por mês, participação por categoria, evolução no tempo.",
+        "exemplo": "form.chtVendas.set_data({\"Jan\": 10, \"Fev\": 25, \"Mar\": 18})\nform.chtVendas.add_data(\"Abr\", 32)\nform.chtVendas.set_title(\"Vendas 2026\")"
+      }
+    },
+    {
+      "type": "PropertyGrid",
+      "label": "PropertyGrid",
+      "category": "Dados",
+      "width": 280,
+      "height": 180,
+      "props": [
+        {
+          "key": "items",
+          "label": "Propriedades (nome = valor)",
+          "type": "items",
+          "default": [
+            "Nome = Meu app",
+            "Largura = 640",
+            "Ativo = true"
+          ]
+        },
+        {
+          "key": "readOnly",
+          "label": "Somente leitura",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "selectedName": ""
+      },
+      "events": [
+        {
+          "name": "change",
+          "doc": "Quando o usuário muda um valor (ev.property é o nome da propriedade e ev.value o valor novo, já com o tipo certo)."
+        },
+        {
+          "name": "property_select",
+          "doc": "Quando o usuário seleciona uma propriedade (ev.property é o nome dela)."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
+        }
+      ],
+      "methods": [
+        "set_properties",
+        "get_properties",
+        "get_value",
+        "set_value",
+        "refresh",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset",
+        "focus",
+        "blur"
+      ],
+      "help": {
+        "resumo": "Uma lista de propriedades \"nome e valor\" que o usuário pode editar, como o painel de propriedades da IDE.",
+        "paraQue": "Configurações do programa, detalhes de um registro selecionado, qualquer conjunto de pares nome/valor.",
+        "exemplo": "form.pgConfig.set_properties({\"Tema\": \"claro\", \"Fonte\": 12, \"Backup\": True})\nprint(form.pgConfig.get_value(\"Fonte\"))"
       }
     }
   ]

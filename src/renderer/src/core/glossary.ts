@@ -168,6 +168,16 @@ export const GUIDES: Guide[] = [
     ]
   },
   {
+    id: 'arvore-grafico-propriedades',
+    titulo: 'TreeView, Chart e PropertyGrid',
+    blocos: [
+      { tipo: 'li', texto: 'TreeView: uma árvore que abre e fecha. Em "Nós", escreva um por linha e use > no começo para marcar os filhos (> é filho, >> é filho de filho). Cada nó tem um caminho, como "Projeto/Documentos"; é com ele que o código fala: add_node("a.txt", "Projeto"), remove_node(caminho), expand, collapse, toggle, select (abre os pais para o nó ficar à vista), get_selected_node(), get_children(). Evite "/" no texto de um nó (ele é trocado por "-"). O teclado funciona: setas para cima e para baixo, → abre, ← fecha ou volta ao pai.' },
+      { tipo: 'li', texto: 'Chart: barras, linha, área, pizza ou rosca. Em "Dados" escreva "Rótulo: valor", um por linha. Pelo código: set_data({"Jan": 10, "Fev": 25}) (ou lista de pares), add_data(rótulo, valor), get_data(), clear(), set_title(texto). Na pizza e na rosca só valores positivos viram fatias. Clicar numa barra, ponto ou fatia dispara on_point_click; clicar na legenda, on_legend_click.' },
+      { tipo: 'li', texto: 'PropertyGrid: uma lista "nome e valor" editável, como o painel de propriedades da IDE. Em "Propriedades" escreva "nome = valor"; o tipo é deduzido do texto (true/false vira sim/não, 12 e 2.5 viram números, o resto é texto), e o usuário edita com o controle certo. on_change traz ev.property e ev.value; get_properties() devolve um dicionário, set_value(nome, valor) muda ou cria, set_properties(dicionário) troca tudo.' },
+      { tipo: 'code', texto: 'form.chtVendas.set_data({"Jan": 10, "Fev": 25.5})\nform.trvArquivos.select(form.trvArquivos.add_node("novo.txt", "Projeto"))\nprint(form.pgConfig.get_value("Largura", 640))' }
+    ]
+  },
+  {
     id: 'validacao',
     titulo: 'Validação de campos',
     blocos: [
@@ -269,6 +279,7 @@ export const NOVIDADES: Novidade[] = [
   {
     titulo: 'Versão atual',
     itens: [
+      'TreeView (árvore), Chart (barras, linha, área, pizza e rosca) e PropertyGrid (propriedades editáveis).',
       'Dados: DataGrid (ordenar, filtrar, paginar, editar, exportar CSV), ListView e LogViewer.',
       'Eventos input, focus e blur. Atenção: em campos de texto, senha e máscara, on_change agora só dispara quando o usuário termina de editar; para reagir a cada tecla use on_input.',
       'Accordion (seções que abrem e fecham) e ScrollArea (área com rolagem).',

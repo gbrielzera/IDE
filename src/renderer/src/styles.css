@@ -2387,3 +2387,112 @@ body:has(.fatal-error) {
   min-width: 56px;
   font-weight: bold;
 }
+
+/* ---------- V0.5: árvore, gráfico, propriedades ---------- */
+.cmp-tree,
+.r-tree,
+.cmp-propgrid,
+.r-propgrid {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: auto;
+  background: var(--c-bg, #fff);
+  color: var(--c-color, var(--f-text));
+  font-size: var(--c-size, 12px);
+}
+.r-tree,
+.r-propgrid {
+  border: 1px solid var(--f-sh);
+}
+.cmp-tree-row,
+.r-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 22px;
+  white-space: nowrap;
+}
+.r-tree-row {
+  cursor: default;
+}
+.r-tree-row.on {
+  background: #adbfd5;
+  color: #1c2430;
+}
+.cmp-tree-chevron,
+.r-tree-chevron {
+  display: inline-block;
+  width: 14px;
+  flex: none;
+  text-align: center;
+  border: none;
+  box-shadow: none;
+  background: none;
+  min-height: 0;
+  padding: 0;
+  color: inherit;
+  font-size: 11px;
+}
+.r-tree-chevron:not(span) {
+  cursor: pointer;
+}
+.r-tree-empty {
+  padding: 8px;
+  color: var(--f-dk);
+  text-align: center;
+}
+.cmp-chart,
+.r-chart {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--c-bg, #fff);
+  color: var(--c-color, var(--f-text));
+  border: 1px solid var(--f-sh);
+  box-sizing: border-box;
+}
+.chart-svg {
+  display: block;
+}
+.cmp-prop-row,
+.r-prop-row {
+  display: flex;
+  align-items: stretch;
+  min-height: 24px;
+  border-bottom: 1px solid #e0dfd8;
+}
+.r-prop-row.on {
+  background: #dfe6ee;
+}
+.cmp-prop-name,
+.r-prop-name {
+  flex: 0 0 42%;
+  padding: 3px 8px;
+  background: var(--f-face);
+  border-right: 1px solid var(--f-sh);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmp-prop-value,
+.r-prop-value {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 6px;
+  display: flex;
+  align-items: center;
+}
+.r-prop-value input[type='text'],
+.r-prop-value input[type='number'] {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  background: transparent;
+  font: inherit;
+  padding: 0 2px;
+}
+.r-prop-value input:focus {
+  border-color: #41618a;
+  background: #fff;
+}

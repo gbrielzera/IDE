@@ -1,6 +1,8 @@
 // Controles de dados da janela de execução: DataGrid, ListView e LogViewer.
 import { useEffect, useRef, useState } from 'react'
+import { ChartSvg } from '../components/ChartSvg'
 import { cellText, pageCount, pageSlice, viewIndexes } from '../components/dataview'
+import { expandedPathsOf, formatProp, parsePoints, parseProps, parseTree, visibleIndexes } from '../components/structures'
 
 export interface DataCtl {
   id: string
@@ -273,6 +275,166 @@ export function LogViewControl({ id, p, disabled, change, fire }: DataCtl): Reac
           </div>
         ))}
       </div>
+    </div>
+  )
+}
+
+export function TreeViewControl({ id, p, disabled, change, fire }: DataCtl): React.JSX.Element {
+  const flat = parseTree(Array.isArray(p.nodes) ? p.nodes : [])
+  const expanded = expandedPathsOf(p)
+  const rows = visibleIndexes(flat, expanded)
+  const selected = str(p.selectedNode)
+  const indent = Math.max(8, num(p.indentSize, 18))
+
+  const setOpen = (path: string, open: boolean): void => {
+    const next = new Set(expanded)
+    if (open) next.add(path)
+    else next.delete(path)
+    change(id, 'expandedPaths', [...next].sort(), { name: open ? 'expand' : 'collapse', args: { path } })
+  }
+  const select = (i: number): void => {
+    const n = flat[i]
+    if (n && n.path !== selected && !disabled) change(id, 'selectedNode', n.path, { name: 'select', args: { path: n.path, text: n.text } })
+  }
+  const onKey = (e: React.KeyboardEvent): void => {
+    const at = rows.findIndex((i) => flat[i].path === selected)
+    const cur = at >= 0 ? flat[rows[at]] : null
+    if (e.key === 'ArrowDown' && at < rows.length - 1) select(rows[at + 1])
+    else if (e.key === 'ArrowUp' && at > 0) select(rows[at - 1])
+    else if (e.key === 'ArrowRight' && cur?.hasChildren) {
+      if (!expanded.has(cur.path)) setOpen(cur.path, true)
+      else select(rows[at + 1])
+    } else if (e.key === 'ArrowLeft' && cur) {
+      if (cur.hasChildren && expanded.has(cur.path)) setOpen(cur.path, false)
+      else {
+        const parent = cur.path.includes('/') ? cur.path.slice(0, cur.path.lastIndexOf('/')) : ''
+        const pi = flat.findIndex((n) => n.path === parent)
+        if (pi >= 0) select(pi)
+      }
+    } else return
+    e.preventDefault()
+  }
+  return (
+    <div className="r-tree" role="tree" tabIndex={0} onKeyDown={onKey}>
+      {rows.length === 0 && <div className="r-tree-empty">Sem itens</div>}
+      {rows.map((i) => {
+        const n = flat[i]
+        const open = expanded.has(n.path)
+        return (
+          <div
+            key={n.path}
+            role="treeitem"
+            aria-expanded={n.hasChildren ? open : undefined}
+            aria-selected={n.path === selected}
+            data-path={n.path}
+            className={`r-tree-row${n.path === selected ? ' on' : ''}`}
+            style={{ paddingLeft: 4 + n.depth * indent }}
+            onClick={() => select(i)}
+            onDoubleClick={() => {
+              if (disabled) return
+              fire(id, 'double_click', { path: n.path, text: n.text })
+              if (n.hasChildren) setOpen(n.path, !open)
+            }}
+          >
+            {n.hasChildren ? (
+              <button className="r-tree-chevron" disabled={disabled} aria-label={open ? 'Fechar' : 'Abrir'} onClick={(e) => (e.stopPropagation(), setOpen(n.path, !open))}>
+                {open ? '▾' : '▸'}
+              </button>
+            ) : (
+              <span className="r-tree-chevron" />
+            )}
+            {p.showIcons !== false && <span className="r-tree-icon">{n.hasChildren ? (open ? '📂' : '📁') : '📄'}</span>}
+            <span>{n.text}</span>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+export function ChartControl({ id, p, fire }: DataCtl): React.JSX.Element {
+  const points = parsePoints(Array.isArray(p.data) ? p.data : [])
+  return (
+    <div className="r-chart">
+      <ChartSvg
+        kind={str(p.kind) || 'bar'}
+        title={str(p.title)}
+        points={points}
+        width={num(p.width, 380)}
+        height={num(p.height, 240)}
+        showLegend={p.showLegend !== false}
+        showGrid={p.showGrid !== false}
+        showValues={p.showValues === true}
+        xAxis={str(p.xAxis)}
+        yAxis={str(p.yAxis)}
+        onPoint={(i) => fire(id, 'point_click', { index: i, label: points[i]?.label, value: points[i]?.value })}
+        onLegend={(i) => fire(id, 'legend_click', { index: i, label: points[i]?.label })}
+      />
+    </div>
+  )
+}
+
+export function PropertyGridControl({ id, p, disabled, change, fire }: DataCtl): React.JSX.Element {
+  const items = strings(p.items)
+  const entries = parseProps(items)
+  const lineOf = (name: string): number => items.findIndex((raw) => raw.split('=')[0].trim() === name)
+  const selected = str(p.selectedName)
+  const readOnly = p.readOnly === true || disabled
+  const [drafts, setDrafts] = useState<Record<string, string>>({})
+
+  const commit = (name: string, value: string | number | boolean): void => {
+    const at = lineOf(name)
+    if (at < 0) return
+    const next = [...items]
+    next[at] = formatProp(name, value)
+    if (next[at] !== items[at]) change(id, 'items', next, { name: 'change', args: { property: name, value } })
+  }
+  const finish = (name: string, old: string | number | boolean): void => {
+    const raw = drafts[name]
+    setDrafts((d) => {
+      const { [name]: _gone, ...rest } = d
+      return rest
+    })
+    if (raw === undefined) return
+    if (typeof old === 'number') {
+      const n = Number(raw.replace(',', '.'))
+      if (raw.trim() !== '' && Number.isFinite(n)) commit(name, n)
+    } else commit(name, raw)
+  }
+  return (
+    <div className="r-propgrid" role="table" tabIndex={0}>
+      {entries.length === 0 && <div className="r-tree-empty">Sem propriedades</div>}
+      {entries.map(({ name, value }) => (
+        <div key={name} className={`r-prop-row${selected === name ? ' on' : ''}`} role="row" onClick={() => name !== selected && change(id, 'selectedName', name, { name: 'property_select', args: { property: name } })}>
+          <div className="r-prop-name" role="rowheader" title={name}>
+            {name}
+          </div>
+          <div className="r-prop-value" role="cell">
+            {typeof value === 'boolean' ? (
+              <input type="checkbox" aria-label={name} checked={value} disabled={readOnly} onChange={(e) => commit(name, e.target.checked)} />
+            ) : (
+              <input
+                type={typeof value === 'number' ? 'number' : 'text'}
+                step="any"
+                aria-label={name}
+                value={drafts[name] ?? String(value)}
+                readOnly={readOnly}
+                disabled={disabled}
+                onChange={(e) => setDrafts((d) => ({ ...d, [name]: e.target.value }))}
+                onBlur={() => finish(name, value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') finish(name, value)
+                  else if (e.key === 'Escape')
+                    setDrafts((d) => {
+                      const { [name]: _gone, ...rest } = d
+                      return rest
+                    })
+                }}
+              />
+            )}
+          </div>
+        </div>
+      ))}
     </div>
   )
 }

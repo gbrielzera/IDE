@@ -7,7 +7,8 @@ import { CATALOG_BY_TYPE } from '../components/catalog'
 import { activeTab, isSectioned, layoutOf } from '../core/props'
 import { accordionBands, expandedOf, initialExpanded, sectionTitles, toggledExpanded } from '../components/accordion'
 import { formatMasked, rawMasked } from '../components/mask'
-import { DataGridView, ListViewControl, LogViewControl } from './DataControls'
+import { ChartControl, DataGridView, ListViewControl, LogViewControl, PropertyGridControl, TreeViewControl } from './DataControls'
+import { initialExpandedPaths } from '../components/structures'
 import { ALERT_ICON, clamp, formatNumber, num, percentOf, rangeOf, safeUrl, toggleText } from '../components/numeric'
 import { insetTop } from '../core/tree'
 
@@ -22,7 +23,14 @@ type Action = { type: 'init'; components: Record<string, RunComponent> } | { typ
 function reducer(state: RunState, action: Action): RunState {
   if (action.type === 'init')
     return Object.fromEntries(
-      Object.entries(action.components).map(([id, c]) => [id, c.type === 'Accordion' && c.props.expandedIndexes == null ? { ...c.props, expandedIndexes: initialExpanded(c.props) } : c.props])
+      Object.entries(action.components).map(([id, c]) => [
+          id,
+          c.type === 'Accordion' && c.props.expandedIndexes == null
+            ? { ...c.props, expandedIndexes: initialExpanded(c.props) }
+            : c.type === 'TreeView' && c.props.expandedPaths == null
+              ? { ...c.props, expandedPaths: initialExpandedPaths(c.props) }
+              : c.props
+        ])
     )
   const next = { ...state }
   for (const { id, prop, value } of action.changes) {
@@ -662,6 +670,12 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
       return <ListViewControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
     case 'LogViewer':
       return <LogViewControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
+    case 'TreeView':
+      return <TreeViewControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
+    case 'Chart':
+      return <ChartControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
+    case 'PropertyGrid':
+      return <PropertyGridControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
     default:
       return <div className="r-unknown">? {node.type}</div>
   }

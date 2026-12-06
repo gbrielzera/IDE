@@ -2,6 +2,8 @@ import type { CSSProperties, ReactNode } from 'react'
 import type { FormNode } from '@shared/project'
 import { activeTab } from '../core/props'
 import { sectionTitles } from './accordion'
+import { ChartSvg } from './ChartSvg'
+import { initialExpandedPaths, parsePoints, parseProps, parseTree, visibleIndexes } from './structures'
 import { ALERT_ICON, formatNumber, percentOf, toggleText } from './numeric'
 
 function strings(v: unknown): string[] {
@@ -336,6 +338,48 @@ export function renderContent(node: FormNode): ReactNode {
           <div className="cmp-log-line">{p.showTimestamp !== false && '10:00:01 '}INFO&nbsp; Mensagem de exemplo</div>
           <div className="cmp-log-line warning">{p.showTimestamp !== false && '10:00:05 '}AVISO Atenção</div>
           <div className="cmp-log-line error">{p.showTimestamp !== false && '10:00:09 '}ERRO&nbsp; Algo falhou</div>
+        </div>
+      )
+    case 'TreeView': {
+      const flat = parseTree(Array.isArray(p.nodes) ? p.nodes : [])
+      const open = new Set(initialExpandedPaths(p))
+      return (
+        <div className="cmp cmp-input cmp-tree">
+          {visibleIndexes(flat, open).map((i) => (
+            <div key={flat[i].path} className="cmp-tree-row" style={{ paddingLeft: 4 + flat[i].depth * Number(p.indentSize ?? 18) }}>
+              <span className="cmp-tree-chevron">{flat[i].hasChildren ? (open.has(flat[i].path) ? '▾' : '▸') : ''}</span>
+              {p.showIcons !== false && <span>{flat[i].hasChildren ? '📁' : '📄'}</span>} {flat[i].text}
+            </div>
+          ))}
+        </div>
+      )
+    }
+    case 'Chart':
+      return (
+        <div className="cmp cmp-chart">
+          <ChartSvg
+            kind={str(p.kind) || 'bar'}
+            title={str(p.title)}
+            points={parsePoints(Array.isArray(p.data) ? p.data : [])}
+            width={node.width}
+            height={node.height}
+            showLegend={p.showLegend !== false}
+            showGrid={p.showGrid !== false}
+            showValues={p.showValues === true}
+            xAxis={str(p.xAxis)}
+            yAxis={str(p.yAxis)}
+          />
+        </div>
+      )
+    case 'PropertyGrid':
+      return (
+        <div className="cmp cmp-input cmp-propgrid">
+          {parseProps(strings(p.items)).map(({ name, value }) => (
+            <div key={name} className="cmp-prop-row">
+              <span className="cmp-prop-name">{name}</span>
+              <span className="cmp-prop-value">{String(value)}</span>
+            </div>
+          ))}
         </div>
       )
     default:

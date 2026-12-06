@@ -49,6 +49,9 @@ def comps() -> dict:
         "dg": {"type": "DataGrid", "props": {**COMMON, "columns": ["Nome", "Idade"], "pagination": True, "pageSize": 2, "rows": [], "selectedIndexes": [], "sortColumn": -1, "sortDescending": False, "filters": {}, "page": 0}},
         "lv": {"type": "ListView", "props": {**COMMON, "items": ["a | 1", "b", "c"], "selectedIndex": -1, "selectionMode": "single", "selectedIndexes": []}},
         "lg": {"type": "LogViewer", "props": {**COMMON, "maxEntries": 10, "entries": [], "filterLevel": "all"}},
+        "trv": {"type": "TreeView", "props": {**COMMON, "nodes": ["Projeto", ">Docs", ">>a.pdf", ">Imagens", "Morto"], "showIcons": True, "indentSize": 18, "expandAll": False, "expandedPaths": None, "selectedNode": ""}},
+        "cht": {"type": "Chart", "props": {**COMMON, "kind": "bar", "title": "T", "data": ["Jan: 10", "Fev: 25"], "showLegend": True, "showGrid": True}},
+        "pg": {"type": "PropertyGrid", "props": {**COMMON, "items": ["Nome = Meu", "Larg = 640", "Ativo = true"], "readOnly": False, "selectedName": ""}},
         "crd": {"type": "Card", "props": {**COMMON, "title": "t", "subtitle": "", "collapsible": True, "collapsed": False}},
     }
 
@@ -308,7 +311,7 @@ class ErrorsTest(unittest.TestCase):
         h.load("""
             nome = "txtNome"
             form[nome].value = "via colchetes"
-            assert "btnOk" in form and "x" not in form and len(form) == 30
+            assert "btnOk" in form and "x" not in form and len(form) == 33
         """)
         self.assertEqual(h.errors(), [])
         self.assertEqual(h.of("patch")[0]["changes"][0]["value"], "via colchetes")
@@ -1329,3 +1332,127 @@ class DataComponentsTest(unittest.TestCase):
             self.assertIn("[ERROR] =cmd", Path(txt).read_text(encoding="utf-8"))
             self.assertIn("'=cmd", Path(csv_).read_text(encoding="utf-8-sig"))  # fórmula neutralizada
             self.assertEqual(h.of("command")[-1]["name"], "scroll")
+
+
+class StructuresVectorsTest(unittest.TestCase):
+    """Os mesmos casos de tests/fixtures/structures_vectors.json valem para o TypeScript (structures.test.ts)."""
+
+    def test_vetores_compartilhados(self) -> None:
+        from vform_runtime import structures as st
+
+        data = json.loads((Path(__file__).resolve().parent.parent / "fixtures" / "structures_vectors.json").read_text(encoding="utf-8"))
+        for case in data["tree"]:
+            flat = st.parse_tree(case["nodes"])
+            self.assertEqual([[n["text"], n["depth"], n["path"], n["has_children"]] for n in flat], case["flat"])
+            for v in case["visible"]:
+                self.assertEqual(st.visible_indexes(flat, set(v["expanded"])), v["out"])
+        for case in data["points"]:
+            self.assertEqual([[a, b] for a, b in st.parse_points(case["items"])], case["out"])
+        for label, value, out in data["formatPoint"]:
+            self.assertEqual(st.format_point(label, value), out)
+        for case in data["props"]:
+            self.assertEqual([[a, b] for a, b in st.parse_props(case["items"])], case["out"])
+        for name, value, out in data["formatProp"]:
+            self.assertEqual(st.format_prop(name, value), out)
+
+
+class TreeChartPropertyTest(unittest.TestCase):
+    def test_arvore_expandir_selecionar_e_caminhos(self) -> None:
+        h = Harness()
+        h.load("""
+            assert form.trv.expanded_paths == []
+            form.trv.expand("Projeto")
+            form.trv.expand("Projeto/Docs")
+            assert form.trv.expanded_paths == ["Projeto", "Projeto/Docs"]
+            form.trv.toggle("Projeto/Docs")
+            form.trv.collapse("Projeto")
+            assert form.trv.expanded_paths == []
+            form.trv.select("Projeto/Docs/a.pdf")          # abre os pais para o nó ficar à vista
+            assert form.trv.get_selected_node() == "Projeto/Docs/a.pdf"
+            assert form.trv.expanded_paths == ["Projeto", "Projeto/Docs"]
+            assert form.trv.get_children() == ["Projeto", "Morto"]
+            assert form.trv.get_children("Projeto") == ["Projeto/Docs", "Projeto/Imagens"]
+            form.trv.expand_all()
+            form.trv.collapse_all()
+            assert form.trv.expanded_paths == []
+        """)
+        self.assertEqual(h.errors(), [])
+
+    def test_arvore_adicionar_e_remover(self) -> None:
+        h = Harness()
+        h.load("""
+            novo = form.trv.add_node("Novo", "Projeto/Docs")
+            assert novo == "Projeto/Docs/Novo"
+            assert form.trv.nodes == ["Projeto", ">Docs", ">>a.pdf", ">>Novo", ">Imagens", "Morto"]
+            raiz = form.trv.add_node("> Outra / pasta")     # ">" e "/" no texto são limpos
+            assert raiz == "Outra - pasta"
+            form.trv.select("Projeto/Docs/Novo")
+            form.trv.remove_node("Projeto/Docs")            # leva os filhos junto e limpa a seleção
+            assert form.trv.nodes == ["Projeto", ">Imagens", "Morto", "Outra - pasta"]
+            assert form.trv.get_selected_node() is None
+            assert all("Docs" not in p for p in form.trv.expanded_paths)
+            form.trv.clear()
+            assert form.trv.nodes == []
+        """)
+        self.assertEqual(h.errors(), [])
+
+    def test_arvore_erros_claros(self) -> None:
+        for code, word in (
+            ("form.trv.expand('Nada')", "não tem o nó"),
+            ("form.trv.add_node('x', 'Nada')", "não tem o nó"),
+            ("form.trv.add_node('')", "vazio"),
+            ("form.trv.add_node('Docs', 'Projeto')", "já existe"),
+            ("form.trv.remove_node('Nada')", "não tem o nó"),
+        ):
+            h = Harness()
+            h.load(code)
+            self.assertIn(word, h.errors()[0]["text"], code)
+
+    def test_grafico(self) -> None:
+        h = Harness()
+        h.load("""
+            assert form.cht.get_data() == [("Jan", 10), ("Fev", 25)]
+            form.cht.set_data({"A": 1, "B": 2.5})
+            form.cht.add_data("C", 3)
+            assert form.cht.data == ["A: 1", "B: 2.5", "C: 3"]
+            form.cht.set_data([("X", 5), ["Y", 6]])
+            form.cht.set_title("Meu gráfico")
+            assert form.cht.title == "Meu gráfico"
+            form.cht.clear()
+            assert form.cht.get_data() == []
+        """)
+        self.assertEqual(h.errors(), [])
+
+    def test_grafico_erros_claros(self) -> None:
+        for code, word in (
+            ("form.cht.set_data({'A': 'x'})", "deve ser um número"),
+            ("form.cht.set_data({'A': True})", "deve ser um número"),
+            ("form.cht.set_data([1, 2])", "dicionário"),
+            ("form.cht.add_data('', 3)", "vazio"),
+            ("form.cht.set_data({str(i): i for i in range(2000)})", "pontos demais"),
+        ):
+            h = Harness()
+            h.load(code)
+            self.assertIn(word, h.errors()[0]["text"], code)
+
+    def test_propriedades(self) -> None:
+        h = Harness()
+        h.load("""
+            assert form.pg.get_properties() == {"Nome": "Meu", "Larg": 640, "Ativo": True}
+            assert form.pg.get_value("Larg") == 640 and form.pg.get_value("Nada", "padrão") == "padrão"
+            form.pg.set_value("Larg", 800)
+            form.pg.set_value("Novo", 2.5)
+            assert form.pg.items == ["Nome = Meu", "Larg = 800", "Ativo = true", "Novo = 2.5"]
+            form.pg.set_properties({"Tema": "claro", "Backup": False, "Fonte": 12})
+            assert form.pg.get_properties() == {"Tema": "claro", "Backup": False, "Fonte": 12}
+        """)
+        self.assertEqual(h.errors(), [])
+        for code, word in (("form.pg.set_value('so um')", "nome e do valor"), ("form.pg.set_value('', 1)", "vazio"), ("form.pg.set_properties(5)", "dicionário")):
+            h = Harness()
+            h.load(code)
+            self.assertIn(word, h.errors()[0]["text"], code)
+
+    def test_set_value_do_masked_field_continua_igual(self) -> None:
+        h = Harness()
+        h.load("form.mf.set_value('11999998888')\nassert form.mf.value == '(11) 99999-8888'")
+        self.assertEqual(h.errors(), [])

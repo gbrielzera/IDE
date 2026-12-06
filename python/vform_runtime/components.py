@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from .runtime import Runtime
 
 from . import dataview  # noqa: E402
+from . import structures  # noqa: E402
 from . import mask as masks  # noqa: E402
 from . import validation  # noqa: E402
 from .registry import ALIASES, EVENTS, METHODS, SELECTED_ITEM, SPECS, defaults, list_props  # noqa: E402  (tabelas vêm do registro)
@@ -91,6 +92,8 @@ class Component:
         object.__setattr__(self, "_props", dict(props))
         object.__setattr__(self, "_handlers", {})
         object.__setattr__(self, "_runtime", runtime)
+        if comp_type == "TreeView" and self._props.get("expandedPaths") is None:
+            self._props["expandedPaths"] = self._initial_paths()  # mesma regra de components/structures.ts
         if comp_type == "Accordion" and self._props.get("expandedIndexes") is None:
             self._props["expandedIndexes"] = self._initial_expanded()  # mesma regra de components/accordion.ts
 
@@ -312,6 +315,9 @@ class Component:
     def toggle(self, index: Any = None) -> None:
         """Interruptor: liga/desliga. Card e GroupBox: recolhe/expande. Accordion: abre/fecha a seção `index`."""
         self._require("toggle")
+        if self._type == "TreeView":
+            self._tree_set(self._node_path(index), self._node_path(index) not in self._paths())
+            return
         if self._type == "Accordion":
             i = self._section(index)
             self._accordion(i, i not in self._expanded())
@@ -322,27 +328,34 @@ class Component:
     # ----- recolher/expandir (Card, GroupBox, Accordion) -----
     def collapse(self, index: Any = None) -> None:
         self._require("collapse")
-        if self._type == "Accordion":
+        if self._type == "TreeView":
+            self._tree_set(self._node_path(index), False)
+        elif self._type == "Accordion":
             self._accordion(self._section(index), False)
         else:
             self._set("collapsed", True)
 
     def expand(self, index: Any = None) -> None:
         self._require("expand")
-        if self._type == "Accordion":
+        if self._type == "TreeView":
+            self._tree_set(self._node_path(index), True)
+        elif self._type == "Accordion":
             self._accordion(self._section(index), True)
         else:
             self._set("collapsed", False)
 
     def expand_all(self) -> None:
         self._require("expand_all")
+        if self._type == "TreeView":
+            self._set("expandedPaths", [n["path"] for n in self._tree() if n["has_children"]])
+            return
         if self._props.get("allowMultiple") is not True:
             raise ValueError(f"'{self._id}' só deixa uma seção aberta por vez: ligue \"Permitir várias abertas\" para usar expand_all().")
         self._set("expandedIndexes", list(range(len(self._props.get("sections", [])))))
 
     def collapse_all(self) -> None:
         self._require("collapse_all")
-        self._set("expandedIndexes", [])
+        self._set("expandedPaths" if self._type == "TreeView" else "expandedIndexes", [])
 
     # ----- Accordion: seções abertas -----
     def _initial_expanded(self) -> list[int]:
@@ -494,8 +507,16 @@ class Component:
         self._set("mask", text)
         self._set("value", masks.format_value(text, str(self._props.get("value", ""))))
 
-    def set_value(self, text: Any) -> None:
+    def set_value(self, *args: Any) -> None:
         self._require("set_value")
+        if self._type == "PropertyGrid":
+            if len(args) != 2:
+                raise TypeError("set_value(nome, valor) precisa do nome e do valor.")
+            self._put_prop(args[0], args[1])
+            return
+        if len(args) != 1:
+            raise TypeError("set_value(texto) recebe um único valor.")
+        text = args[0]
         self._set("value", masks.format_value(str(self._props.get("mask", "")), "" if text is None else str(text)))
 
     def get_raw_value(self) -> str:
@@ -512,6 +533,9 @@ class Component:
 
     def select(self, item: Any) -> None:
         self._require("select")
+        if self._type == "TreeView":
+            self._select_node(item)
+            return
         if self._type == "ListView":  # ListView: pelo número do item
             items = self._props.get("items", [])
             if isinstance(item, bool) or not isinstance(item, int) or not 0 <= item < len(items):
@@ -630,6 +654,9 @@ class Component:
 
     def set_data(self, rows: Any) -> None:
         self._require("set_data")
+        if self._type == "Chart":
+            self._set("data", self._points(rows))
+            return
         import json
 
         try:
@@ -812,6 +839,139 @@ class Component:
                 f.write(f"{e.get('at', '')} [{str(e.get('level', '')).upper()}] {e.get('text', '')}\n")
         return len(entries)
 
+    # ----- árvore (TreeView) -----
+    def _tree(self) -> list[dict[str, Any]]:
+        return structures.parse_tree(list(self._props.get("nodes") or []))
+
+    def _paths(self) -> set[str]:
+        raw = self._props.get("expandedPaths")
+        return {str(p) for p in raw} if isinstance(raw, list) else set(self._initial_paths())
+
+    def _initial_paths(self) -> list[str]:
+        if self._props.get("expandAll") is not True:
+            return []
+        return [n["path"] for n in self._tree() if n["has_children"]]
+
+    def _node_path(self, path: Any) -> str:
+        if not isinstance(path, str) or structures.find_path(self._tree(), path) < 0:
+            raise ValueError(f"'{self._id}' não tem o nó {path!r}. Use o caminho completo, como \"Pasta/Sub\".")
+        return path
+
+    def _tree_set(self, path: str, open_it: bool) -> None:
+        now = self._paths()
+        now.add(path) if open_it else now.discard(path)
+        self._set("expandedPaths", sorted(now))
+
+    def add_node(self, text: Any, parent: Any = None) -> str:
+        self._require("add_node")
+        name = structures.one_line(text).lstrip(">").strip().replace("/", "-")
+        if not name:
+            raise ValueError("o texto do nó não pode ser vazio.")
+        flat = self._tree()
+        if parent is None:
+            at, depth, base = len(flat), 0, ""
+        else:
+            p = structures.find_path(flat, self._node_path(parent))
+            at, depth, base = structures.subtree_end(flat, p), flat[p]["depth"] + 1, flat[p]["path"] + "/"
+        if structures.find_path(flat, base + name) >= 0:
+            raise ValueError(f"já existe o nó '{base}{name}'.")
+        flat.insert(at, {"text": name, "depth": depth, "path": base + name, "has_children": False})
+        self._set("nodes", structures.serialize_tree(flat))
+        return base + name
+
+    def remove_node(self, path: Any) -> None:
+        self._require("remove_node")
+        flat = self._tree()
+        i = structures.find_path(flat, self._node_path(path))
+        del flat[i : structures.subtree_end(flat, i)]
+        self._set("nodes", structures.serialize_tree(flat))
+        inside = lambda p: p == path or p.startswith(path + "/")  # noqa: E731
+        self._set("expandedPaths", sorted(p for p in self._paths() if not inside(p)))
+        if inside(str(self._props.get("selectedNode", ""))):
+            self._set("selectedNode", "")
+
+    def get_selected_node(self) -> Any:
+        self._require("get_selected_node")
+        return self._props.get("selectedNode") or None
+
+    def get_children(self, path: Any = None) -> list[str]:
+        self._require("get_children")
+        flat = self._tree()
+        if path is None:
+            return [n["path"] for n in flat if n["depth"] == 0]
+        i = structures.find_path(flat, self._node_path(path))
+        return [n["path"] for n in flat[i + 1 : structures.subtree_end(flat, i)] if n["depth"] == flat[i]["depth"] + 1]
+
+    def _select_node(self, path: Any) -> None:
+        path = self._node_path(path)
+        parts = path.split("/")
+        opened = self._paths() | {"/".join(parts[:k]) for k in range(1, len(parts))}  # abre os pais: o nó fica à vista
+        self._set("expandedPaths", sorted(opened))
+        self._set("selectedNode", path)
+
+    # ----- gráfico (Chart) -----
+    MAX_POINTS = 1000
+
+    def _points(self, data: Any) -> list[str]:
+        pairs = list(data.items()) if isinstance(data, dict) else list(data)
+        if len(pairs) > self.MAX_POINTS:
+            raise ValueError(f"pontos demais para um gráfico ({len(pairs)}; o máximo é {self.MAX_POINTS}).")
+        out = []
+        for pair in pairs:
+            try:
+                label, value = pair
+            except (TypeError, ValueError):
+                raise TypeError("os dados do gráfico são um dicionário {rótulo: valor} ou uma lista de pares (rótulo, valor).") from None
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or value != value or value in (float("inf"), float("-inf")):
+                raise TypeError(f"o valor de '{label}' deve ser um número (recebeu {value!r}).")
+            if not structures.one_line(label):
+                raise ValueError("o rótulo de um ponto não pode ser vazio.")
+            out.append(structures.format_point(label, value))
+        return out
+
+    def add_data(self, label: Any, value: Any) -> None:
+        self._require("add_data")
+        self._set("data", self._points([*self.get_data(), (label, value)]))
+
+    def get_data(self) -> list[tuple[str, Any]]:
+        self._require("get_data")
+        return structures.parse_points(list(self._props.get("data") or []))
+
+    def set_title(self, text: Any) -> None:
+        self._require("set_title")
+        self._set("title", "" if text is None else str(text))
+
+    # ----- propriedades (PropertyGrid) -----
+    def get_properties(self) -> dict[str, Any]:
+        self._require("get_properties")
+        return dict(structures.parse_props(list(self._props.get("items") or [])))
+
+    def get_value(self, name: Any, default: Any = None) -> Any:
+        self._require("get_value")
+        return self.get_properties().get(str(name), default)
+
+    def set_properties(self, values: Any) -> None:
+        self._require("set_properties")
+        try:
+            pairs = list(values.items())
+        except AttributeError:
+            raise TypeError("set_properties espera um dicionário {nome: valor}.") from None
+        self._set("items", [structures.format_prop(k, v) for k, v in pairs])
+
+    def _put_prop(self, name: Any, value: Any) -> None:
+        key = structures.one_line(name)
+        if not key or "=" in key:
+            raise ValueError("o nome da propriedade não pode ser vazio nem conter '='.")
+        items = list(self._props.get("items") or [])
+        line = structures.format_prop(key, value)
+        for i, raw in enumerate(items):
+            if str(raw).split("=", 1)[0].strip() == key:
+                items[i] = line
+                break
+        else:
+            items.append(line)
+        self._set("items", items)
+
     # ----- métodos de listas (ComboBox, ListBox, RadioGroup, Tabs, Table) -----
     def _require(self, method: str) -> None:
         """O registro diz quais métodos cada tipo tem: os outros dão um erro claro."""
@@ -861,6 +1021,14 @@ class Component:
             self._set("selectedItems", [])
         if "paths" in self._props:
             self._set("paths", [])
+        if self._type == "TreeView":
+            self._set("nodes", [])
+            self._set("expandedPaths", [])
+            self._set("selectedNode", "")
+            return
+        if self._type == "Chart":
+            self._set("data", [])
+            return
         if "entries" in self._props:  # LogViewer
             self._set("entries", [])
             return

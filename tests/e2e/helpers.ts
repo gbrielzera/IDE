@@ -23,7 +23,7 @@ export async function launchApp(
     profile,
     cleanup: async () => {
       await app.close()
-      if (!existingProfile) await rm(profile, { recursive: true, force: true })
+      if (!existingProfile) await rm(profile, { recursive: true, force: true, maxRetries: 12, retryDelay: 300 })
     }
   }
 }
@@ -64,7 +64,7 @@ export class Studio {
 
   async stop(): Promise<void> {
     await this.cleanupApp()
-    await rm(this.dir, { recursive: true, force: true })
+    await rm(this.dir, { recursive: true, force: true, maxRetries: 12, retryDelay: 300 })
   }
 
   /** Troca o diálogo nativo de seleção por uma resposta fixa. */

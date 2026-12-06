@@ -1,0 +1,286 @@
+{
+  "$comment": "Casos compartilhados: structures.py (Python) e structures.ts (TypeScript) precisam coincidir.",
+  "tree": [
+    {
+      "nodes": [
+        "Pasta",
+        ">Sub",
+        ">>Folha",
+        ">Outro",
+        "Raiz2"
+      ],
+      "flat": [
+        [
+          "Pasta",
+          0,
+          "Pasta",
+          true
+        ],
+        [
+          "Sub",
+          1,
+          "Pasta/Sub",
+          true
+        ],
+        [
+          "Folha",
+          2,
+          "Pasta/Sub/Folha",
+          false
+        ],
+        [
+          "Outro",
+          1,
+          "Pasta/Outro",
+          false
+        ],
+        [
+          "Raiz2",
+          0,
+          "Raiz2",
+          false
+        ]
+      ],
+      "visible": [
+        {
+          "expanded": [],
+          "out": [
+            0,
+            4
+          ]
+        },
+        {
+          "expanded": [
+            "Pasta"
+          ],
+          "out": [
+            0,
+            1,
+            3,
+            4
+          ]
+        },
+        {
+          "expanded": [
+            "Pasta",
+            "Pasta/Sub"
+          ],
+          "out": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "expanded": [
+            "Pasta/Sub"
+          ],
+          "out": [
+            0,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        ">Solto",
+        "",
+        "  Espaços  ",
+        ">>>Fundo",
+        "Último"
+      ],
+      "flat": [
+        [
+          "Solto",
+          0,
+          "Solto",
+          false
+        ],
+        [
+          "Espaços",
+          0,
+          "Espaços",
+          true
+        ],
+        [
+          "Fundo",
+          1,
+          "Espaços/Fundo",
+          false
+        ],
+        [
+          "Último",
+          0,
+          "Último",
+          false
+        ]
+      ],
+      "visible": [
+        {
+          "expanded": [
+            "Espaços"
+          ],
+          "out": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [],
+      "flat": [],
+      "visible": [
+        {
+          "expanded": [],
+          "out": []
+        }
+      ]
+    }
+  ],
+  "points": [
+    {
+      "items": [
+        "Jan: 10",
+        "Fev:25,5",
+        "x",
+        "Mar: abc",
+        "a:b: 3",
+        " : 4",
+        "Neg: -2",
+        "Dec: 1.50"
+      ],
+      "out": [
+        [
+          "Jan",
+          10
+        ],
+        [
+          "Fev",
+          25.5
+        ],
+        [
+          "a:b",
+          3
+        ],
+        [
+          "Neg",
+          -2
+        ],
+        [
+          "Dec",
+          1.5
+        ]
+      ]
+    }
+  ],
+  "formatPoint": [
+    [
+      "Jan",
+      10,
+      "Jan: 10"
+    ],
+    [
+      "x",
+      2.5,
+      "x: 2.5"
+    ],
+    [
+      "y",
+      4.0,
+      "y: 4"
+    ]
+  ],
+  "props": [
+    {
+      "items": [
+        "Nome = Meu app",
+        "Larg = 640",
+        "Ativo = TRUE",
+        "Peso = 2.5",
+        "Vazio =",
+        "sem igual",
+        "= sem nome",
+        "Obs = a = b",
+        "Neg = -3",
+        "Cod = 007x"
+      ],
+      "out": [
+        [
+          "Nome",
+          "Meu app"
+        ],
+        [
+          "Larg",
+          640
+        ],
+        [
+          "Ativo",
+          true
+        ],
+        [
+          "Peso",
+          2.5
+        ],
+        [
+          "Vazio",
+          ""
+        ],
+        [
+          "Obs",
+          "a = b"
+        ],
+        [
+          "Neg",
+          -3
+        ],
+        [
+          "Cod",
+          "007x"
+        ]
+      ]
+    }
+  ],
+  "formatProp": [
+    [
+      "Nome",
+      "Meu",
+      "Nome = Meu"
+    ],
+    [
+      "Ativo",
+      true,
+      "Ativo = true"
+    ],
+    [
+      "Ativo",
+      false,
+      "Ativo = false"
+    ],
+    [
+      "N",
+      5.0,
+      "N = 5"
+    ],
+    [
+      "P",
+      2.5,
+      "P = 2.5"
+    ],
+    [
+      "V",
+      null,
+      "V = "
+    ],
+    [
+      "T",
+      "a\nb",
+      "T = a b"
+    ]
+  ]
+}
