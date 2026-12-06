@@ -52,6 +52,12 @@ def comps() -> dict:
         "trv": {"type": "TreeView", "props": {**COMMON, "nodes": ["Projeto", ">Docs", ">>a.pdf", ">Imagens", "Morto"], "showIcons": True, "indentSize": 18, "expandAll": False, "expandedPaths": None, "selectedNode": ""}},
         "cht": {"type": "Chart", "props": {**COMMON, "kind": "bar", "title": "T", "data": ["Jan: 10", "Fev: 25"], "showLegend": True, "showGrid": True}},
         "pg": {"type": "PropertyGrid", "props": {**COMMON, "items": ["Nome = Meu", "Larg = 640", "Ativo = true"], "readOnly": False, "selectedName": ""}},
+        "iv": {"type": "ImageViewer", "props": {**COMMON, "source": "", "fit": "fit", "zoom": 100, "rotation": 0, "altText": ""}},
+        "gal": {"type": "ImageGallery", "props": {**COMMON, "images": [], "selectedIndex": -1, "layout": "grid", "thumbnailSize": 96, "emptyMessage": ""}},
+        "au": {"type": "AudioPlayer", "props": {**COMMON, "source": "", "autoplay": False, "loop": False, "volume": 80, "showControls": True, "duration": 0, "currentTime": 0, "playing": False}},
+        "vd": {"type": "VideoPlayer", "props": {**COMMON, "source": "", "autoplay": False, "loop": False, "muted": False, "showControls": True, "volume": 80, "duration": 12.5, "currentTime": 3, "playing": False}},
+        "fl": {"type": "FileList", "props": {**COMMON, "files": [], "multiple": False, "showSize": True, "showType": True, "allowRemove": True, "emptyMessage": "", "infos": [], "selectedIndexes": []}},
+        "dz": {"type": "FileDropZone", "props": {**COMMON, "multiple": True, "filters": "", "maxFiles": 10, "maxFileSize": 50, "message": "", "files": []}},
         "crd": {"type": "Card", "props": {**COMMON, "title": "t", "subtitle": "", "collapsible": True, "collapsed": False}},
     }
 
@@ -311,7 +317,7 @@ class ErrorsTest(unittest.TestCase):
         h.load("""
             nome = "txtNome"
             form[nome].value = "via colchetes"
-            assert "btnOk" in form and "x" not in form and len(form) == 33
+            assert "btnOk" in form and "x" not in form and len(form) == 39
         """)
         self.assertEqual(h.errors(), [])
         self.assertEqual(h.of("patch")[0]["changes"][0]["value"], "via colchetes")
@@ -1456,3 +1462,146 @@ class TreeChartPropertyTest(unittest.TestCase):
         h = Harness()
         h.load("form.mf.set_value('11999998888')\nassert form.mf.value == '(11) 99999-8888'")
         self.assertEqual(h.errors(), [])
+
+
+class MediaComponentsTest(unittest.TestCase):
+    def last(self, h: Harness) -> dict:
+        return {(c["id"], c["prop"]): c["value"] for m in h.of("patch") for c in m["changes"]}
+
+    def test_imagem_zoom_giro_e_ajuste(self) -> None:
+        h = Harness()
+        h.load("""
+            form.iv.set_source("fotos/a.jpg")
+            form.iv.zoom_in()
+            assert form.iv.fit == "actual" and form.iv.zoom == 125
+            form.iv.zoom_out(); form.iv.zoom_out(); form.iv.zoom_out()
+            assert form.iv.zoom == 50
+            for _ in range(30):
+                form.iv.zoom_out()
+            assert form.iv.zoom == 10                      # limite mínimo
+            form.iv.rotate(90); form.iv.rotate(-180)
+            assert form.iv.rotation == 270
+        """)
+        self.assertEqual(h.errors(), [])
+        h = Harness()
+        h.load("""
+            form.iv.zoom_in(); form.iv.rotate(90); form.iv.fit()      # fit() ajusta; fit (sem parênteses) é o modo atual
+            assert form.iv.fit == "fit" and form.iv.fit.upper() == "FIT"
+            form.iv.reset_view()
+            assert (form.iv.fit, form.iv.zoom, form.iv.rotation) == ("fit", 100, 0)
+            form.iv.set_source("x.png"); form.iv.clear()
+            assert form.iv.source == ""
+        """)
+        self.assertEqual(h.errors(), [])
+        for code, word in (("form.iv.rotate(45)", "múltiplo de 90"), ("form.iv.set_source('')", "não vazio"), ("form.iv.set_source(5)", "não vazio")):
+            h = Harness()
+            h.load(code)
+            self.assertIn(word, h.errors()[0]["text"], code)
+
+    def test_caminho_absoluto_definido_pelo_script_e_autorizado(self) -> None:
+        h = Harness()
+        h.load("""
+            form.iv.set_source("fotos/relativo.png")                 # relativo: nada a autorizar
+            form.iv.set_source("C:/Users/x/foto.png")
+            form.gal.add_image("D:/album/1.jpg")
+            form.gal.add_image("rel.jpg")
+            form.vd.set_source("/home/x/v.mp4")
+        """)
+        self.assertEqual(h.errors(), [])
+        allowed = [m["path"] for m in h.of("allow_path")]
+        self.assertEqual(allowed, ["C:/Users/x/foto.png", "D:/album/1.jpg", "/home/x/v.mp4"] if os.name != "nt" else ["C:/Users/x/foto.png", "D:/album/1.jpg"])
+
+    def test_galeria(self) -> None:
+        h = Harness()
+        h.load("""
+            form.gal.add_image("a.png"); form.gal.add_image("b.png"); form.gal.add_image("c.png")
+            form.gal.next()
+            assert form.gal.selected_index == 0           # sem seleção: vai para a primeira
+            form.gal.next(); form.gal.next(); form.gal.next()
+            assert form.gal.selected_index == 0           # volta ao início
+            form.gal.previous()
+            assert form.gal.selected_index == 2           # antes da primeira: a última
+            form.gal.select(1)
+            form.gal.remove_image("a.png")                # as de baixo sobem
+            assert form.gal.selected_index == 0 and form.gal.images == ["b.png", "c.png"]
+            form.gal.remove_image("b.png")                # a selecionada saiu
+            assert form.gal.selected_index == -1
+            form.gal.clear()
+            assert form.gal.images == []
+            form.gal.next()                                # lista vazia: nada acontece
+        """)
+        self.assertEqual(h.errors(), [])
+        for code, word in (("form.gal.select(0)", "não tem a imagem"), ("form.gal.remove_image('z.png')", "não está na galeria")):
+            h = Harness()
+            h.load(code)
+            self.assertIn(word, h.errors()[0]["text"], code)
+
+    def test_players_enviam_comandos_e_leem_o_estado(self) -> None:
+        h = Harness()
+        h.load("""
+            form.au.play(); form.au.pause(); form.au.stop()
+            form.au.seek(12.5)
+            form.au.set_volume(40)
+            assert form.au.volume == 40
+            assert form.au.get_duration() == 0.0 and form.au.get_current_time() == 0.0
+            assert form.vd.get_duration() == 12.5 and form.vd.get_current_time() == 3.0
+            form.vd.set_source("v.mp4")                    # arquivo novo: recomeça do zero
+            assert form.vd.get_duration() == 0.0
+        """)
+        self.assertEqual(h.errors(), [])
+        cmds = [(c["action"], c.get("value")) for c in h.of("command") if c["name"] == "media"]
+        self.assertEqual(cmds, [("play", None), ("pause", None), ("stop", None), ("seek", 12.5), ("volume", 0.4)])
+        for code, word in (("form.au.set_volume(150)", "0 a 100"), ("form.au.set_volume(-1)", "pelo menos 0"), ("form.au.seek(-3)", "pelo menos 0"), ("form.au.seek('a')", "deve ser um número")):
+            h = Harness()
+            h.load(code)
+            self.assertIn(word, h.errors()[0]["text"], code)
+
+    def test_lista_de_arquivos(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            real = os.path.join(tmp, "dados.txt")
+            Path(real).write_text("12345", encoding="utf-8")
+            real = real.replace(os.sep, "/")
+            h = Harness()
+            h.load(f"""
+                form.fl.add_file("{real}")
+                form.fl.add_file("{real}")                       # repetido: ignorado
+                form.fl.add_file("C:/nao/existe.pdf")
+                assert len(form.fl.get_files()) == 2
+                info = form.fl.infos
+                assert info[0] == {{"name": "dados.txt", "ext": "txt", "size": 5, "exists": True}}
+                assert info[1]["exists"] is False and info[1]["ext"] == "pdf"
+                form.fl.remove_file("C:/nao/existe.pdf")
+                assert form.fl.get_files() == ["{real}"] and len(form.fl.infos) == 1
+                form.fl.clear()
+                assert form.fl.files == [] and form.fl.infos == []
+            """)
+            self.assertEqual(h.errors(), [])
+
+    def test_lista_de_arquivos_le_os_tamanhos_ao_carregar(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            real = os.path.join(tmp, "a.bin").replace(os.sep, "/")
+            Path(real).write_bytes(b"x" * 2048)
+            rt = Harness()
+            rt.rt.handle({"type": "load_form", "form": {"name": "M", "title": "t", "width": 10, "height": 10}, "components": {"fl": {"type": "FileList", "props": {**COMMON, "files": [real], "infos": [], "selectedIndexes": []}}}, "script": "", "script_name": "M.py"})
+            infos = [c["value"] for m in rt.sent if m["type"] == "patch" for c in m["changes"] if c["prop"] == "infos"]
+            self.assertEqual(infos[-1][0]["size"], 2048)
+
+    def test_area_de_soltar(self) -> None:
+        h = Harness()
+        h.load("""
+            assert form.dz.get_files() == []
+            form.dz.set_filters("png, jpg")
+            assert form.dz.filters == "png, jpg"
+            form.dz.files = ["C:/a.png"]
+            assert form.dz.get_files() == ["C:/a.png"]
+            form.dz.clear()
+            assert form.dz.get_files() == []
+        """)
+        self.assertEqual(h.errors(), [])
+        h = Harness()
+        h.load("form.dz.set_filters('x' * 300)")
+        self.assertIn("longa demais", h.errors()[0]["text"])

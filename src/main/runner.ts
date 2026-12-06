@@ -1,11 +1,12 @@
 import { HIDE_WINDOWS, showUnlessHidden, WEB_THROTTLING } from './testMode'
 import { app, BrowserWindow, dialog, ipcMain, screen, shell, type IpcMainEvent, type IpcMainInvokeEvent, type Rectangle } from 'electron'
 import { existsSync, promises as fs } from 'node:fs'
-import { basename, join } from 'node:path'
+import { basename, extname, isAbsolute, join } from 'node:path'
 import type { FormDocument } from '@shared/project'
 import { NO_PREVIEW_WINDOW, type RunConsoleMessage, type RunEnded, type RunInit, type RunPayload, type RunStartResult, type RunToPython } from '@shared/run'
 import type { RunScreen } from '@shared/run'
 import { getProjectDir } from './projectFs'
+import { ALL_MEDIA_EXTENSIONS, pathKey } from './media'
 import { clampText, parsePickFileOptions, sanitizePatch } from './protocol'
 import { insideProjectReal } from './pathSafety'
 import { findPython, PythonHost, type PyMessage, type PythonCommand } from './pythonHost'
@@ -20,6 +21,8 @@ interface Run {
   init: RunInit
   scriptPath: string
   script: string
+  /** Caminhos absolutos que o script autorizou para mídia (veja media.ts). */
+  allowed: Set<string>
   /** Telas do projeto por nome (para `app.open_form`), com o script já lido. */
   screens: Map<string, Screen>
   python: PythonCommand
@@ -191,7 +194,10 @@ function onPythonMessage(run: Run, msg: PyMessage): void {
     }
     case 'command':
       // Pedidos do script à janela de execução (foco). Só os nomes conhecidos, para um id/nome qualquer não passar adiante.
-      if (typeof msg.id === 'string' && (msg.name === 'focus' || msg.name === 'blur' || msg.name === 'pick_file' || msg.name === 'scroll') && !run.win.isDestroyed()) {
+      if (typeof msg.id === 'string' && msg.name === 'media' && ['play', 'pause', 'stop', 'seek', 'volume'].includes(String(msg.action)) && !run.win.isDestroyed()) {
+        const value = typeof msg.value === 'number' && Number.isFinite(msg.value) ? Math.min(Math.max(msg.value, 0), 10_000_000) : 0
+        run.win.webContents.send('run:message', { type: 'command', id: msg.id, name: 'media', action: msg.action, value })
+      } else if (typeof msg.id === 'string' && (msg.name === 'focus' || msg.name === 'blur' || msg.name === 'pick_file' || msg.name === 'scroll') && !run.win.isDestroyed()) {
         const coord = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.min(Math.max(v, 0), 10_000_000) : 0)
         run.win.webContents.send('run:message', { type: 'command', id: msg.id, name: msg.name, ...(msg.name === 'scroll' ? { x: coord(msg.x), y: coord(msg.y) } : {}) })
       }
@@ -211,6 +217,12 @@ function onPythonMessage(run: Run, msg: PyMessage): void {
     case 'close':
       if (!run.win.isDestroyed()) run.win.close()
       break
+    case 'allow_path': {
+      // O script definiu a origem de uma mídia com um caminho absoluto: vale para esta execução (no máximo 500).
+      const raw = msg.path
+      if (typeof raw === 'string' && raw.length <= 4096 && isAbsolute(raw) && !raw.includes('\0') && ALL_MEDIA_EXTENSIONS.has(extname(raw).toLowerCase()) && run.allowed.size < 500) run.allowed.add(pathKey(raw))
+      break
+    }
     case 'open_url':
       openLink(run, msg.url)
       break
@@ -357,6 +369,7 @@ async function startRun(e: IpcMainInvokeEvent, raw: unknown): Promise<RunStartRe
     init: { doc, components: payload.components },
     scriptPath: payload.scriptPath,
     script,
+    allowed: new Set<string>(),
     screens: await loadScreens(dir, payload.screens),
     python,
     runtime,
@@ -450,4 +463,10 @@ export function registerRunIpc(): void {
     if (run && isToPython(msg)) run.host.send(msg)
   })
   app.on('before-quit', () => [...byIde.keys()].forEach((id) => stopRunFor(id, true))) // ao sair, nenhum Python fica para trás
+}
+
+/** Pasta do projeto e caminhos autorizados da execução que abriu esta janela (para o módulo de mídia). */
+export function runContextOf(webContentsId: number): { dir: string; allowed: ReadonlySet<string> } | null {
+  const run = byRunWindow.get(webContentsId)
+  return run ? { dir: run.dir, allowed: run.allowed } : null
 }

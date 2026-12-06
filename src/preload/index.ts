@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import type { VformApi } from '@shared/project'
 
 /** Assina um canal do main e devolve a função que cancela a assinatura. */
@@ -12,6 +12,7 @@ const api: VformApi = {
   newProject: () => ipcRenderer.invoke('project:new'),
   openProject: () => ipcRenderer.invoke('project:open'),
   saveProject: (files, discard) => ipcRenderer.invoke('project:save', files, discard),
+  media: { resolve: (source, kind) => ipcRenderer.invoke('media:resolve', source, kind) },
   trustProject: () => ipcRenderer.invoke('project:trust'),
   help: { openManual: () => ipcRenderer.invoke('help:manual') },
   settings: {
@@ -27,6 +28,13 @@ const api: VformApi = {
     ready: () => ipcRenderer.send('run:ready'),
     send: (msg) => ipcRenderer.send('run:send', msg),
     openUrl: (url) => ipcRenderer.send('run:open-url', url),
+    pathOfFile: (file) => {
+      try {
+        return webUtils.getPathForFile(file)
+      } catch {
+        return ''
+      }
+    },
     pickFile: (options) => ipcRenderer.invoke('run:pick-file', options),
     onMessage: (cb) => subscribe('run:message', cb),
     onReload: (cb) => subscribe('run:reload', cb)

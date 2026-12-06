@@ -75,7 +75,7 @@ export interface RunChange {
 }
 
 /** Do Python para a janela de execução. */
-export type RunFromPython = { type: 'patch'; changes: RunChange[] } | { type: 'command'; id: string; name: 'focus' | 'blur' | 'pick_file' | 'scroll'; x?: number; y?: number }
+export type RunFromPython = { type: 'patch'; changes: RunChange[] } | { type: 'command'; id: string; name: 'focus' | 'blur' | 'pick_file' | 'scroll'; x?: number; y?: number } | { type: 'command'; id: string; name: 'media'; action: 'play' | 'pause' | 'stop' | 'seek' | 'volume'; value?: number }
 
 export interface RunApi {
   // --- usadas pela IDE ---
@@ -89,6 +89,8 @@ export interface RunApi {
   send(msg: RunToPython): void
   /** Pede ao processo principal que abra um endereço no navegador (ele valida: só http, https e mailto). */
   openUrl(url: string): void
+  /** Caminho no computador de um arquivo arrastado para a janela (só o sistema sabe; a página não consegue inventar um). */
+  pathOfFile(file: File): string
   /** Abre a janela do sistema para escolher arquivos (o processo principal valida o pedido). */
   pickFile(options: { title: string; filters: string; multiple: boolean; directories: boolean }): Promise<{ canceled: boolean; paths: string[] }>
   onMessage(cb: (msg: RunFromPython) => void): () => void

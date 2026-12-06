@@ -70,6 +70,29 @@ class Event:
         return f"<Event {self.name} de {self.sender._id} {self.args}>"
 
 
+_MEDIA_SOURCE_TYPES = {"Image", "ImageViewer", "AudioPlayer", "VideoPlayer"}
+
+
+class _CallableStr(str):
+    """Texto que também pode ser chamado: `form.iv.fit` é o ajuste ("fit", "fill"...) e `form.iv.fit()` ajusta à área."""
+
+    _method: Any = None
+
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        return self._method(*args, **kwargs)
+
+
+class _DualFit:
+    def __get__(self, obj: "Component | None", owner: Any = None) -> Any:
+        if obj is None:
+            return self
+        if "fit" in obj._props:
+            value = _CallableStr(str(obj._props["fit"]))
+            value._method = obj._fit
+            return value
+        return obj._fit
+
+
 class _DualError:
     """`error` é a mensagem de erro dos campos com validação (texto) e o método `error(texto)` do LogViewer."""
 
@@ -163,6 +186,10 @@ class Component:
 
     def _set(self, key: str, value: Any) -> None:
         """Altera o espelho e agenda o envio à IDE (sem enviar nada se o valor não mudou)."""
+        if key == "source" and self._type in _MEDIA_SOURCE_TYPES:
+            self._allow_media(value)  # o script escolheu este arquivo: a IDE pode mostrá-lo (veja src/main/media.ts)
+        elif key == "images" and self._type == "ImageGallery":
+            self._allow_media([v for v in (value if isinstance(value, list) else []) if v not in (self._props.get("images") or [])])
         previous = self._props.get(key)
         if previous == value:
             return
@@ -536,6 +563,12 @@ class Component:
         if self._type == "TreeView":
             self._select_node(item)
             return
+        if self._type == "ImageGallery":
+            images = self._props.get("images", [])
+            if isinstance(item, bool) or not isinstance(item, int) or not 0 <= item < len(images):
+                raise IndexError(f"'{self._id}' não tem a imagem {item!r}: ela vai de 0 a {len(images) - 1}.")
+            self._set("selectedIndex", item)
+            return
         if self._type == "ListView":  # ListView: pelo número do item
             items = self._props.get("items", [])
             if isinstance(item, bool) or not isinstance(item, int) or not 0 <= item < len(items):
@@ -627,6 +660,7 @@ class Component:
         self.scroll_to(self._props.get("scrollX", 0) or 0, 10_000_000)  # a janela limita ao fim do conteúdo
 
     error = _DualError()
+    fit = _DualFit()
 
     # ----- grade de dados (DataGrid) -----
     MAX_DATA_CHARS = 3_000_000  # acima disso a mensagem para a IDE não cabe (veja PROTOCOL.md)
@@ -784,6 +818,8 @@ class Component:
 
     def refresh(self) -> None:
         self._require("refresh")
+        if self._type == "FileList":
+            self._refresh_infos()
         self._runtime.flush()
 
     # ----- registro de mensagens (LogViewer) -----
@@ -972,6 +1008,184 @@ class Component:
             items.append(line)
         self._set("items", items)
 
+    # ----- mídia: imagem, galeria, áudio e vídeo -----
+    def _allow_media(self, value: Any) -> None:
+        import os
+
+        for v in value if isinstance(value, list) else [value]:
+            if isinstance(v, str) and os.path.isabs(v):
+                self._runtime.send({"type": "allow_path", "path": v})
+
+    @staticmethod
+    def _path(value: Any, what: str = "o caminho") -> str:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{what} deve ser um texto não vazio (recebeu {value!r}).")
+        return value.strip()
+
+    def set_source(self, path: Any) -> None:
+        self._require("set_source")
+        self._set("source", self._path(path, "o caminho do arquivo"))
+        if "duration" in self._props:  # áudio/vídeo: o arquivo novo recomeça do zero
+            self._set("duration", 0)
+            self._set("currentTime", 0)
+            self._set("playing", False)
+
+    def zoom_in(self) -> None:
+        self._require("zoom_in")
+        self._zoom(25)
+
+    def zoom_out(self) -> None:
+        self._require("zoom_out")
+        self._zoom(-25)
+
+    def _zoom(self, delta: int) -> None:
+        current = self._props.get("zoom", 100)
+        current = current if isinstance(current, (int, float)) and not isinstance(current, bool) else 100
+        self._set("fit", "actual")
+        self._set("zoom", int(min(800, max(10, current + delta))))
+
+    def _fit(self) -> None:
+        self._require("fit")
+        self._set("fit", "fit")
+
+    def rotate(self, degrees: Any) -> None:
+        self._require("rotate")
+        if isinstance(degrees, bool) or not isinstance(degrees, (int, float)) or degrees % 90 != 0:
+            raise ValueError(f"o giro deve ser múltiplo de 90 graus (recebeu {degrees!r}).")
+        self._set("rotation", (int(self._props.get("rotation", 0) or 0) + int(degrees)) % 360)
+
+    def reset_view(self) -> None:
+        self._require("reset_view")
+        self._set("fit", "fit")
+        self._set("zoom", 100)
+        self._set("rotation", 0)
+
+    def add_image(self, path: Any) -> None:
+        self._require("add_image")
+        self._set("images", [*self._props.get("images", []), self._path(path, "o caminho da imagem")])
+
+    def remove_image(self, path: Any) -> None:
+        self._require("remove_image")
+        images = list(self._props.get("images", []))
+        if path not in images:
+            raise ValueError(f"'{path}' não está na galeria '{self._id}'.")
+        i = images.index(path)
+        del images[i]
+        self._set("images", images)
+        sel = self._props.get("selectedIndex", -1)
+        if sel == i:
+            self._set("selectedIndex", -1)
+        elif isinstance(sel, int) and sel > i:
+            self._set("selectedIndex", sel - 1)
+
+    def _step(self, delta: int) -> None:
+        count = len(self._props.get("images", []))
+        if count == 0:
+            return
+        sel = self._props.get("selectedIndex", -1)
+        self._set("selectedIndex", 0 if sel < 0 and delta > 0 else (count - 1 if sel < 0 else (sel + delta) % count))
+
+    def next(self) -> None:
+        self._require("next")
+        self._step(1)
+
+    def previous(self) -> None:
+        self._require("previous")
+        self._step(-1)
+
+    def _media(self, action: str, value: float | None = None) -> None:
+        self._runtime.flush()
+        message: dict[str, Any] = {"type": "command", "id": self._id, "name": "media", "action": action}
+        if value is not None:
+            message["value"] = value
+        self._runtime.send(message)
+
+    def play(self) -> None:
+        self._require("play")
+        self._media("play")
+
+    def pause(self) -> None:
+        self._require("pause")
+        self._media("pause")
+
+    def stop(self) -> None:
+        self._require("stop")
+        self._media("stop")
+
+    def seek(self, seconds: Any) -> None:
+        self._require("seek")
+        self._media("seek", float(self._number(seconds, "os segundos", 0)))
+
+    def set_volume(self, volume: Any) -> None:
+        self._require("set_volume")
+        v = self._number(volume, "o volume", 0)
+        if v > 100:
+            raise ValueError(f"o volume vai de 0 a 100 (recebeu {volume!r}).")
+        self._set("volume", v)
+        self._media("volume", float(v) / 100)
+
+    def get_duration(self) -> float:
+        self._require("get_duration")
+        d = self._props.get("duration", 0)
+        return float(d) if isinstance(d, (int, float)) and not isinstance(d, bool) else 0.0
+
+    def get_current_time(self) -> float:
+        self._require("get_current_time")
+        d = self._props.get("currentTime", 0)
+        return float(d) if isinstance(d, (int, float)) and not isinstance(d, bool) else 0.0
+
+    # ----- arquivos: lista (FileList) e área de soltar (FileDropZone) -----
+    @staticmethod
+    def _file_info(path: Any) -> dict[str, Any]:
+        import os
+
+        p = str(path)
+        try:
+            st = os.stat(p)
+            exists, size = os.path.isfile(p), st.st_size
+        except OSError:
+            exists, size = False, 0
+        return {"name": os.path.basename(p) or p, "ext": os.path.splitext(p)[1].lstrip(".").lower(), "size": size, "exists": exists}
+
+    def _refresh_infos(self) -> None:
+        self._set("infos", [self._file_info(p) for p in self._props.get("files", [])])
+
+    def _after_load(self) -> None:
+        if self._type == "FileList" and self._props.get("files"):
+            self._refresh_infos()
+
+    def add_file(self, path: Any) -> None:
+        self._require("add_file")
+        p = self._path(path, "o caminho do arquivo")
+        files = list(self._props.get("files", []))
+        if p in files:
+            return
+        if len(files) >= 5000:
+            raise ValueError("arquivos demais na lista (máximo 5000).")
+        self._set("files", [*files, p])
+        self._refresh_infos()
+
+    def remove_file(self, path: Any) -> None:
+        self._require("remove_file")
+        files = list(self._props.get("files", []))
+        if path not in files:
+            raise ValueError(f"'{path}' não está na lista '{self._id}'.")
+        files.remove(path)
+        self._set("files", files)
+        self._set("selectedIndexes", [])
+        self._refresh_infos()
+
+    def get_files(self) -> list[str]:
+        self._require("get_files")
+        return [str(p) for p in self._props.get("files", [])]
+
+    def set_filters(self, filters: Any) -> None:
+        self._require("set_filters")
+        text = "" if filters is None else str(filters)
+        if len(text) > 200:
+            raise ValueError("a lista de extensões é longa demais (máximo 200 caracteres).")
+        self._set("filters", text)
+
     # ----- métodos de listas (ComboBox, ListBox, RadioGroup, Tabs, Table) -----
     def _require(self, method: str) -> None:
         """O registro diz quais métodos cada tipo tem: os outros dão um erro claro."""
@@ -1021,6 +1235,21 @@ class Component:
             self._set("selectedItems", [])
         if "paths" in self._props:
             self._set("paths", [])
+        if self._type == "ImageViewer":
+            self._set("source", "")
+            return
+        if self._type == "ImageGallery":
+            self._set("images", [])
+            self._set("selectedIndex", -1)
+            return
+        if self._type == "FileList":
+            self._set("files", [])
+            self._set("infos", [])
+            self._set("selectedIndexes", [])
+            return
+        if self._type == "FileDropZone":
+            self._set("files", [])
+            return
         if self._type == "TreeView":
             self._set("nodes", [])
             self._set("expandedPaths", [])

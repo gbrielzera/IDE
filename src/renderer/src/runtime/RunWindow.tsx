@@ -9,6 +9,8 @@ import { accordionBands, expandedOf, initialExpanded, sectionTitles, toggledExpa
 import { formatMasked, rawMasked } from '../components/mask'
 import { ChartControl, DataGridView, ListViewControl, LogViewControl, PropertyGridControl, TreeViewControl } from './DataControls'
 import { initialExpandedPaths } from '../components/structures'
+import { ImageBox } from '../components/MediaViews'
+import { FileDropZoneControl, FileListControl, GalleryControl, ImageViewerControl, PlayerControl } from './MediaControls'
 import { ALERT_ICON, clamp, formatNumber, num, percentOf, rangeOf, safeUrl, toggleText } from '../components/numeric'
 import { insetTop } from '../core/tree'
 
@@ -234,7 +236,7 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
     case 'Image':
       return (
         <div className="r-image" onClick={click}>
-          {str(p.source) || 'Imagem'}
+          <ImageBox source={str(p.source)} stretch={str(p.stretch) || 'fit'} />
         </div>
       )
     case 'Panel':
@@ -676,6 +678,18 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
       return <ChartControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
     case 'PropertyGrid':
       return <PropertyGridControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
+    case 'ImageViewer':
+      return <ImageViewerControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
+    case 'ImageGallery':
+      return <GalleryControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
+    case 'AudioPlayer':
+      return <PlayerControl kind="audio" id={id} p={p} disabled={disabled} change={change} fire={fire} />
+    case 'VideoPlayer':
+      return <PlayerControl kind="video" id={id} p={p} disabled={disabled} change={change} fire={fire} />
+    case 'FileList':
+      return <FileListControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
+    case 'FileDropZone':
+      return <FileDropZoneControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
     default:
       return <div className="r-unknown">? {node.type}</div>
   }
@@ -844,6 +858,18 @@ export function RunApp(): React.JSX.Element {
     const api = window.vform.run
     let alive = true
     const off = api.onMessage((msg) => {
+      if (msg.type === 'command' && msg.name === 'media') {
+        const el = document.querySelector<HTMLMediaElement>(`[data-media-id="${CSS.escape(msg.id)}"]`)
+        if (!el) return
+        if (msg.action === 'play') void el.play().catch(() => undefined)
+        else if (msg.action === 'pause') el.pause()
+        else if (msg.action === 'stop') {
+          el.pause()
+          el.currentTime = 0
+        } else if (msg.action === 'seek') el.currentTime = Number(msg.value ?? 0)
+        else if (msg.action === 'volume') el.volume = Math.min(1, Math.max(0, Number(msg.value ?? 1)))
+        return
+      }
       if (msg.type === 'command' && msg.name === 'scroll') {
         const el = document.querySelector<HTMLElement>(`[data-scroll-id="${CSS.escape(msg.id)}"]`)
         el?.scrollTo({ left: Number(msg.x ?? 0), top: Number(msg.y ?? 0) })

@@ -178,6 +178,18 @@ export const GUIDES: Guide[] = [
     ]
   },
   {
+    id: 'midia',
+    titulo: 'Mídia: imagens, áudio, vídeo e arquivos',
+    blocos: [
+      { tipo: 'li', texto: 'Image e ImageViewer mostram imagens (png, jpg, gif, webp, bmp, svg). Em "Arquivo de imagem" escreva o caminho a partir da pasta do projeto, como img/logo.png. ImageViewer ainda dá zoom (zoom_in, zoom_out), giro (rotate(90)), ajuste (fit() ou "Ajuste" no painel) e reset_view().' },
+      { tipo: 'li', texto: 'ImageGallery: miniaturas clicáveis (add_image, remove_image, select, next, previous). AudioPlayer e VideoPlayer: play(), pause(), stop(), seek(segundos), set_volume(0 a 100), get_duration() e get_current_time(); eventos play, pause, ended e error (o vídeo ainda tem time_update).' },
+      { tipo: 'li', texto: 'FileList mostra arquivos com nome, tipo e tamanho (add_file, remove_file, get_files, refresh); arquivo que não existe aparece riscado. FileDropZone recebe arquivos arrastados do Windows e recusa o que não for do tipo ("Extensões aceitas"), do tamanho ou da quantidade permitidos: on_drop traz ev.paths e on_reject traz ev.file e ev.reason (tipo, tamanho, quantidade).' },
+      { tipo: 'li', texto: 'Segurança: os arquivos do FORMULÁRIO só podem ficar dentro da pasta do projeto (nada de .. nem de caminho completo ou link para fora). Quando é o seu CÓDIGO que define o arquivo (form.iv.set_source("C:/fotos/a.png"), add_image, add_file...), o caminho completo vale, porque o código é seu. A página da janela nunca recebe o caminho: só um endereço temporário.' },
+      { tipo: 'li', texto: 'Se o arquivo não carrega (não existe, está fora do projeto, formato não suportado ou estragado), o componente mostra um aviso e dispara on_error com ev.message. O vídeo depende do formato e do codec; teste os seus arquivos.' },
+      { tipo: 'code', texto: '@form.dzImportar.on_drop\ndef recebeu(ev):\n    for caminho in ev.paths:\n        form.flArquivos.add_file(caminho)\n        form.galFotos.add_image(caminho)   # o caminho completo está autorizado: o código o escolheu' }
+    ]
+  },
+  {
     id: 'validacao',
     titulo: 'Validação de campos',
     blocos: [
@@ -279,6 +291,7 @@ export const NOVIDADES: Novidade[] = [
   {
     titulo: 'Versão atual',
     itens: [
+      'Mídia: Image agora mostra a figura de verdade; ImageViewer, ImageGallery, AudioPlayer, VideoPlayer, FileList e FileDropZone, com acesso aos arquivos validado pelo programa.',
       'TreeView (árvore), Chart (barras, linha, área, pizza e rosca) e PropertyGrid (propriedades editáveis).',
       'Dados: DataGrid (ordenar, filtrar, paginar, editar, exportar CSV), ListView e LogViewer.',
       'Eventos input, focus e blur. Atenção: em campos de texto, senha e máscara, on_change agora só dispara quando o usuário termina de editar; para reagir a cada tecla use on_input.',

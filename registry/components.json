@@ -71,7 +71,7 @@
     },
     "clear": {
       "detail": "clear()",
-      "doc": "Limpa: remove todos os itens ou linhas (listas e tabelas), esvazia o valor (campos), desfaz as escolhas (arquivos, seleções) ou apaga as mensagens (LogViewer).",
+      "doc": "Limpa: remove todos os itens ou linhas (listas e tabelas), esvazia o valor (campos), desfaz as escolhas (arquivos, seleções), apaga as mensagens (LogViewer), tira a imagem (ImageViewer e galeria) ou esvazia a lista de arquivos.",
       "insert": "clear()"
     },
     "add_row": {
@@ -266,7 +266,7 @@
     },
     "select": {
       "detail": "select(alvo)",
-      "doc": "MultiSelect: marca o item (ele precisa existir; respeita o máximo de escolhas). ListView: seleciona o item pelo número (o primeiro é 0). TreeView: seleciona o nó pelo caminho (ex.: \"Pasta/Sub\").",
+      "doc": "MultiSelect: marca o item (ele precisa existir; respeita o máximo). ListView e ImageGallery: seleciona pelo número (o primeiro é 0). TreeView: seleciona o nó pelo caminho (ex.: \"Pasta/Sub\").",
       "insert": "select($0)"
     },
     "deselect": {
@@ -431,7 +431,7 @@
     },
     "refresh": {
       "detail": "refresh()",
-      "doc": "Pede para redesenhar o componente.",
+      "doc": "Redesenha o componente. FileList: lê de novo o tamanho e a existência dos arquivos.",
       "insert": "refresh()"
     },
     "append": {
@@ -518,6 +518,111 @@
       "detail": "get_value(nome, padrão=None)",
       "doc": "O valor de uma propriedade (padrão se ela não existe).",
       "insert": "get_value($0)"
+    },
+    "set_source": {
+      "detail": "set_source(caminho)",
+      "doc": "Troca o arquivo mostrado ou tocado. Um caminho relativo vale a partir da pasta do projeto; um caminho completo (ex.: escolhido pelo usuário) também funciona quando definido pelo código.",
+      "insert": "set_source($0)"
+    },
+    "zoom_in": {
+      "detail": "zoom_in()",
+      "doc": "Aumenta o zoom em 25% (passa a mostrar no tamanho real).",
+      "insert": "zoom_in()"
+    },
+    "zoom_out": {
+      "detail": "zoom_out()",
+      "doc": "Diminui o zoom em 25% (passa a mostrar no tamanho real).",
+      "insert": "zoom_out()"
+    },
+    "fit": {
+      "detail": "fit()",
+      "doc": "Ajusta a imagem para caber na área.",
+      "insert": "fit()"
+    },
+    "rotate": {
+      "detail": "rotate(graus)",
+      "doc": "Gira a imagem (90, 180, 270 ou -90...). Soma ao giro atual.",
+      "insert": "rotate($0)"
+    },
+    "reset_view": {
+      "detail": "reset_view()",
+      "doc": "Volta a imagem a como começou: ajustada, sem zoom e sem giro.",
+      "insert": "reset_view()"
+    },
+    "add_image": {
+      "detail": "add_image(caminho)",
+      "doc": "Acrescenta uma imagem à galeria.",
+      "insert": "add_image($0)"
+    },
+    "remove_image": {
+      "detail": "remove_image(caminho)",
+      "doc": "Tira uma imagem da galeria.",
+      "insert": "remove_image($0)"
+    },
+    "next": {
+      "detail": "next()",
+      "doc": "Seleciona a próxima imagem (volta à primeira depois da última).",
+      "insert": "next()"
+    },
+    "previous": {
+      "detail": "previous()",
+      "doc": "Seleciona a imagem anterior (vai à última antes da primeira).",
+      "insert": "previous()"
+    },
+    "play": {
+      "detail": "play()",
+      "doc": "Começa ou continua a tocar.",
+      "insert": "play()"
+    },
+    "pause": {
+      "detail": "pause()",
+      "doc": "Pausa.",
+      "insert": "pause()"
+    },
+    "stop": {
+      "detail": "stop()",
+      "doc": "Para e volta ao começo.",
+      "insert": "stop()"
+    },
+    "seek": {
+      "detail": "seek(segundos)",
+      "doc": "Vai para um ponto do áudio ou vídeo, em segundos.",
+      "insert": "seek($0)"
+    },
+    "set_volume": {
+      "detail": "set_volume(0 a 100)",
+      "doc": "Muda o volume (0 a 100).",
+      "insert": "set_volume($0)"
+    },
+    "get_duration": {
+      "detail": "get_duration()",
+      "doc": "A duração total em segundos (0 até o arquivo carregar).",
+      "insert": "get_duration()"
+    },
+    "get_current_time": {
+      "detail": "get_current_time()",
+      "doc": "A posição atual em segundos.",
+      "insert": "get_current_time()"
+    },
+    "add_file": {
+      "detail": "add_file(caminho)",
+      "doc": "Acrescenta um arquivo à lista (com nome, tamanho e tipo).",
+      "insert": "add_file($0)"
+    },
+    "remove_file": {
+      "detail": "remove_file(caminho)",
+      "doc": "Tira um arquivo da lista.",
+      "insert": "remove_file($0)"
+    },
+    "get_files": {
+      "detail": "get_files()",
+      "doc": "Lista com os caminhos dos arquivos (da lista ou soltos na área).",
+      "insert": "get_files()"
+    },
+    "set_filters": {
+      "detail": "set_filters(\"png,jpg\")",
+      "doc": "Muda as extensões aceitas na área de soltar (texto vazio aceita qualquer uma).",
+      "insert": "set_filters($0)"
     }
   },
   "components": [
@@ -4355,6 +4460,588 @@
         "resumo": "Uma lista de propriedades \"nome e valor\" que o usuário pode editar, como o painel de propriedades da IDE.",
         "paraQue": "Configurações do programa, detalhes de um registro selecionado, qualquer conjunto de pares nome/valor.",
         "exemplo": "form.pgConfig.set_properties({\"Tema\": \"claro\", \"Fonte\": 12, \"Backup\": True})\nprint(form.pgConfig.get_value(\"Fonte\"))"
+      }
+    },
+    {
+      "type": "ImageViewer",
+      "label": "ImageViewer",
+      "category": "Mídia",
+      "width": 280,
+      "height": 200,
+      "props": [
+        {
+          "key": "source",
+          "label": "Arquivo de imagem (relativo à pasta do projeto)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "fit",
+          "label": "Ajuste",
+          "type": "enum",
+          "default": "fit",
+          "options": [
+            "fit",
+            "fill",
+            "actual"
+          ]
+        },
+        {
+          "key": "zoom",
+          "label": "Zoom (%) no tamanho real",
+          "type": "number",
+          "default": 100,
+          "min": 10,
+          "max": 800
+        },
+        {
+          "key": "rotation",
+          "label": "Giro (graus)",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 270
+        },
+        {
+          "key": "altText",
+          "label": "Texto alternativo",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "background",
+        "tooltip"
+      ],
+      "events": [
+        {
+          "name": "load",
+          "doc": "Quando o arquivo termina de carregar."
+        },
+        {
+          "name": "error",
+          "doc": "Quando o arquivo não pôde ser carregado (não existe, está fora da pasta do projeto ou está estragado). ev.message explica."
+        },
+        {
+          "name": "click",
+          "doc": "Quando o usuário clica."
+        }
+      ],
+      "methods": [
+        "set_source",
+        "zoom_in",
+        "zoom_out",
+        "fit",
+        "rotate",
+        "reset_view",
+        "clear",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset"
+      ],
+      "help": {
+        "resumo": "Mostra uma imagem com zoom, giro e rolagem.",
+        "paraQue": "Fotos, mapas, gráficos prontos: qualquer imagem que o usuário queira ver de perto. Formatos: png, jpg, gif, webp, bmp, svg.",
+        "exemplo": "form.ivFoto.set_source(\"fotos/praia.jpg\")\nform.ivFoto.zoom_in()\nform.ivFoto.rotate(90)"
+      }
+    },
+    {
+      "type": "ImageGallery",
+      "label": "ImageGallery",
+      "category": "Mídia",
+      "width": 300,
+      "height": 200,
+      "props": [
+        {
+          "key": "images",
+          "label": "Imagens (caminhos)",
+          "type": "items",
+          "default": []
+        },
+        {
+          "key": "selectedIndex",
+          "label": "Índice selecionado",
+          "type": "number",
+          "default": -1,
+          "min": -1
+        },
+        {
+          "key": "layout",
+          "label": "Disposição",
+          "type": "enum",
+          "default": "grid",
+          "options": [
+            "grid",
+            "strip"
+          ]
+        },
+        {
+          "key": "thumbnailSize",
+          "label": "Tamanho das miniaturas (px)",
+          "type": "number",
+          "default": 96,
+          "min": 32,
+          "max": 400
+        },
+        {
+          "key": "emptyMessage",
+          "label": "Mensagem sem imagens",
+          "type": "string",
+          "default": "Sem imagens"
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "background",
+        "tooltip"
+      ],
+      "events": [
+        {
+          "name": "select",
+          "doc": "Quando o usuário seleciona uma imagem (ev.index e ev.path)."
+        },
+        {
+          "name": "double_click",
+          "doc": "Quando o usuário dá dois cliques numa imagem (ev.index e ev.path)."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
+        }
+      ],
+      "methods": [
+        "add_image",
+        "remove_image",
+        "select",
+        "next",
+        "previous",
+        "clear",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset",
+        "focus",
+        "blur"
+      ],
+      "help": {
+        "resumo": "Uma galeria de miniaturas: clique numa para selecioná-la.",
+        "paraQue": "Álbuns, catálogos de produtos, escolha de uma imagem entre várias.",
+        "exemplo": "form.galFotos.add_image(\"fotos/a.jpg\")\nform.galFotos.next()\nprint(form.galFotos.selected_index)"
+      }
+    },
+    {
+      "type": "AudioPlayer",
+      "label": "AudioPlayer",
+      "category": "Mídia",
+      "width": 300,
+      "height": 40,
+      "props": [
+        {
+          "key": "source",
+          "label": "Arquivo de áudio",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "autoplay",
+          "label": "Tocar ao abrir",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "loop",
+          "label": "Repetir",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "volume",
+          "label": "Volume (0 a 100)",
+          "type": "number",
+          "default": 80,
+          "min": 0,
+          "max": 100
+        },
+        {
+          "key": "showControls",
+          "label": "Mostrar os controles",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "duration": 0,
+        "currentTime": 0,
+        "playing": false
+      },
+      "events": [
+        {
+          "name": "play",
+          "doc": "Quando começa a tocar."
+        },
+        {
+          "name": "pause",
+          "doc": "Quando é pausado."
+        },
+        {
+          "name": "ended",
+          "doc": "Quando chega ao fim."
+        },
+        {
+          "name": "error",
+          "doc": "Quando o arquivo não pôde ser carregado (não existe, está fora da pasta do projeto ou está estragado). ev.message explica."
+        }
+      ],
+      "methods": [
+        "play",
+        "pause",
+        "stop",
+        "seek",
+        "set_volume",
+        "set_source",
+        "get_duration",
+        "get_current_time",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset"
+      ],
+      "help": {
+        "resumo": "Toca um arquivo de áudio, com controles de tocar, pausar e avançar.",
+        "paraQue": "Músicas, avisos sonoros, gravações. Formatos: mp3, wav, ogg, m4a, flac.",
+        "exemplo": "form.apMusica.set_volume(50)\nform.apMusica.play()\nprint(form.apMusica.get_duration())"
+      }
+    },
+    {
+      "type": "VideoPlayer",
+      "label": "VideoPlayer",
+      "category": "Mídia",
+      "width": 320,
+      "height": 200,
+      "props": [
+        {
+          "key": "source",
+          "label": "Arquivo de vídeo",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "autoplay",
+          "label": "Tocar ao abrir",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "loop",
+          "label": "Repetir",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "muted",
+          "label": "Sem som",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "showControls",
+          "label": "Mostrar os controles",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "volume",
+          "label": "Volume (0 a 100)",
+          "type": "number",
+          "default": 80,
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "duration": 0,
+        "currentTime": 0,
+        "playing": false
+      },
+      "events": [
+        {
+          "name": "play",
+          "doc": "Quando começa a tocar."
+        },
+        {
+          "name": "pause",
+          "doc": "Quando é pausado."
+        },
+        {
+          "name": "ended",
+          "doc": "Quando chega ao fim."
+        },
+        {
+          "name": "time_update",
+          "doc": "Algumas vezes por segundo enquanto toca (ev.time é a posição em segundos)."
+        },
+        {
+          "name": "error",
+          "doc": "Quando o arquivo não pôde ser carregado (não existe, está fora da pasta do projeto ou está estragado). ev.message explica."
+        }
+      ],
+      "methods": [
+        "play",
+        "pause",
+        "stop",
+        "seek",
+        "set_volume",
+        "set_source",
+        "get_duration",
+        "get_current_time",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset"
+      ],
+      "help": {
+        "resumo": "Toca um vídeo na tela, com controles.",
+        "paraQue": "Tutoriais, apresentações, avisos em vídeo. Formatos: mp4, webm, ogv, mov (depende do codec).",
+        "exemplo": "form.vpAula.set_source(\"videos/aula1.mp4\")\nform.vpAula.play()"
+      }
+    },
+    {
+      "type": "FileList",
+      "label": "FileList",
+      "category": "Mídia",
+      "width": 320,
+      "height": 160,
+      "props": [
+        {
+          "key": "files",
+          "label": "Arquivos (caminhos)",
+          "type": "items",
+          "default": []
+        },
+        {
+          "key": "multiple",
+          "label": "Seleção múltipla",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "showSize",
+          "label": "Mostrar o tamanho",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "showType",
+          "label": "Mostrar o tipo",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "allowRemove",
+          "label": "Botão de remover (×)",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "emptyMessage",
+          "label": "Mensagem sem arquivos",
+          "type": "string",
+          "default": "Nenhum arquivo"
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "infos": [],
+        "selectedIndexes": []
+      },
+      "events": [
+        {
+          "name": "select",
+          "doc": "Quando o usuário seleciona um arquivo (ev.index e ev.path)."
+        },
+        {
+          "name": "remove",
+          "doc": "Quando o usuário tira um arquivo da lista pelo × (ev.path)."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
+        }
+      ],
+      "methods": [
+        "add_file",
+        "remove_file",
+        "get_files",
+        "clear",
+        "refresh",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset",
+        "focus",
+        "blur"
+      ],
+      "help": {
+        "resumo": "Uma lista de arquivos com nome, tipo e tamanho.",
+        "paraQue": "Anexos de um e-mail, arquivos a importar, fila de envio. Combina com o FilePicker e com a área de soltar.",
+        "exemplo": "form.flAnexos.add_file(\"C:/docs/contrato.pdf\")\nprint(form.flAnexos.get_files())"
+      }
+    },
+    {
+      "type": "FileDropZone",
+      "label": "FileDropZone",
+      "category": "Mídia",
+      "width": 280,
+      "height": 110,
+      "props": [
+        {
+          "key": "multiple",
+          "label": "Aceitar vários arquivos",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "filters",
+          "label": "Extensões aceitas (ex.: png,jpg)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "maxFiles",
+          "label": "Máximo de arquivos",
+          "type": "number",
+          "default": 10,
+          "min": 1,
+          "max": 500
+        },
+        {
+          "key": "maxFileSize",
+          "label": "Tamanho máximo de cada arquivo (MB, 0 = sem limite)",
+          "type": "number",
+          "default": 50,
+          "min": 0,
+          "max": 100000
+        },
+        {
+          "key": "message",
+          "label": "Mensagem",
+          "type": "string",
+          "default": "Solte os arquivos aqui"
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "files": []
+      },
+      "events": [
+        {
+          "name": "drop",
+          "doc": "Quando o usuário solta arquivos aceitos (ev.paths é a lista de caminhos)."
+        },
+        {
+          "name": "drag_enter",
+          "doc": "Quando o usuário arrasta algo para cima da área."
+        },
+        {
+          "name": "drag_leave",
+          "doc": "Quando o usuário tira o arraste de cima da área."
+        },
+        {
+          "name": "reject",
+          "doc": "Quando um arquivo é recusado (ev.file é o nome e ev.reason o motivo: tipo, tamanho ou quantidade)."
+        }
+      ],
+      "methods": [
+        "get_files",
+        "clear",
+        "set_filters",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset"
+      ],
+      "help": {
+        "resumo": "Uma área onde o usuário solta arquivos arrastados do Windows.",
+        "paraQue": "Importar arquivos sem abrir uma janela de escolha. Recusa o que não for do tipo, do tamanho ou da quantidade permitidos.",
+        "exemplo": "@form.dzImportar.on_drop\ndef recebeu(ev):\n    for caminho in ev.paths:\n        form.flArquivos.add_file(caminho)"
       }
     }
   ]

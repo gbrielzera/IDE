@@ -3,6 +3,7 @@ import type { FormNode } from '@shared/project'
 import { activeTab } from '../core/props'
 import { sectionTitles } from './accordion'
 import { ChartSvg } from './ChartSvg'
+import { FileListView, GalleryView, ImageBox, ImageViewerView } from './MediaViews'
 import { initialExpandedPaths, parsePoints, parseProps, parseTree, visibleIndexes } from './structures'
 import { ALERT_ICON, formatNumber, percentOf, toggleText } from './numeric'
 
@@ -86,7 +87,11 @@ export function renderContent(node: FormNode): ReactNode {
         </div>
       )
     case 'Image':
-      return <div className="cmp cmp-image">{str(p.source) || 'Imagem'}</div>
+      return (
+        <div className="cmp cmp-image">
+          <ImageBox source={str(p.source)} stretch={str(p.stretch) || 'fit'} />
+        </div>
+      )
     case 'Panel':
       return <div className="cmp cmp-panel" />
     case 'Tabs': {
@@ -380,6 +385,47 @@ export function renderContent(node: FormNode): ReactNode {
               <span className="cmp-prop-value">{String(value)}</span>
             </div>
           ))}
+        </div>
+      )
+    case 'ImageViewer':
+      return (
+        <div className="cmp cmp-iv">
+          <ImageViewerView source={str(p.source)} fit={str(p.fit) || 'fit'} zoom={Number(p.zoom ?? 100)} rotation={Number(p.rotation ?? 0)} altText={str(p.altText)} />
+        </div>
+      )
+    case 'ImageGallery':
+      return (
+        <div className="cmp cmp-gallery">
+          <GalleryView images={strings(p.images)} selectedIndex={Number(p.selectedIndex ?? -1)} layout={str(p.layout) || 'grid'} size={Number(p.thumbnailSize ?? 96)} empty={str(p.emptyMessage) || 'Sem imagens'} />
+        </div>
+      )
+    case 'AudioPlayer':
+      return (
+        <div className="cmp cmp-player">
+          <span className="cmp-play">▶</span>
+          <span className="cmp-timeline" />
+          <span>0:00</span>
+          <span>🔊</span>
+        </div>
+      )
+    case 'VideoPlayer':
+      return (
+        <div className="cmp cmp-video">
+          <span className="cmp-video-play">▶</span>
+          {str(p.source) && <small>{str(p.source)}</small>}
+        </div>
+      )
+    case 'FileList':
+      return (
+        <div className="cmp cmp-input cmp-filelist">
+          <FileListView files={strings(p.files)} infos={[]} selected={[]} showSize={false} showType={p.showType !== false} allowRemove={p.allowRemove !== false} empty={str(p.emptyMessage) || 'Nenhum arquivo'} />
+        </div>
+      )
+    case 'FileDropZone':
+      return (
+        <div className="cmp cmp-dropzone">
+          <span className="r-drop-icon">⇩</span>
+          <span>{str(p.message) || 'Solte os arquivos aqui'}</span>
         </div>
       )
     default:

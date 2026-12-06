@@ -1,4 +1,5 @@
 import { registerHelpIpc } from './help'
+import { registerMediaIpc, registerMediaScheme } from './media'
 import { showUnlessHidden, WEB_THROTTLING } from './testMode'
 import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'node:path'
@@ -40,7 +41,10 @@ function createWindow(): void {
   else void win.loadFile(join(__dirname, '../renderer/index.html'))
 }
 
+registerMediaScheme() // o protocolo vform-media precisa ser declarado antes de o app ficar pronto
+
 void app.whenReady().then(() => {
+  registerMediaIpc()
   registerProjectIpc()
   registerRunIpc()
   registerHelpIpc()

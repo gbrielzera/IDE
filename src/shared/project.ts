@@ -1,5 +1,6 @@
 // Tipos do arquivo de projeto, compartilhados entre main, preload e renderer.
 import type { RunApi } from './run'
+import type { MediaApi } from './media'
 import type { SettingsApi } from './settings'
 
 export const PROJECT_FILE = 'project.json'
@@ -74,6 +75,8 @@ export interface VformApi {
   /** Grava os arquivos; `discard` lista arquivos de telas removidas, que são renomeados para `.removido` (nunca apagados). */
   saveProject(files: Record<string, string>, discard?: string[]): Promise<SaveResult>
   run: RunApi
+  /** Imagens, áudio, vídeo e PDF com acesso validado pelo processo principal. */
+  media: MediaApi
   /** Marca o projeto aberto como confiável (permite executar o código Python dele). */
   trustProject(): Promise<void>
   /** Abre o manual (VForm.chm) no leitor de ajuda do Windows. */

@@ -154,6 +154,8 @@ class Runtime:
         if ok:
             for handler in list(form._on_load):
                 ok = self._call(handler, Event(_FormSender(form), "load", {})) and ok
+        for comp in components.values():
+            comp._after_load()  # ex.: a lista de arquivos lê os tamanhos
         self.flush()
         self.send({"type": "loaded", "ok": ok})
 
