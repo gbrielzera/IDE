@@ -186,7 +186,7 @@
     },
     "open": {
       "detail": "open()",
-      "doc": "Link: abre o endereço no navegador (só http, https e mailto). FilePicker: abre a janela de escolha de arquivo.",
+      "doc": "Link: abre o endereço no navegador (só http, https e mailto). FilePicker: abre a janela de escolha de arquivo. PdfViewer: open(caminho) mostra aquele PDF.",
       "insert": "open()"
     },
     "collapse": {
@@ -256,7 +256,7 @@
     },
     "set_value": {
       "detail": "set_value(texto)",
-      "doc": "MaskedField: define o valor aplicando a máscara. PropertyGrid: set_value(nome, valor) muda ou cria uma propriedade.",
+      "doc": "MaskedField: define o valor aplicando a máscara. PropertyGrid: set_value(nome, valor) muda ou cria uma propriedade. CodeEditor: troca todo o texto.",
       "insert": "set_value($0)"
     },
     "get_raw_value": {
@@ -416,7 +416,7 @@
     },
     "get_page_count": {
       "detail": "get_page_count()",
-      "doc": "Quantas páginas existem com os filtros atuais.",
+      "doc": "DataGrid: quantas páginas existem com os filtros atuais. PdfViewer: quantas páginas tem o PDF (0 até carregar).",
       "insert": "get_page_count()"
     },
     "set_items": {
@@ -516,7 +516,7 @@
     },
     "get_value": {
       "detail": "get_value(nome, padrão=None)",
-      "doc": "O valor de uma propriedade (padrão se ela não existe).",
+      "doc": "PropertyGrid: get_value(nome, padrão) devolve o valor de uma propriedade. CodeEditor: get_value() devolve o texto.",
       "insert": "get_value($0)"
     },
     "set_source": {
@@ -526,12 +526,12 @@
     },
     "zoom_in": {
       "detail": "zoom_in()",
-      "doc": "Aumenta o zoom em 25% (passa a mostrar no tamanho real).",
+      "doc": "Aumenta o zoom em 25% (a imagem ou o PDF passa a ser mostrado em zoom fixo).",
       "insert": "zoom_in()"
     },
     "zoom_out": {
       "detail": "zoom_out()",
-      "doc": "Diminui o zoom em 25% (passa a mostrar no tamanho real).",
+      "doc": "Diminui o zoom em 25% (a imagem ou o PDF passa a ser mostrado em zoom fixo).",
       "insert": "zoom_out()"
     },
     "fit": {
@@ -623,6 +623,66 @@
       "detail": "set_filters(\"png,jpg\")",
       "doc": "Muda as extensões aceitas na área de soltar (texto vazio aceita qualquer uma).",
       "insert": "set_filters($0)"
+    },
+    "next_page": {
+      "detail": "next_page()",
+      "doc": "Vai para a próxima página (não passa da última).",
+      "insert": "next_page()"
+    },
+    "previous_page": {
+      "detail": "previous_page()",
+      "doc": "Volta uma página (não passa da primeira).",
+      "insert": "previous_page()"
+    },
+    "go_to_page": {
+      "detail": "go_to_page(número)",
+      "doc": "Vai para a página de número `número` (a primeira é a 1).",
+      "insert": "go_to_page($0)"
+    },
+    "set_text": {
+      "detail": "set_text(texto)",
+      "doc": "Troca todo o conteúdo por um texto simples (quebras de linha viram parágrafos; nada de HTML).",
+      "insert": "set_text($0)"
+    },
+    "get_text": {
+      "detail": "get_text()",
+      "doc": "O conteúdo como texto simples, sem formatação.",
+      "insert": "get_text()"
+    },
+    "get_html": {
+      "detail": "get_html()",
+      "doc": "O conteúdo com a formatação, como HTML (já limpo: só negrito, itálico, listas, títulos e links seguros).",
+      "insert": "get_html()"
+    },
+    "get_markdown": {
+      "detail": "get_markdown()",
+      "doc": "O conteúdo como Markdown (**negrito**, *itálico*, listas, títulos e links).",
+      "insert": "get_markdown()"
+    },
+    "insert_text": {
+      "detail": "insert_text(texto)",
+      "doc": "Escreve um texto na posição do cursor (ou no fim, se o usuário ainda não clicou).",
+      "insert": "insert_text($0)"
+    },
+    "insert_link": {
+      "detail": "insert_link(endereço)",
+      "doc": "Transforma o texto selecionado num link (ou insere o endereço). Só http, https e mailto.",
+      "insert": "insert_link($0)"
+    },
+    "set_language": {
+      "detail": "set_language(linguagem)",
+      "doc": "Muda a linguagem do realce de cores (python, javascript, json, html, css, sql...).",
+      "insert": "set_language($0)"
+    },
+    "set_theme": {
+      "detail": "set_theme(tema)",
+      "doc": "Muda o tema do editor: light, dark ou auto (acompanha a IDE).",
+      "insert": "set_theme($0)"
+    },
+    "format": {
+      "detail": "format()",
+      "doc": "Arruma o texto: JSON é reformatado com recuo; nas outras linguagens tira espaços sobrando no fim das linhas e garante uma quebra de linha final.",
+      "insert": "format()"
     }
   },
   "components": [
@@ -5042,6 +5102,325 @@
         "resumo": "Uma área onde o usuário solta arquivos arrastados do Windows.",
         "paraQue": "Importar arquivos sem abrir uma janela de escolha. Recusa o que não for do tipo, do tamanho ou da quantidade permitidos.",
         "exemplo": "@form.dzImportar.on_drop\ndef recebeu(ev):\n    for caminho in ev.paths:\n        form.flArquivos.add_file(caminho)"
+      }
+    },
+    {
+      "type": "PdfViewer",
+      "label": "PdfViewer",
+      "category": "Mídia",
+      "width": 360,
+      "height": 300,
+      "props": [
+        {
+          "key": "source",
+          "label": "Arquivo PDF (relativo à pasta do projeto)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "page",
+          "label": "Página",
+          "type": "number",
+          "default": 1,
+          "min": 1,
+          "max": 100000
+        },
+        {
+          "key": "zoom",
+          "label": "Zoom (%) quando fixo",
+          "type": "number",
+          "default": 100,
+          "min": 25,
+          "max": 400
+        },
+        {
+          "key": "fitWidth",
+          "label": "Ajustar à largura",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "showToolbar",
+          "label": "Mostrar a barra de ferramentas",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "pageCount": 0
+      },
+      "events": [
+        {
+          "name": "load",
+          "doc": "Quando o PDF termina de carregar (ev.pages é o número de páginas)."
+        },
+        {
+          "name": "page_change",
+          "doc": "Quando a página muda (ev.page, a primeira é 1)."
+        },
+        {
+          "name": "error",
+          "doc": "Quando o arquivo não pôde ser carregado (não existe, está fora da pasta do projeto ou está estragado). ev.message explica."
+        }
+      ],
+      "methods": [
+        "open",
+        "set_source",
+        "next_page",
+        "previous_page",
+        "go_to_page",
+        "zoom_in",
+        "zoom_out",
+        "get_page_count",
+        "clear",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset"
+      ],
+      "help": {
+        "resumo": "Mostra um arquivo PDF, uma página por vez, com zoom e barra de navegação.",
+        "paraQue": "Manuais, contratos, relatórios gerados: qualquer PDF que o usuário precise ler sem sair do programa.",
+        "exemplo": "form.pdfManual.open(\"docs/manual.pdf\")\nform.pdfManual.go_to_page(3)\nprint(form.pdfManual.get_page_count())"
+      }
+    },
+    {
+      "type": "RichTextEditor",
+      "label": "RichTextEditor",
+      "category": "Entradas",
+      "width": 360,
+      "height": 180,
+      "props": [
+        {
+          "key": "value",
+          "label": "Conteúdo (HTML)",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "readOnly",
+          "label": "Somente leitura",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "toolbar",
+          "label": "Barra de formatação",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "placeholder",
+          "label": "Dica (placeholder)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "maxLength",
+          "label": "Máximo de caracteres (0 = sem limite)",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 1000000
+        },
+        {
+          "key": "allowLinks",
+          "label": "Permitir links",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "events": [
+        {
+          "name": "change",
+          "doc": "Quando o usuário TERMINA de editar: sai do componente com o conteúdo diferente do que tinha ao entrar. Use `on_input` para reagir a cada edição. O handler pode receber `ev` (ev.value)."
+        },
+        {
+          "name": "input",
+          "doc": "Enquanto o usuário edita (ev.value traz o conteúdo até agora). Para o valor final, use `on_change`."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
+        }
+      ],
+      "methods": [
+        "set_text",
+        "get_text",
+        "get_html",
+        "get_markdown",
+        "insert_text",
+        "insert_link",
+        "clear",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset",
+        "focus",
+        "blur"
+      ],
+      "help": {
+        "resumo": "Um editor de texto com formatação: negrito, itálico, sublinhado, listas, títulos e links.",
+        "paraQue": "Observações com formatação, descrições, mensagens. O conteúdo é limpo automaticamente: só entram marcações seguras.",
+        "exemplo": "form.rteNota.set_text(\"Olá!\\nSegunda linha\")\nhtml = form.rteNota.get_html()\nmd = form.rteNota.get_markdown()"
+      }
+    },
+    {
+      "type": "CodeEditor",
+      "label": "CodeEditor",
+      "category": "Entradas",
+      "width": 380,
+      "height": 200,
+      "props": [
+        {
+          "key": "value",
+          "label": "Código",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "language",
+          "label": "Linguagem",
+          "type": "enum",
+          "default": "python",
+          "options": [
+            "plaintext",
+            "python",
+            "javascript",
+            "json",
+            "html",
+            "css",
+            "markdown",
+            "sql",
+            "xml",
+            "yaml",
+            "ini",
+            "shell",
+            "java",
+            "csharp",
+            "cpp"
+          ]
+        },
+        {
+          "key": "readOnly",
+          "label": "Somente leitura",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "theme",
+          "label": "Tema",
+          "type": "enum",
+          "default": "auto",
+          "options": [
+            "auto",
+            "light",
+            "dark"
+          ]
+        },
+        {
+          "key": "lineNumbers",
+          "label": "Números das linhas",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "minimap",
+          "label": "Minimapa",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "wordWrap",
+          "label": "Quebra de linha",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "events": [
+        {
+          "name": "change",
+          "doc": "Quando o usuário TERMINA de editar: sai do componente com o conteúdo diferente do que tinha ao entrar. Use `on_input` para reagir a cada edição. O handler pode receber `ev` (ev.value)."
+        },
+        {
+          "name": "input",
+          "doc": "Enquanto o usuário edita (ev.value traz o conteúdo até agora). Para o valor final, use `on_change`."
+        },
+        {
+          "name": "focus",
+          "doc": "Quando o componente recebe o foco do teclado (o usuário clicou nele ou chegou com Tab)."
+        },
+        {
+          "name": "blur",
+          "doc": "Quando o componente perde o foco do teclado."
+        }
+      ],
+      "methods": [
+        "set_value",
+        "get_value",
+        "set_language",
+        "set_theme",
+        "insert_text",
+        "format",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset",
+        "focus",
+        "blur"
+      ],
+      "help": {
+        "resumo": "Um editor de código com realce de cores, números de linha e atalhos (o mesmo motor do editor da IDE).",
+        "paraQue": "Deixar o usuário escrever ou ver scripts, consultas SQL, JSON, HTML e outras linguagens dentro do programa.",
+        "exemplo": "form.codConsulta.set_language(\"sql\")\nform.codConsulta.set_value(\"SELECT * FROM clientes;\")\nprint(form.codConsulta.get_value())"
       }
     }
   ]

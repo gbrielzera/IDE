@@ -197,6 +197,9 @@ function onPythonMessage(run: Run, msg: PyMessage): void {
       if (typeof msg.id === 'string' && msg.name === 'media' && ['play', 'pause', 'stop', 'seek', 'volume'].includes(String(msg.action)) && !run.win.isDestroyed()) {
         const value = typeof msg.value === 'number' && Number.isFinite(msg.value) ? Math.min(Math.max(msg.value, 0), 10_000_000) : 0
         run.win.webContents.send('run:message', { type: 'command', id: msg.id, name: 'media', action: msg.action, value })
+      } else if (typeof msg.id === 'string' && msg.name === 'edit' && ['insert_text', 'insert_link', 'format'].includes(String(msg.action)) && !run.win.isDestroyed()) {
+        const text = typeof msg.text === 'string' ? msg.text.slice(0, 100_000) : ''
+        run.win.webContents.send('run:message', { type: 'command', id: msg.id, name: 'edit', action: msg.action, text })
       } else if (typeof msg.id === 'string' && (msg.name === 'focus' || msg.name === 'blur' || msg.name === 'pick_file' || msg.name === 'scroll') && !run.win.isDestroyed()) {
         const coord = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.min(Math.max(v, 0), 10_000_000) : 0)
         run.win.webContents.send('run:message', { type: 'command', id: msg.id, name: msg.name, ...(msg.name === 'scroll' ? { x: coord(msg.x), y: coord(msg.y) } : {}) })

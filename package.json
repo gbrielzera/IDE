@@ -27,8 +27,10 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
+    "dompurify": "^3.4.17",
     "immer": "^11.2.9",
     "monaco-editor": "0.57.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-resizable-panels": "^4.20.0",

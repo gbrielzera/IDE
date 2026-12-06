@@ -40,3 +40,28 @@ export function makeWav(seconds: number, rate = 8000): Buffer {
   h.writeUInt32LE(samples, 40)
   return Buffer.concat([h, Buffer.alloc(samples, 128)])
 }
+
+/** PDF mínimo e válido, com o número de páginas pedido (cada uma com um texto). */
+export function makePdf(pages: number): Buffer {
+  const objs: string[] = []
+  const kids = Array.from({ length: pages }, (_, i) => `${4 + i * 2} 0 R`).join(' ')
+  objs.push('<< /Type /Catalog /Pages 2 0 R >>')
+  objs.push(`<< /Type /Pages /Kids [${kids}] /Count ${pages} >>`)
+  objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>')
+  for (let i = 0; i < pages; i++) {
+    const content = `BT /F1 24 Tf 40 150 Td (Pagina ${i + 1}) Tj ET`
+    objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + i * 2} 0 R >>`)
+    objs.push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`)
+  }
+  let out = '%PDF-1.4\n'
+  const offsets: number[] = []
+  objs.forEach((o, i) => {
+    offsets.push(out.length)
+    out += `${i + 1} 0 obj\n${o}\nendobj\n`
+  })
+  const xref = out.length
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`
+  for (const off of offsets) out += `${String(off).padStart(10, '0')} 00000 n \n`
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
+  return Buffer.from(out, 'latin1')
+}

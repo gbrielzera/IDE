@@ -20,7 +20,7 @@ export const MEDIA_SCHEME = 'vform-media'
 
 /** Precisa rodar ANTES de o app ficar pronto. */
 export function registerMediaScheme(): void {
-  protocol.registerSchemesAsPrivileged([{ scheme: MEDIA_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
+  protocol.registerSchemesAsPrivileged([{ scheme: MEDIA_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }])
 }
 
 const EXTENSIONS: Record<MediaKind, Record<string, string>> = {
@@ -96,6 +96,7 @@ export function registerMediaIpc(): void {
     const headers = new Headers(res.headers)
     headers.set('Content-Type', entry.type)
     headers.set('X-Content-Type-Options', 'nosniff')
+    headers.set('Access-Control-Allow-Origin', '*') // a URL só existe dentro do app (token); o PDF é lido por fetch
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers })
   })
 }

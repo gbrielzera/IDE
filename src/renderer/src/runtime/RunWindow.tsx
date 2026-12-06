@@ -10,6 +10,8 @@ import { formatMasked, rawMasked } from '../components/mask'
 import { ChartControl, DataGridView, ListViewControl, LogViewControl, PropertyGridControl, TreeViewControl } from './DataControls'
 import { initialExpandedPaths } from '../components/structures'
 import { ImageBox } from '../components/MediaViews'
+import { CodeEditorControl, PdfViewerControl, RichTextControl } from './EditorControls'
+import { runEdit } from './editorBridge'
 import { FileDropZoneControl, FileListControl, GalleryControl, ImageViewerControl, PlayerControl } from './MediaControls'
 import { ALERT_ICON, clamp, formatNumber, num, percentOf, rangeOf, safeUrl, toggleText } from '../components/numeric'
 import { insetTop } from '../core/tree'
@@ -690,6 +692,12 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
       return <FileListControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
     case 'FileDropZone':
       return <FileDropZoneControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
+    case 'PdfViewer':
+      return <PdfViewerControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
+    case 'RichTextEditor':
+      return <RichTextControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
+    case 'CodeEditor':
+      return <CodeEditorControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
     default:
       return <div className="r-unknown">? {node.type}</div>
   }
@@ -858,6 +866,10 @@ export function RunApp(): React.JSX.Element {
     const api = window.vform.run
     let alive = true
     const off = api.onMessage((msg) => {
+      if (msg.type === 'command' && msg.name === 'edit') {
+        runEdit(msg.id, msg.action, msg.text ?? '')
+        return
+      }
       if (msg.type === 'command' && msg.name === 'media') {
         const el = document.querySelector<HTMLMediaElement>(`[data-media-id="${CSS.escape(msg.id)}"]`)
         if (!el) return

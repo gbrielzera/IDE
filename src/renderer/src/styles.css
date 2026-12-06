@@ -2760,3 +2760,180 @@ body:has(.fatal-error) {
 .r-drop-icon {
   font-size: 20px;
 }
+
+/* ---------- V0.6: PDF, texto formatado e código ---------- */
+.cmp-pdf,
+.r-pdf {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--c-bg, #8e8d86);
+  border: 1px solid var(--f-sh);
+  overflow: hidden;
+}
+.cmp-pdf {
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  gap: 4px;
+}
+.cmp-pdf-icon {
+  font-size: 34px;
+}
+.cmp-pdf-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 2px 8px;
+  background: var(--f-face);
+  color: var(--f-text);
+  font-size: 11px;
+  text-align: center;
+}
+.pdf {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+.pdf-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding: 2px 6px;
+  background: var(--f-face);
+  border-bottom: 1px solid var(--f-sh);
+  font-size: 11px;
+  color: var(--f-text);
+}
+.pdf-bar button {
+  min-height: 0;
+  padding: 0 8px;
+}
+.pdf-bar input {
+  width: 44px;
+}
+.pdf-sp {
+  flex: 1;
+}
+.pdf-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 0;
+  background: #8e8d86;
+  text-align: center;
+}
+.pdf-canvas {
+  display: inline-block;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.cmp-rte,
+.r-rte {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--c-bg, #fff);
+  border: 1px solid;
+  border-color: var(--f-sh) var(--f-hl) var(--f-hl) var(--f-sh);
+  color: var(--c-color, var(--f-text));
+  font-size: var(--c-size, 12px);
+  overflow: hidden;
+}
+.cmp-rte-bar,
+.r-rte-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  padding: 2px 4px;
+  background: var(--f-face);
+  border-bottom: 1px solid var(--f-sh);
+  font-size: 11px;
+}
+.r-rte-bar button {
+  min-height: 0;
+  min-width: 24px;
+  padding: 0 4px;
+}
+.r-rte-link {
+  flex: 1;
+  min-width: 120px;
+}
+.cmp-rte-body,
+.r-rte-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 8px;
+  outline: none;
+}
+.r-rte-body:empty::before {
+  content: attr(data-placeholder);
+  color: var(--f-dk);
+}
+.r-rte-body p,
+.cmp-rte-body p {
+  margin: 0 0 4px;
+}
+.r-rte-body h1,
+.cmp-rte-body h1 {
+  font-size: 1.5em;
+  margin: 2px 0;
+}
+.r-rte-body h2,
+.cmp-rte-body h2 {
+  font-size: 1.25em;
+  margin: 2px 0;
+}
+.r-rte-body a,
+.cmp-rte-body a {
+  color: #1a4fa0;
+}
+.r-rte-body blockquote,
+.cmp-rte-body blockquote {
+  margin: 2px 0 2px 6px;
+  padding-left: 8px;
+  border-left: 3px solid var(--f-sh);
+}
+.cmp-codeeditor,
+.r-code {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #fdfdfb;
+  border: 1px solid var(--f-sh);
+}
+.cmp-codeeditor pre {
+  margin: 0;
+  padding: 4px 0;
+  font-family: 'Lucida Console', Consolas, monospace;
+  font-size: var(--c-size, 12px);
+  color: #25251f;
+  overflow: hidden;
+}
+.cmp-ln {
+  display: inline-block;
+  width: 28px;
+  margin-right: 8px;
+  text-align: right;
+  color: #a9a89f;
+}
+.code-host-run {
+  width: 100%;
+  height: 100%;
+}
+.r-code-loading {
+  padding: 8px;
+  color: var(--f-dk);
+}

@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from .runtime import Runtime
 
 from . import dataview  # noqa: E402
-from . import structures  # noqa: E402
+from . import richtext, structures  # noqa: E402
 from . import mask as masks  # noqa: E402
 from . import validation  # noqa: E402
 from .registry import ALIASES, EVENTS, METHODS, SELECTED_ITEM, SPECS, defaults, list_props  # noqa: E402  (tabelas vêm do registro)
@@ -70,7 +70,7 @@ class Event:
         return f"<Event {self.name} de {self.sender._id} {self.args}>"
 
 
-_MEDIA_SOURCE_TYPES = {"Image", "ImageViewer", "AudioPlayer", "VideoPlayer"}
+_MEDIA_SOURCE_TYPES = {"Image", "ImageViewer", "AudioPlayer", "VideoPlayer", "PdfViewer"}
 
 
 class _CallableStr(str):
@@ -451,9 +451,15 @@ class Component:
         self._require("hide_password")
         self._set("revealed", False)
 
-    def open(self) -> None:
-        """Abre o endereço do link no navegador. A IDE só aceita http, https e mailto."""
+    def open(self, path: Any = None) -> None:
+        """Link: abre o endereço no navegador (a IDE só aceita http, https e mailto). FilePicker: abre a janela de arquivos.
+        PdfViewer: open(caminho) mostra aquele PDF."""
         self._require("open")
+        if self._type == "PdfViewer":
+            self.set_source(path)
+            return
+        if path is not None:
+            raise TypeError(f"{self._type} '{self._id}' não recebe um caminho em open().")
         self._runtime.flush()
         if self._type == "FilePicker":
             self._runtime.send({"type": "command", "id": self._id, "name": "pick_file"})  # a janela de escolha é do Electron
@@ -543,6 +549,9 @@ class Component:
             return
         if len(args) != 1:
             raise TypeError("set_value(texto) recebe um único valor.")
+        if self._type == "CodeEditor":
+            self._set("value", "" if args[0] is None else str(args[0]))
+            return
         text = args[0]
         self._set("value", masks.format_value(str(self._props.get("mask", "")), "" if text is None else str(text)))
 
@@ -785,6 +794,9 @@ class Component:
 
     def get_page_count(self) -> int:
         self._require("get_page_count")
+        if self._type == "PdfViewer":
+            n = self._props.get("pageCount", 0)
+            return int(n) if isinstance(n, (int, float)) and not isinstance(n, bool) else 0
         if self._props.get("pagination") is not True:
             return 1
         return dataview.page_count(len(self._view()), int(self._props.get("pageSize", 20) or 20))
@@ -982,9 +994,15 @@ class Component:
         self._require("get_properties")
         return dict(structures.parse_props(list(self._props.get("items") or [])))
 
-    def get_value(self, name: Any, default: Any = None) -> Any:
+    def get_value(self, *args: Any) -> Any:
         self._require("get_value")
-        return self.get_properties().get(str(name), default)
+        if self._type == "CodeEditor":
+            if args:
+                raise TypeError("get_value() do CodeEditor não recebe argumentos.")
+            return str(self._props.get("value", ""))
+        if not 1 <= len(args) <= 2:
+            raise TypeError("get_value(nome, padrão=None) precisa do nome da propriedade.")
+        return self.get_properties().get(str(args[0]), args[1] if len(args) > 1 else None)
 
     def set_properties(self, values: Any) -> None:
         self._require("set_properties")
@@ -1025,6 +1043,9 @@ class Component:
     def set_source(self, path: Any) -> None:
         self._require("set_source")
         self._set("source", self._path(path, "o caminho do arquivo"))
+        if "pageCount" in self._props:  # PDF: o arquivo novo recomeça da primeira página
+            self._set("pageCount", 0)
+            self._set("page", 1)
         if "duration" in self._props:  # áudio/vídeo: o arquivo novo recomeça do zero
             self._set("duration", 0)
             self._set("currentTime", 0)
@@ -1041,6 +1062,10 @@ class Component:
     def _zoom(self, delta: int) -> None:
         current = self._props.get("zoom", 100)
         current = current if isinstance(current, (int, float)) and not isinstance(current, bool) else 100
+        if self._type == "PdfViewer":
+            self._set("fitWidth", False)
+            self._set("zoom", int(min(400, max(25, current + delta))))
+            return
         self._set("fit", "actual")
         self._set("zoom", int(min(800, max(10, current + delta))))
 
@@ -1186,6 +1211,78 @@ class Component:
             raise ValueError("a lista de extensões é longa demais (máximo 200 caracteres).")
         self._set("filters", text)
 
+    # ----- PDF: páginas -----
+    def _goto(self, page: int) -> None:
+        count = self.get_page_count()
+        self._set("page", min(max(1, page), count) if count > 0 else max(1, page))
+
+    def next_page(self) -> None:
+        self._require("next_page")
+        self._goto(int(self._props.get("page", 1) or 1) + 1)
+
+    def previous_page(self) -> None:
+        self._require("previous_page")
+        self._goto(int(self._props.get("page", 1) or 1) - 1)
+
+    def go_to_page(self, page: Any) -> None:
+        self._require("go_to_page")
+        if isinstance(page, bool) or not isinstance(page, int):
+            raise TypeError(f"o número da página deve ser um inteiro (recebeu {page!r}).")
+        count = self.get_page_count()
+        if page < 1 or (count > 0 and page > count):
+            raise IndexError(f"'{self._id}' não tem a página {page}: ela vai de 1 a {count}." if count > 0 else "a primeira página é a 1.")
+        self._set("page", page)
+
+    # ----- texto formatado (RichTextEditor) e código (CodeEditor) -----
+    def set_text(self, text: Any) -> None:
+        self._require("set_text")
+        self._set("value", richtext.text_to_html("" if text is None else str(text)))
+
+    def get_text(self) -> str:
+        self._require("get_text")
+        return richtext.html_to_text(str(self._props.get("value", "")))
+
+    def get_html(self) -> str:
+        self._require("get_html")
+        return str(self._props.get("value", ""))
+
+    def get_markdown(self) -> str:
+        self._require("get_markdown")
+        return richtext.html_to_markdown(str(self._props.get("value", "")))
+
+    def _edit(self, action: str, text: str = "") -> None:
+        if len(text) > 100_000:
+            raise ValueError("texto longo demais para inserir de uma vez (máximo 100000 caracteres).")
+        self._runtime.flush()
+        self._runtime.send({"type": "command", "id": self._id, "name": "edit", "action": action, "text": text})
+
+    def insert_text(self, text: Any) -> None:
+        self._require("insert_text")
+        self._edit("insert_text", "" if text is None else str(text))
+
+    def insert_link(self, url: Any) -> None:
+        self._require("insert_link")
+        if not isinstance(url, str) or richtext.SAFE_LINK.match(url.strip()) is None:
+            raise ValueError(f"endereço inválido {url!r}: só http://, https:// e mailto: são aceitos.")
+        self._edit("insert_link", url.strip())
+
+    def format(self) -> None:
+        self._require("format")
+        self._edit("format")
+
+    def set_language(self, language: Any) -> None:
+        self._require("set_language")
+        options = [p for p in SPECS[self._type]["props"] if p["key"] == "language"][0]["options"]
+        if language not in options:
+            raise ValueError(f"linguagem inválida {language!r}. Use: {', '.join(options)}.")
+        self._set("language", language)
+
+    def set_theme(self, theme: Any) -> None:
+        self._require("set_theme")
+        if theme not in ("auto", "light", "dark"):
+            raise ValueError(f"tema inválido {theme!r}: use auto, light ou dark.")
+        self._set("theme", theme)
+
     # ----- métodos de listas (ComboBox, ListBox, RadioGroup, Tabs, Table) -----
     def _require(self, method: str) -> None:
         """O registro diz quais métodos cada tipo tem: os outros dão um erro claro."""
@@ -1237,6 +1334,11 @@ class Component:
             self._set("paths", [])
         if self._type == "ImageViewer":
             self._set("source", "")
+            return
+        if self._type == "PdfViewer":
+            self._set("source", "")
+            self._set("page", 1)
+            self._set("pageCount", 0)
             return
         if self._type == "ImageGallery":
             self._set("images", [])

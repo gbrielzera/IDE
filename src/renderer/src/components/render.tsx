@@ -3,6 +3,7 @@ import type { FormNode } from '@shared/project'
 import { activeTab } from '../core/props'
 import { sectionTitles } from './accordion'
 import { ChartSvg } from './ChartSvg'
+import { sanitizeHtml } from './richtext'
 import { FileListView, GalleryView, ImageBox, ImageViewerView } from './MediaViews'
 import { initialExpandedPaths, parsePoints, parseProps, parseTree, visibleIndexes } from './structures'
 import { ALERT_ICON, formatNumber, percentOf, toggleText } from './numeric'
@@ -426,6 +427,37 @@ export function renderContent(node: FormNode): ReactNode {
         <div className="cmp cmp-dropzone">
           <span className="r-drop-icon">⇩</span>
           <span>{str(p.message) || 'Solte os arquivos aqui'}</span>
+        </div>
+      )
+    case 'PdfViewer':
+      return (
+        <div className="cmp cmp-pdf">
+          <span className="cmp-pdf-icon">📄</span>
+          <small>{str(p.source) || 'Sem PDF'}</small>
+          {p.showToolbar !== false && <div className="cmp-pdf-bar">‹ 1 / ? › − + ↔</div>}
+        </div>
+      )
+    case 'RichTextEditor':
+      return (
+        <div className="cmp cmp-rte">
+          {p.toolbar !== false && p.readOnly !== true && <div className="cmp-rte-bar">N I S • 1. H1 H2 ¶ 🔗</div>}
+          {str(p.value) ? <div className="cmp-rte-body" dangerouslySetInnerHTML={{ __html: sanitizeHtml(str(p.value), p.allowLinks !== false) }} /> : <div className="cmp-rte-body cmp-placeholder">{str(p.placeholder)}</div>}
+        </div>
+      )
+    case 'CodeEditor':
+      return (
+        <div className="cmp cmp-codeeditor">
+          <pre>
+            {(str(p.value) || `# ${str(p.language) || 'python'}`)
+              .split('\n')
+              .slice(0, 40)
+              .map((line, i) => (
+                <div key={i}>
+                  {p.lineNumbers !== false && <span className="cmp-ln">{i + 1}</span>}
+                  {line}
+                </div>
+              ))}
+          </pre>
         </div>
       )
     default:

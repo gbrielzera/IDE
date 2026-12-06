@@ -190,6 +190,17 @@ export const GUIDES: Guide[] = [
     ]
   },
   {
+    id: 'editores',
+    titulo: 'PDF, texto formatado e editor de código',
+    blocos: [
+      { tipo: 'li', texto: 'PdfViewer mostra um PDF da pasta do projeto, uma página por vez, com barra de navegação e zoom. Métodos: open(caminho), next_page(), previous_page(), go_to_page(n), zoom_in(), zoom_out(), get_page_count(). Eventos: on_load (ev.pages), on_page_change (ev.page, quando o usuário navega) e on_error.' },
+      { tipo: 'li', texto: 'RichTextEditor é um editor com negrito, itálico, sublinhado, listas, títulos e links. O conteúdo é HTML, mas só marcações seguras são aceitas: scripts, imagens, estilos e eventos são sempre removidos, e links só valem para http, https e mailto. Ao colar, entra só o texto.' },
+      { tipo: 'li', texto: 'No código do RichTextEditor: set_text(texto), get_text(), get_html(), get_markdown(), insert_text(texto), insert_link(endereço) e clear(). Eventos: on_input (a cada edição) e on_change (ao sair do campo com o conteúdo diferente).' },
+      { tipo: 'li', texto: 'CodeEditor é o mesmo motor do editor da IDE: realce de cores, números de linha e desfazer. Escolha a linguagem (python, json, sql, html...) e o tema em Propriedades, ou use set_language() e set_theme(). Métodos: set_value(), get_value(), insert_text() e format() (JSON ganha recuo; as outras linguagens perdem espaços sobrando no fim das linhas).' },
+      { tipo: 'code', texto: '@form.btnFormatar.on_click\ndef formatar():\n    form.codJson.set_language("json")\n    form.codJson.format()\n    form.rteNota.set_text("Salvo!")\n    print(form.rteNota.get_markdown())' }
+    ]
+  },
+  {
     id: 'validacao',
     titulo: 'Validação de campos',
     blocos: [
@@ -291,6 +302,7 @@ export const NOVIDADES: Novidade[] = [
   {
     titulo: 'Versão atual',
     itens: [
+      'PdfViewer (lê PDFs), RichTextEditor (texto formatado, sempre limpo de marcações perigosas) e CodeEditor (editor de código com realce de cores).',
       'Mídia: Image agora mostra a figura de verdade; ImageViewer, ImageGallery, AudioPlayer, VideoPlayer, FileList e FileDropZone, com acesso aos arquivos validado pelo programa.',
       'TreeView (árvore), Chart (barras, linha, área, pizza e rosca) e PropertyGrid (propriedades editáveis).',
       'Dados: DataGrid (ordenar, filtrar, paginar, editar, exportar CSV), ListView e LogViewer.',
