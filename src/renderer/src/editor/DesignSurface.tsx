@@ -3,10 +3,10 @@ import type { FormDocument, FormNode } from '@shared/project'
 import { CATALOG_BY_TYPE } from '../components/catalog'
 import { childBoxStyle, childrenLayerStyle } from '../components/layoutStyle'
 import { appearanceStyle, renderContent } from '../components/render'
-import { contentSize, minContentSize } from '../core/bounds'
+import { contentSize, minContentSize, nodeContentSize } from '../core/bounds'
 import { MIN_SIZE, moveToIndex, reparentNodes, setFormProps, setRects, type Rect } from '../core/commands'
 import { linesOf, snapToGuides, type Lines } from '../core/guides'
-import { activeTab, getProp, layoutOf, type LayoutMode } from '../core/props'
+import { activeTab, getProp, isSectioned, layoutOf, type LayoutMode } from '../core/props'
 import { absPos, insetTop, locate, topmost } from '../core/tree'
 import { useIde } from '../store'
 
@@ -112,7 +112,7 @@ function onPaletteDragOver(e: React.DragEvent): void {
 /** Filhos visíveis: num Tabs, só os da aba selecionada. */
 function visibleChildren(node: FormNode): FormNode[] {
   const all = node.children ?? []
-  return node.type === 'Tabs' ? all.filter((c) => (c.tab ?? 0) === activeTab(node)) : all
+  return isSectioned(node.type) ? all.filter((c) => (c.tab ?? 0) === activeTab(node)) : all
 }
 
 interface NodeViewProps {
@@ -157,21 +157,43 @@ function NodeView({ node, parent, selected, showHandles, onNodeDown, onHandleDow
       <div className="node-content" style={appearanceStyle(node)}>
         {renderContent(node)}
       </div>
-      {node.children && (
-        <div className={`children-layer${own.mode !== 'absolute' ? ' auto' : ''}`} style={layerStyle}>
-          {visibleChildren(node).map((child) => (
-            <NodeView
-              key={child.uid}
-              node={child}
-              parent={node}
-              selected={selected}
-              showHandles={showHandles}
-              onNodeDown={onNodeDown}
-              onHandleDown={onHandleDown}
-            />
-          ))}
-        </div>
-      )}
+      {node.children &&
+        (() => {
+          const layer = (
+            <div
+              className={`children-layer${own.mode !== 'absolute' ? ' auto' : ''}`}
+              style={
+                node.type === 'ScrollArea'
+                  ? { ...layerStyle, position: 'relative', top: 0, left: 0, right: 'auto', bottom: 'auto', width: nodeContentSize(node).width, height: nodeContentSize(node).height }
+                  : layerStyle
+              }
+            >
+              {visibleChildren(node).map((child) => (
+                <NodeView
+                  key={child.uid}
+                  node={child}
+                  parent={node}
+                  selected={selected}
+                  showHandles={showHandles}
+                  onNodeDown={onNodeDown}
+                  onHandleDown={onHandleDown}
+                />
+              ))}
+            </div>
+          )
+          // ScrollArea: o conteúdo é maior que a janela visível e rola dentro dela.
+          return node.type === 'ScrollArea' ? (
+            <div
+              className="scroll-viewport"
+              data-testid={`scroll-${node.id}`}
+              style={{ overflowX: getProp(node, 'horizontalScroll') === false ? 'hidden' : 'auto', overflowY: getProp(node, 'verticalScroll') === false ? 'hidden' : 'auto' }}
+            >
+              {layer}
+            </div>
+          ) : (
+            layer
+          )
+        })()}
       {isSelected && <span className="node-tag">{node.id}</span>}
       {isSelected &&
         showHandles &&
@@ -265,7 +287,7 @@ export function DesignSurface({ doc }: { doc: FormDocument }): React.JSX.Element
 
     // Clique no cabeçalho de uma aba: só troca de aba.
     const tabEl = (e.target as HTMLElement).closest<HTMLElement>('[data-tab-index]')
-    if (node.type === 'Tabs' && tabEl) {
+    if (isSectioned(node.type) && tabEl) {
       ide.select([node.id])
       ide.setProp(node.id, 'selectedIndex', Number(tabEl.dataset.tabIndex))
       return
@@ -336,7 +358,7 @@ export function DesignSurface({ doc }: { doc: FormDocument }): React.JSX.Element
 
     // Alvos das guias: irmãos (que não estão sendo arrastados) e a própria área do pai.
     const siblings = (parent ? (parent.children ?? []) : current.children).filter(
-      (n) => !ids.includes(n.id) && (parent?.type !== 'Tabs' || (n.tab ?? 0) === (locate(current, primary)?.node.tab ?? 0))
+      (n) => !ids.includes(n.id) && (!parent || !isSectioned(parent.type) || (n.tab ?? 0) === (locate(current, primary)?.node.tab ?? 0))
     )
     const areaOfParent = contentSize(current, parent?.id ?? null)
     const targets: Rect[] = [

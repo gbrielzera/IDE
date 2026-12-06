@@ -3,6 +3,7 @@ import type { FormDocument, FormNode } from '@shared/project'
 import type { Issue } from '@shared/manifest'
 import { isUid } from '@shared/uid'
 import { CATALOG_BY_TYPE, propDef, type PropDef } from '../components/catalog'
+import { isSectioned, sectionsKey } from './props'
 
 export const MAX_NODES = 5000
 export const MAX_DEPTH = 32
@@ -64,9 +65,9 @@ export function validateForm(doc: FormDocument, file?: string): Issue[] {
         if (!pd) add('warning', 'propriedade desconhecida (será ignorada).', n.id, key)
         else checkProp(n, pd, value, (message, prop) => add('error', message, n.id, prop))
       }
-      if (n.tab !== undefined && parent?.type === 'Tabs') {
-        const tabs = parent.props.tabs
-        if (Array.isArray(tabs) && (n.tab < 0 || n.tab >= tabs.length)) add('warning', `aba ${n.tab + 1} não existe no Tabs "${parent.id}".`, n.id)
+      if (n.tab !== undefined && parent && isSectioned(parent.type)) {
+        const tabs = parent.props[sectionsKey(parent.type)]
+        if (Array.isArray(tabs) && (n.tab < 0 || n.tab >= tabs.length)) add('warning', `seção ${n.tab + 1} não existe em "${parent.id}".`, n.id)
       }
       if (n.children) {
         if (!def.container) add('warning', 'este tipo não aceita componentes dentro; os filhos serão ignorados.', n.id)

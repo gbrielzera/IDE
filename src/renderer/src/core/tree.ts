@@ -1,5 +1,6 @@
 import type { FormNode } from '@shared/project'
 import { CATALOG_BY_TYPE } from '../components/catalog'
+import { ACCORDION_HEADER, activeTab } from './props'
 
 export interface HasChildren {
   children: FormNode[]
@@ -61,6 +62,8 @@ export function allIds(root: HasChildren): Set<string> {
 
 /** Espaço no topo de um container ocupado por ele mesmo (as abas do Tabs). */
 export function insetTop(node: FormNode): number {
+  // Accordion: o conteúdo da seção em edição começa logo abaixo do cabeçalho dela (os de cima ficam acima).
+  if (node.type === 'Accordion') return (activeTab(node) + 1) * ACCORDION_HEADER
   return CATALOG_BY_TYPE[node.type]?.insetTop ?? 0
 }
 

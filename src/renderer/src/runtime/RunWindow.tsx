@@ -3,7 +3,8 @@ import type { FormNode } from '@shared/project'
 import type { RunChange, RunComponent, RunInit } from '@shared/run'
 import { childBoxStyle, childrenLayerStyle } from '../components/layoutStyle'
 import { appearanceStyle } from '../components/render'
-import { activeTab, layoutOf } from '../core/props'
+import { activeTab, isSectioned, layoutOf } from '../core/props'
+import { accordionBands, expandedOf, initialExpanded, sectionTitles, toggledExpanded } from '../components/accordion'
 import { formatMasked, rawMasked } from '../components/mask'
 import { ALERT_ICON, clamp, formatNumber, num, percentOf, rangeOf, safeUrl, toggleText } from '../components/numeric'
 import { insetTop } from '../core/tree'
@@ -14,7 +15,10 @@ type RunState = Record<string, Record<string, unknown>>
 type Action = { type: 'init'; components: Record<string, RunComponent> } | { type: 'set'; changes: RunChange[] }
 
 function reducer(state: RunState, action: Action): RunState {
-  if (action.type === 'init') return Object.fromEntries(Object.entries(action.components).map(([id, c]) => [id, c.props]))
+  if (action.type === 'init')
+    return Object.fromEntries(
+      Object.entries(action.components).map(([id, c]) => [id, c.type === 'Accordion' && c.props.expandedIndexes == null ? { ...c.props, expandedIndexes: initialExpanded(c.props) } : c.props])
+    )
   const next = { ...state }
   for (const { id, prop, value } of action.changes) {
     const current = next[id]
@@ -578,6 +582,34 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
         </nav>
       )
     }
+    case 'ScrollArea':
+      return <div className="r-scrollarea" onClick={click} />
+    case 'Accordion': {
+      const titles = sectionTitles(p)
+      const open = new Set(expandedOf(p))
+      const height = num(p.sectionHeight, 100)
+      return (
+        <div className="r-accordion">
+          {titles.map((title, i) => (
+            <div key={i} className="r-acc-section">
+              <button
+                className={`r-acc-head${open.has(i) ? ' on' : ''}`}
+                aria-expanded={open.has(i)}
+                disabled={disabled}
+                onClick={() => {
+                  const expanded = !open.has(i)
+                  change(id, 'expandedIndexes', toggledExpanded(p, i, expanded), { name: expanded ? 'expand' : 'collapse', args: { index: i, value: title } })
+                  fire(id, 'change', { index: i, value: title, expanded })
+                }}
+              >
+                <span aria-hidden="true">{open.has(i) ? '▾' : '▸'}</span> {title}
+              </button>
+              {open.has(i) && <div className="r-acc-body" style={{ height }} />}
+            </div>
+          ))}
+        </div>
+      )
+    }
     default:
       return <div className="r-unknown">? {node.type}</div>
   }
@@ -622,8 +654,8 @@ function NumberInput(props: { text: string; min: number; max: number; step: numb
   )
 }
 
-function RunNode({ node, parent }: { node: FormNode; parent: FormNode | null }): React.JSX.Element | null {
-  const { state, fire } = useContext(RunContext)
+function RunNode({ node, parent, offsetY = 0 }: { node: FormNode; parent: FormNode | null; offsetY?: number }): React.JSX.Element | null {
+  const { state, fire, change } = useContext(RunContext)
   const p = state[node.id]
   if (!p) return null
   // Os componentes enxergam o estado atual (não o do arquivo): é ele que muda em execução.
@@ -634,25 +666,24 @@ function RunNode({ node, parent }: { node: FormNode; parent: FormNode | null }):
   const collapsed = p.collapsed === true && insetTop(node) > 0
   const box = {
     x: Number(p.x ?? node.x),
-    y: Number(p.y ?? node.y),
+    y: Number(p.y ?? node.y) + offsetY,
     width: Number(p.width ?? node.width),
     height: collapsed ? insetTop(node) : Number(p.height ?? node.height)
   }
   const style = { ...childBoxStyle(box, parentLayout), ...(p.visible === false ? { display: 'none' } : {}) }
-  const children =
-    node.type === 'Tabs'
-      ? (node.children ?? []).filter((c) => (c.tab ?? 0) === activeTab(self))
-      : (node.children ?? [])
+  const isAccordion = node.type === 'Accordion'
+  const isScroll = node.type === 'ScrollArea'
+  const accordion = isAccordion ? accordionBands(p) : null
+  const children = isSectioned(node.type)
+    ? (node.children ?? []).filter((c) => {
+        const section = c.tab ?? 0
+        return isAccordion ? (accordion?.bands[section]?.open ?? false) : section === activeTab(self)
+      })
+    : (node.children ?? [])
+  const layerStyle = isAccordion || isScroll ? { ...childrenLayerStyle(self), top: 0 } : childrenLayerStyle(self)
 
-  return (
-    <div
-      className="run-node"
-      data-run-id={node.id}
-      onBlur={(e) => {
-        // Saiu do campo: se ele valida ao sair, pede a verificação ao Python.
-        if (p.validateOnBlur !== false && 'validateOnBlur' in p && !e.currentTarget.contains(e.relatedTarget as Node | null)) fire(node.id, '_validate')
-      }}
-      style={style} title={typeof p.tooltip === 'string' && p.tooltip ? p.tooltip : undefined}>
+  const body = (
+    <>
       <div className={`run-ctl${typeof p.error === 'string' && p.error ? ' has-error' : ''}`} style={appearanceStyle(self)}>
         <Control node={node} p={p} />
       </div>
@@ -662,13 +693,65 @@ function RunNode({ node, parent }: { node: FormNode; parent: FormNode | null }):
         </div>
       )}
       {node.children && !collapsed && (
-        <div className="run-children" style={childrenLayerStyle(self)}>
+        <div className="run-children" style={layerStyle}>
           {children.map((child) => (
-            <RunNode key={child.id} node={child} parent={self} />
+            <RunNode key={child.uid ?? child.id} node={child} parent={self} offsetY={isAccordion ? (accordion?.bands[child.tab ?? 0]?.contentTop ?? 0) : 0} />
           ))}
         </div>
       )}
+    </>
+  )
+
+  return (
+    <div
+      className="run-node"
+      data-run-id={node.id}
+      onBlur={(e) => {
+        // Saiu do campo: se ele valida ao sair, pede a verificação ao Python.
+        if (p.validateOnBlur !== false && 'validateOnBlur' in p && !e.currentTarget.contains(e.relatedTarget as Node | null)) fire(node.id, '_validate')
+      }}
+      style={style}
+      title={typeof p.tooltip === 'string' && p.tooltip ? p.tooltip : undefined}
+    >
+      {isScroll || isAccordion ? (
+        <div
+          className={`run-scroll${p.smoothScroll === true ? ' smooth' : ''}`}
+          data-scroll-id={node.id}
+          style={isScroll ? { overflowX: p.horizontalScroll === false ? 'hidden' : 'auto', overflowY: p.verticalScroll === false ? 'hidden' : 'auto' } : { overflowX: 'hidden', overflowY: 'auto' }}
+          onScroll={
+            isScroll
+              ? (e) => {
+                  const el = e.currentTarget
+                  scrollSync(node.id, Math.round(el.scrollLeft), Math.round(el.scrollTop), change, fire)
+                }
+              : undefined
+          }
+        >
+          <div
+            className="run-scroll-inner"
+            style={isScroll ? { width: num(p.contentWidth, 400), height: num(p.contentHeight, 400) } : { width: '100%', height: Math.max(accordion?.total ?? 0, 1) }}
+          >
+            {body}
+          </div>
+        </div>
+      ) : (
+        body
+      )}
     </div>
+  )
+}
+
+/** Avisa o Python da posição da rolagem (no máximo uma vez a cada 120 ms por área). */
+const scrollTimers = new Map<string, number>()
+function scrollSync(id: string, x: number, y: number, change: Ctx['change'], fire: Ctx['fire']): void {
+  window.clearTimeout(scrollTimers.get(id))
+  scrollTimers.set(
+    id,
+    window.setTimeout(() => {
+      change(id, 'scrollX', x)
+      change(id, 'scrollY', y)
+      fire(id, 'scroll', { x, y })
+    }, 120)
   )
 }
 
@@ -685,6 +768,11 @@ export function RunApp(): React.JSX.Element {
     const api = window.vform.run
     let alive = true
     const off = api.onMessage((msg) => {
+      if (msg.type === 'command' && msg.name === 'scroll') {
+        const el = document.querySelector<HTMLElement>(`[data-scroll-id="${CSS.escape(msg.id)}"]`)
+        el?.scrollTo({ left: Number(msg.x ?? 0), top: Number(msg.y ?? 0) })
+        return
+      }
       if (msg.type === 'command' && msg.name === 'pick_file') {
         void pickRef.current(msg.id)
         return

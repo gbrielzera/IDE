@@ -43,6 +43,9 @@ def comps() -> dict:
         "cp": {"type": "ColorPicker", "props": {**COMMON, "value": "#41618a", "showPalette": False}},
         "fp": {"type": "FilePicker", "props": {**COMMON, "value": "", "paths": [], "buttonText": "", "dialogTitle": "", "filters": "", "multiple": False, "allowDirectories": False, "required": False, "errorMessage": "", "validateOnChange": False, "validateOnBlur": True, "error": ""}},
         "nav": {"type": "NavigationPanel", "props": {**COMMON, "title": "Menu", "items": ["Início", "Dados"], "selectedIndex": 0, "collapsible": False, "collapsed": False}},
+        "acd": {"type": "Accordion", "props": {**COMMON, "sections": ["A", "B", "C"], "selectedIndex": 0, "sectionHeight": 100, "allowMultiple": False, "defaultExpanded": "first", "expandedIndexes": None}},
+        "acm": {"type": "Accordion", "props": {**COMMON, "sections": ["A", "B", "C"], "selectedIndex": 0, "sectionHeight": 100, "allowMultiple": True, "defaultExpanded": "all", "expandedIndexes": None}},
+        "scr": {"type": "ScrollArea", "props": {**COMMON, "contentWidth": 400, "contentHeight": 400, "horizontalScroll": True, "verticalScroll": True, "smoothScroll": False, "scrollX": 5, "scrollY": 0}},
         "crd": {"type": "Card", "props": {**COMMON, "title": "t", "subtitle": "", "collapsible": True, "collapsed": False}},
     }
 
@@ -302,7 +305,7 @@ class ErrorsTest(unittest.TestCase):
         h.load("""
             nome = "txtNome"
             form[nome].value = "via colchetes"
-            assert "btnOk" in form and "x" not in form and len(form) == 24
+            assert "btnOk" in form and "x" not in form and len(form) == 27
         """)
         self.assertEqual(h.errors(), [])
         self.assertEqual(h.of("patch")[0]["changes"][0]["value"], "via colchetes")
@@ -1063,3 +1066,76 @@ class V04ComponentsTest(unittest.TestCase):
         h = Harness()
         h.load("form.nav.select_item('x')")
         self.assertIn("não está na lista", h.errors()[0]["text"])
+
+
+class AccordionScrollTest(unittest.TestCase):
+    def last(self, h: Harness) -> dict:
+        return {(c["id"], c["prop"]): c["value"] for m in h.of("patch") for c in m["changes"]}
+
+    def test_uma_secao_por_vez_por_padrao(self) -> None:
+        h = Harness()
+        h.load("""
+            assert form.acd.expanded_indexes == [0]       # "primeira aberta" ao iniciar
+            form.acd.expand(2)
+            assert form.acd.expanded_indexes == [2]       # abrir outra fecha a anterior
+            form.acd.toggle(2)
+            assert form.acd.expanded_indexes == []
+            form.acd.toggle(1)
+            form.acd.collapse(1)
+            form.acd.collapse(1)                          # fechar de novo não dá erro
+            assert form.acd.expanded_indexes == []
+        """)
+        self.assertEqual(h.errors(), [])
+
+    def test_varias_abertas(self) -> None:
+        h = Harness()
+        h.load("""
+            assert form.acm.expanded_indexes == [0, 1, 2]   # "todas" abre tudo quando permite várias
+            form.acm.collapse_all()
+            form.acm.expand(2)
+            form.acm.expand(0)
+            assert form.acm.expanded_indexes == [0, 2]
+            form.acm.expand_all()
+            assert form.acm.expanded_indexes == [0, 1, 2]
+        """)
+        self.assertEqual(h.errors(), [])
+
+    def test_expand_all_exige_varias_abertas(self) -> None:
+        h = Harness()
+        h.load("form.acd.expand_all()")
+        self.assertIn("Permitir várias abertas", h.errors()[0]["text"])
+
+    def test_indice_invalido_da_erro_claro(self) -> None:
+        for code, word in (("form.acd.expand(9)", "não tem a seção 9"), ("form.acd.expand(-1)", "não tem a seção"), ("form.acd.expand('a')", "inteiro")):
+            h = Harness()
+            h.load(code)
+            self.assertIn(word, h.errors()[0]["text"], code)
+
+    def test_card_continua_recolhendo_sem_indice(self) -> None:
+        h = Harness()
+        h.load("form.crd.collapse()\nassert form.crd.collapsed is True\nform.crd.expand()\nassert form.crd.collapsed is False")
+        self.assertEqual(h.errors(), [])
+
+    def test_alteracoes_do_accordion_viram_patch(self) -> None:
+        h = Harness()
+        h.load("form.acd.expand(1)")
+        self.assertEqual(self.last(h)[("acd", "expandedIndexes")], [1])
+
+    def test_scroll_envia_comandos_depois_das_alteracoes(self) -> None:
+        h = Harness()
+        h.load("""
+            form.scr.scroll_to(10, 250)
+            form.scr.scroll_to_top()
+            form.scr.scroll_to_bottom()
+            assert form.scr.scroll_x == 5 and form.scr.scroll_y == 0
+        """)
+        self.assertEqual(h.errors(), [])
+        cmds = [(c["x"], c["y"]) for c in h.of("command")]
+        self.assertEqual(cmds, [(10, 250), (5, 0), (5, 10_000_000)])
+        self.assertTrue(all(c["name"] == "scroll" for c in h.of("command")))
+
+    def test_scroll_valida_numeros(self) -> None:
+        for bad in ("form.scr.scroll_to('a', 1)", "form.scr.scroll_to(-5, 0)", "form.scr.scroll_to(True, 0)"):
+            h = Harness()
+            h.load(bad)
+            self.assertEqual(len(h.errors()), 1, bad)

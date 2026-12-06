@@ -47,9 +47,22 @@ export function isAutoLayout(node: FormNode | null | undefined): boolean {
   return !!node && layoutOf(node).mode !== 'absolute'
 }
 
-/** Aba atualmente selecionada de um Tabs, limitada ao número de abas. */
+/** Altura do cabeçalho de cada seção do Accordion. */
+export const ACCORDION_HEADER = 28
+
+/** Tabs e Accordion dividem os filhos por "seção" (o campo `tab` de cada filho é o número da seção). */
+export function isSectioned(type: string): boolean {
+  return type === 'Tabs' || type === 'Accordion'
+}
+
+/** Nome da propriedade com a lista de seções/abas do tipo. */
+export function sectionsKey(type: string): string {
+  return type === 'Accordion' ? 'sections' : 'tabs'
+}
+
+/** Aba (ou seção) atualmente selecionada, limitada ao número de abas/seções. */
 export function activeTab(node: FormNode): number {
-  const count = Math.max(1, (getProp<unknown[]>(node, 'tabs') ?? []).length)
+  const count = Math.max(1, (getProp<unknown[]>(node, sectionsKey(node.type)) ?? []).length)
   const sel = getProp<number>(node, 'selectedIndex')
   return Math.min(Math.max(0, Number.isFinite(sel) ? sel : 0), count - 1)
 }

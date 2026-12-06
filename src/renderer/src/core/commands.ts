@@ -3,9 +3,9 @@ import { newUid } from '@shared/uid'
 // Toda mutação passa por aqui; o histórico (history.ts) transforma cada uma em desfazer/refazer.
 import type { FormDocument, FormNode } from '@shared/project'
 import { CATALOG_BY_TYPE, COMMON_PROPS, defaultProps, propDef } from '../components/catalog'
-import { clampRect, contentSize, minContentSize } from './bounds'
+import { clampRect, contentSize, minContentSize, nodeContentSize } from './bounds'
 import { idProblem, uniqueId } from './ids'
-import { activeTab } from './props'
+import { activeTab, isSectioned } from './props'
 import { absPos, allIds, insetTop, isInside, locate, topmost } from './tree'
 
 export interface Rect {
@@ -47,7 +47,7 @@ function isContainer(node: FormNode): boolean {
 
 /** Um filho de Tabs pertence a uma aba; em qualquer outro pai, não. */
 function assignTab(parent: FormNode | null, node: FormNode): void {
-  if (parent?.type === 'Tabs') node.tab = activeTab(parent)
+  if (parent && isSectioned(parent.type)) node.tab = activeTab(parent)
   else delete node.tab
 }
 
@@ -200,7 +200,7 @@ export function reparentNodes(
   const originX = parentAbs.x
   const originY = parentAbs.y + (newParent ? insetTop(newParent) : 0)
   const boundsW = newParent?.width ?? doc.width
-  const boundsH = (newParent?.height ?? doc.height) - (newParent ? insetTop(newParent) : 0)
+  const boundsH = newParent ? nodeContentSize(newParent).height : doc.height
 
   for (const id of topmost(doc, ids)) {
     const loc = locate(doc, id)

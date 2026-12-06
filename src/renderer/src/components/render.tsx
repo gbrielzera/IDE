@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import type { FormNode } from '@shared/project'
 import { activeTab } from '../core/props'
+import { sectionTitles } from './accordion'
 import { ALERT_ICON, formatNumber, percentOf, toggleText } from './numeric'
 
 function strings(v: unknown): string[] {
@@ -267,6 +268,31 @@ export function renderContent(node: FormNode): ReactNode {
               {collapsed ? item.slice(0, 1) : item}
             </div>
           ))}
+        </div>
+      )
+    }
+    case 'ScrollArea':
+      return (
+        <div className="cmp cmp-scrollarea">
+          <span className="cmp-scroll-hint">
+            rola · conteúdo {String(p.contentWidth ?? 400)}×{String(p.contentHeight ?? 400)}
+          </span>
+        </div>
+      )
+    case 'Accordion': {
+      const selected = activeTab(node)
+      const titles = sectionTitles(p)
+      return (
+        <div className="cmp cmp-accordion">
+          {titles.flatMap((title, i) => {
+            const header = (
+              <div key={`h${i}`} className={`cmp-acc-head${selected === i ? ' on' : ''}`} data-tab-index={i}>
+                <span>{selected === i ? '▾' : '▸'}</span> {title}
+              </div>
+            )
+            // O conteúdo da seção em edição vem logo abaixo do cabeçalho dela (é onde os componentes são soltos).
+            return i === selected ? [header, <div key="body" className="cmp-acc-body" style={{ height: Number(p.sectionHeight ?? 100) }} />] : [header]
+          })}
         </div>
       )
     }

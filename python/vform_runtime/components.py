@@ -79,6 +79,8 @@ class Component:
         object.__setattr__(self, "_props", dict(props))
         object.__setattr__(self, "_handlers", {})
         object.__setattr__(self, "_runtime", runtime)
+        if comp_type == "Accordion" and self._props.get("expandedIndexes") is None:
+            self._props["expandedIndexes"] = self._initial_expanded()  # mesma regra de components/accordion.ts
 
     # ----- identificação -----
     @property
@@ -295,20 +297,75 @@ class Component:
         self._set_number(self._current())  # o valor atual passa a caber na faixa nova
 
     # ----- liga/desliga (ToggleSwitch) -----
-    def toggle(self) -> None:
-        """Interruptor: liga/desliga. Card e GroupBox: recolhe/expande."""
+    def toggle(self, index: Any = None) -> None:
+        """Interruptor: liga/desliga. Card e GroupBox: recolhe/expande. Accordion: abre/fecha a seção `index`."""
         self._require("toggle")
+        if self._type == "Accordion":
+            i = self._section(index)
+            self._accordion(i, i not in self._expanded())
+            return
         key = "checked" if "checked" in self._props else "collapsed"
         self._set(key, not bool(self._props.get(key)))
 
-    # ----- recolher/expandir (Card, GroupBox) -----
-    def collapse(self) -> None:
+    # ----- recolher/expandir (Card, GroupBox, Accordion) -----
+    def collapse(self, index: Any = None) -> None:
         self._require("collapse")
-        self._set("collapsed", True)
+        if self._type == "Accordion":
+            self._accordion(self._section(index), False)
+        else:
+            self._set("collapsed", True)
 
-    def expand(self) -> None:
+    def expand(self, index: Any = None) -> None:
         self._require("expand")
-        self._set("collapsed", False)
+        if self._type == "Accordion":
+            self._accordion(self._section(index), True)
+        else:
+            self._set("collapsed", False)
+
+    def expand_all(self) -> None:
+        self._require("expand_all")
+        if self._props.get("allowMultiple") is not True:
+            raise ValueError(f"'{self._id}' só deixa uma seção aberta por vez: ligue \"Permitir várias abertas\" para usar expand_all().")
+        self._set("expandedIndexes", list(range(len(self._props.get("sections", [])))))
+
+    def collapse_all(self) -> None:
+        self._require("collapse_all")
+        self._set("expandedIndexes", [])
+
+    # ----- Accordion: seções abertas -----
+    def _initial_expanded(self) -> list[int]:
+        count = len(self._props.get("sections") or [])
+        mode = self._props.get("defaultExpanded")
+        if count == 0 or mode == "none":
+            return []
+        if mode == "all" and self._props.get("allowMultiple") is True:
+            return list(range(count))
+        return [0]
+
+    def _expanded(self) -> list[int]:
+        count = len(self._props.get("sections") or [])
+        raw = self._props.get("expandedIndexes")
+        if not isinstance(raw, list):
+            return self._initial_expanded()
+        return sorted({i for i in raw if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < count})
+
+    def _section(self, index: Any) -> int:
+        count = len(self._props.get("sections") or [])
+        if isinstance(index, bool) or not isinstance(index, int):
+            raise TypeError(f"o número da seção deve ser um inteiro (recebeu {index!r}).")
+        if not 0 <= index < count:
+            raise IndexError(f"'{self._id}' não tem a seção {index}: ela vai de 0 a {count - 1}.")
+        return index
+
+    def _accordion(self, index: int, open_it: bool) -> None:
+        now = self._expanded()
+        if not open_it:
+            new = [i for i in now if i != index]
+        elif self._props.get("allowMultiple") is True:
+            new = sorted({*now, index})
+        else:
+            new = [index]
+        self._set("expandedIndexes", new)
 
     # ----- barra de progresso -----
     def start_indeterminate(self) -> None:
@@ -509,6 +566,21 @@ class Component:
 
         path = self.get_path()
         return bool(path) and os.path.exists(path)
+
+    # ----- rolagem (ScrollArea) -----
+    def scroll_to(self, x: Any, y: Any) -> None:
+        self._require("scroll_to")
+        nx, ny = self._number(x, "x", 0), self._number(y, "y", 0)
+        self._runtime.flush()
+        self._runtime.send({"type": "command", "id": self._id, "name": "scroll", "x": nx, "y": ny})
+
+    def scroll_to_top(self) -> None:
+        self._require("scroll_to_top")
+        self.scroll_to(self._props.get("scrollX", 0) or 0, 0)
+
+    def scroll_to_bottom(self) -> None:
+        self._require("scroll_to_bottom")
+        self.scroll_to(self._props.get("scrollX", 0) or 0, 10_000_000)  # a janela limita ao fim do conteúdo
 
     # ----- métodos de listas (ComboBox, ListBox, RadioGroup, Tabs, Table) -----
     def _require(self, method: str) -> None:

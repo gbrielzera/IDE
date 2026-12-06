@@ -155,9 +155,9 @@
       "insert": "set_range($0)"
     },
     "toggle": {
-      "detail": "toggle()",
-      "doc": "Inverte o estado: ligado/desligado (interruptor) ou recolhido/expandido (Card e GroupBox).",
-      "insert": "toggle()"
+      "detail": "toggle(índice=None)",
+      "doc": "Inverte. Interruptor: liga/desliga. Card e GroupBox: recolhe/expande. Accordion: abre/fecha a seção `índice`.",
+      "insert": "toggle($0)"
     },
     "turn_on": {
       "detail": "turn_on()",
@@ -190,14 +190,14 @@
       "insert": "open()"
     },
     "collapse": {
-      "detail": "collapse()",
-      "doc": "Recolhe: fica só o cabeçalho e o conteúdo some.",
-      "insert": "collapse()"
+      "detail": "collapse(índice=None)",
+      "doc": "Recolhe. Card e GroupBox: esconde o conteúdo. Accordion: fecha a seção de número `índice`.",
+      "insert": "collapse($0)"
     },
     "expand": {
-      "detail": "expand()",
-      "doc": "Expande de volta, mostrando o conteúdo.",
-      "insert": "expand()"
+      "detail": "expand(índice=None)",
+      "doc": "Expande. Card e GroupBox: mostra o conteúdo. Accordion: abre a seção de número `índice` (a primeira é 0).",
+      "insert": "expand($0)"
     },
     "start_indeterminate": {
       "detail": "start_indeterminate()",
@@ -313,6 +313,31 @@
       "detail": "exists()",
       "doc": "True se o arquivo escolhido existe no computador.",
       "insert": "exists()"
+    },
+    "expand_all": {
+      "detail": "expand_all()",
+      "doc": "Abre todas as seções (o Accordion precisa permitir várias abertas).",
+      "insert": "expand_all()"
+    },
+    "collapse_all": {
+      "detail": "collapse_all()",
+      "doc": "Fecha todas as seções.",
+      "insert": "collapse_all()"
+    },
+    "scroll_to": {
+      "detail": "scroll_to(x, y)",
+      "doc": "Rola a área até a posição (x, y) do conteúdo, em pixels.",
+      "insert": "scroll_to($0)"
+    },
+    "scroll_to_top": {
+      "detail": "scroll_to_top()",
+      "doc": "Rola para o início (topo) do conteúdo.",
+      "insert": "scroll_to_top()"
+    },
+    "scroll_to_bottom": {
+      "detail": "scroll_to_bottom()",
+      "doc": "Rola até o fim do conteúdo.",
+      "insert": "scroll_to_bottom()"
     }
   },
   "components": [
@@ -3088,6 +3113,191 @@
         "resumo": "Um menu lateral: uma lista de seções para o usuário navegar.",
         "paraQue": "Trocar de assunto na tela (Início, Cadastros, Relatórios), por exemplo mostrando e escondendo painéis.",
         "exemplo": "@form.navMenu.on_navigate\ndef foi(ev):\n    form.pnlRelatorios.visible = (ev.value == \"Relatórios\")"
+      }
+    },
+    {
+      "type": "ScrollArea",
+      "label": "ScrollArea",
+      "category": "Containers",
+      "width": 240,
+      "height": 160,
+      "container": true,
+      "props": [
+        {
+          "key": "contentWidth",
+          "label": "Largura do conteúdo",
+          "type": "number",
+          "default": 400,
+          "min": 50,
+          "max": 5000
+        },
+        {
+          "key": "contentHeight",
+          "label": "Altura do conteúdo",
+          "type": "number",
+          "default": 400,
+          "min": 50,
+          "max": 5000
+        },
+        {
+          "key": "horizontalScroll",
+          "label": "Rolagem horizontal",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "verticalScroll",
+          "label": "Rolagem vertical",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "smoothScroll",
+          "label": "Rolagem suave",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "scrollX": 0,
+        "scrollY": 0
+      },
+      "events": [
+        {
+          "name": "scroll",
+          "doc": "Quando o usuário rola a área (ev.x e ev.y são a posição)."
+        },
+        {
+          "name": "click",
+          "doc": "Quando o usuário clica."
+        }
+      ],
+      "methods": [
+        "scroll_to",
+        "scroll_to_top",
+        "scroll_to_bottom",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset"
+      ],
+      "help": {
+        "resumo": "Uma área com barras de rolagem, que guarda componentes maiores do que o espaço visível.",
+        "paraQue": "Listas de campos compridas, painéis de configuração, qualquer conteúdo que não cabe na janela.",
+        "exemplo": "form.scrConfig.scroll_to_top()\nprint(form.scrConfig.scroll_y)"
+      }
+    },
+    {
+      "type": "Accordion",
+      "label": "Accordion",
+      "category": "Containers",
+      "width": 280,
+      "height": 190,
+      "container": true,
+      "props": [
+        {
+          "key": "sections",
+          "label": "Seções",
+          "type": "items",
+          "default": [
+            "Seção 1",
+            "Seção 2",
+            "Seção 3"
+          ]
+        },
+        {
+          "key": "selectedIndex",
+          "label": "Seção em edição",
+          "type": "number",
+          "default": 0,
+          "min": 0
+        },
+        {
+          "key": "sectionHeight",
+          "label": "Altura de cada seção",
+          "type": "number",
+          "default": 100,
+          "min": 20,
+          "max": 2000
+        },
+        {
+          "key": "allowMultiple",
+          "label": "Permitir várias abertas",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "defaultExpanded",
+          "label": "Abertas ao iniciar",
+          "type": "enum",
+          "default": "first",
+          "options": [
+            "first",
+            "all",
+            "none"
+          ]
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "fontSize",
+        "bold",
+        "italic",
+        "color",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "expandedIndexes": null
+      },
+      "events": [
+        {
+          "name": "change",
+          "doc": "Quando o usuário abre ou fecha uma seção (ev.index, ev.value e ev.expanded)."
+        },
+        {
+          "name": "expand",
+          "doc": "Quando o usuário abre uma seção (ev.index e ev.value)."
+        },
+        {
+          "name": "collapse",
+          "doc": "Quando o usuário fecha uma seção (ev.index e ev.value)."
+        }
+      ],
+      "methods": [
+        "expand",
+        "collapse",
+        "toggle",
+        "expand_all",
+        "collapse_all",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset"
+      ],
+      "help": {
+        "resumo": "Várias seções empilhadas, cada uma com um cabeçalho que abre e fecha o conteúdo.",
+        "paraQue": "Formulários longos divididos em partes (Dados pessoais, Endereço, Contato), mostrando só o que importa.",
+        "exemplo": "form.acdCadastro.expand(1)      # abre a 2ª seção\nform.acdCadastro.collapse_all()"
       }
     }
   ]

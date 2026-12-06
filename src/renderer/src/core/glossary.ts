@@ -161,6 +161,8 @@ export const GUIDES: Guide[] = [
       { tipo: 'li', texto: 'MultiSelect: marque vários itens; "Máximo de escolhas" limita quantos. form.ms.selected_items traz a lista marcada.' },
       { tipo: 'li', texto: 'TimePicker e DateTimePicker usam sempre o horário local do computador, sem fuso: os valores são textos HH:MM e AAAA-MM-DDTHH:MM.' },
       { tipo: 'li', texto: 'Grid: componentes soltos dentro dele entram em colunas, na ordem; mude o número de colunas e os espaços no painel Propriedades. Em uma grade quem manda na posição é a grade (x e y não valem).' },
+      { tipo: 'li', texto: 'Accordion: seções empilhadas. No editor, clique no cabeçalho de uma seção para editá-la (os componentes soltos dentro entram nessa seção). Ao executar, o usuário abre e fecha as seções; ative "Permitir várias abertas" para deixar mais de uma aberta. form.acd.expand(1), collapse(1), toggle(1), expand_all() e collapse_all() controlam pelo código (a primeira seção é a 0). Seções abertas empurram as de baixo: deixe espaço abaixo ou use um ScrollArea.' },
+      { tipo: 'li', texto: 'ScrollArea: uma janela com barras de rolagem sobre um conteúdo maior (defina a largura e a altura do conteúdo). No editor, solte componentes em qualquer ponto do conteúdo, rolando a área. scroll_to(x, y), scroll_to_top() e scroll_to_bottom() rolam pelo código; scroll_x e scroll_y informam a posição, e on_scroll avisa quando o usuário rola.' },
       { tipo: 'li', texto: 'NavigationPanel: um menu lateral; on_navigate avisa o item escolhido, e dá para recolhê-lo com collapse().' },
       { tipo: 'code', texto: '@form.navMenu.on_navigate\ndef foi(ev):\n    form.pnlRelatorios.visible = (ev.value == "Relatórios")' }
     ]
@@ -238,6 +240,7 @@ export const NOVIDADES: Novidade[] = [
   {
     titulo: 'Versão atual',
     itens: [
+      'Accordion (seções que abrem e fecham) e ScrollArea (área com rolagem).',
       'Oito componentes novos: TimePicker, DateTimePicker, MaskedField (máscara), MultiSelect, ColorPicker, FilePicker (janela de arquivos do sistema), Grid (organiza em colunas) e NavigationPanel (menu lateral).',
       'Validação nativa: Obrigatório, tamanhos, regras prontas e padrão, com o erro junto do campo; validate(), is_valid(), set_error(), clear_error(), set_required(), form.validate() e o evento invalid.',
       'Componentes novos mais completos: prefixo/sufixo e sem negativos no NumericField, limite de caracteres na senha, botões Hoje e limpar na data, orientação vertical, textos do interruptor, aviso que pode ser fechado, Card e GroupBox que recolhem, e os eventos release, dismiss, collapse, expand e complete.',

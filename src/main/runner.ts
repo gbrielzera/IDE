@@ -191,8 +191,10 @@ function onPythonMessage(run: Run, msg: PyMessage): void {
     }
     case 'command':
       // Pedidos do script à janela de execução (foco). Só os nomes conhecidos, para um id/nome qualquer não passar adiante.
-      if (typeof msg.id === 'string' && (msg.name === 'focus' || msg.name === 'blur' || msg.name === 'pick_file') && !run.win.isDestroyed())
-        run.win.webContents.send('run:message', { type: 'command', id: msg.id, name: msg.name })
+      if (typeof msg.id === 'string' && (msg.name === 'focus' || msg.name === 'blur' || msg.name === 'pick_file' || msg.name === 'scroll') && !run.win.isDestroyed()) {
+        const coord = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? Math.min(Math.max(v, 0), 10_000_000) : 0)
+        run.win.webContents.send('run:message', { type: 'command', id: msg.id, name: msg.name, ...(msg.name === 'scroll' ? { x: coord(msg.x), y: coord(msg.y) } : {}) })
+      }
       break
     case 'loaded':
       clearLoadTimer(run)
