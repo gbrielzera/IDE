@@ -302,6 +302,7 @@ export const NOVIDADES: Novidade[] = [
   {
     titulo: 'Versão atual',
     itens: [
+      'Eventos de teclado e mouse: on_key_down e on_key_up (ev.key, ev.ctrl, ev.shift, ev.alt) e on_submit (Enter) nos campos de texto; on_mouse_enter e on_mouse_leave em todos os componentes; ListView ganhou on_item_action (Enter no item); MaskedField ganhou o caractere dos espaços vazios; Chart ganhou export_image("grafico.png").',
       'PdfViewer (lê PDFs), RichTextEditor (texto formatado, sempre limpo de marcações perigosas) e CodeEditor (editor de código com realce de cores).',
       'Mídia: Image agora mostra a figura de verdade; ImageViewer, ImageGallery, AudioPlayer, VideoPlayer, FileList e FileDropZone, com acesso aos arquivos validado pelo programa.',
       'TreeView (árvore), Chart (barras, linha, área, pizza e rosca) e PropertyGrid (propriedades editáveis).',

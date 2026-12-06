@@ -218,7 +218,16 @@ export function ListViewControl({ id, p, disabled, change, fire }: DataCtl): Rea
     change(id, 'selectedIndex', next.includes(i) ? i : (next[0] ?? -1), { name: 'change', args: { index: next.includes(i) ? i : (next[0] ?? -1), value: items[i], indexes: next } })
   }
   return (
-    <div className={`r-listview${disabled ? ' is-disabled' : ''}`} role="listbox" aria-multiselectable={multiple} tabIndex={0}>
+    <div
+      className={`r-listview${disabled ? ' is-disabled' : ''}`}
+      role="listbox"
+      aria-multiselectable={multiple}
+      tabIndex={0}
+      onKeyDown={(e) => {
+        const i = num(p.selectedIndex, -1)
+        if (e.key === 'Enter' && !disabled && i >= 0 && i < items.length) fire(id, 'item_action', { index: i, value: items[i] })
+      }}
+    >
       {items.length === 0 && <div className="r-lv-empty">{str(p.emptyMessage) || 'Lista vazia'}</div>}
       {items.map((item, i) => {
         const { title, detail } = splitItem(item)

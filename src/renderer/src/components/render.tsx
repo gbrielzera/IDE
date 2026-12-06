@@ -230,7 +230,7 @@ export function renderContent(node: FormNode): ReactNode {
     case 'MaskedField':
       return (
         <div className="cmp cmp-input">
-          {str(p.value) || <span className="cmp-placeholder">{str(p.placeholder) || str(p.mask).replace(/[#A*]/g, '_')}</span>}
+          {str(p.value) || <span className="cmp-placeholder">{str(p.placeholder) || str(p.mask).replace(/[#A*]/g, str(p.maskCharacter || '_').slice(0, 1))}</span>}
         </div>
       )
     case 'MultiSelect':

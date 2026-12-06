@@ -554,7 +554,7 @@ class RegistryTest(unittest.TestCase):
     def test_eventos_e_listas_vem_do_registro(self) -> None:
         from vform_runtime import registry
 
-        self.assertEqual(registry.EVENTS["ListBox"], ("change", "double_click", "focus", "blur"))
+        self.assertEqual(registry.EVENTS["ListBox"], ("change", "double_click", "focus", "blur", "mouse_enter", "mouse_leave"))
         self.assertEqual(registry.list_props("Table"), frozenset({"columns", "rows"}))
         self.assertEqual(registry.ALIASES["TextField"], {"text": "value"})
         self.assertIn("ComboBox", registry.SELECTED_ITEM)
@@ -1360,6 +1360,27 @@ class StructuresVectorsTest(unittest.TestCase):
             self.assertEqual([[a, b] for a, b in st.parse_props(case["items"])], case["out"])
         for name, value, out in data["formatProp"]:
             self.assertEqual(st.format_prop(name, value), out)
+
+
+class MenoresTest(unittest.TestCase):
+    def test_export_image_valida_o_arquivo_e_eventos_novos_existem(self) -> None:
+        h = Harness()
+        h.load("""
+            for bad in ("grafico.jpg", "", 5):
+                try:
+                    form.cht.export_image(bad)
+                except (ValueError, TypeError):
+                    pass
+                else:
+                    raise AssertionError("aceitou " + repr(bad))
+            form.cht.export_image("saida/g.png")
+            seen = []
+            form.txtNome.on_key_down(lambda ev: seen.append(ev.key))
+            form.txtNome.on_submit(lambda ev: seen.append("s"))
+            form.btnOk.on_mouse_enter(lambda: seen.append("m"))
+        """)
+        self.assertEqual(h.errors(), [])
+        self.assertTrue(any(m.get("name") == "export_image" and m.get("path") == "saida/g.png" for m in h.sent if m.get("type") == "command"))
 
 
 class TreeChartPropertyTest(unittest.TestCase):

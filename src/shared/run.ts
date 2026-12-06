@@ -76,6 +76,7 @@ export interface RunChange {
 
 /** Do Python para a janela de execução. */
 export type RunFromPython = { type: 'patch'; changes: RunChange[] } | { type: 'command'; id: string; name: 'focus' | 'blur' | 'pick_file' | 'scroll'; x?: number; y?: number } | { type: 'command'; id: string; name: 'media'; action: 'play' | 'pause' | 'stop' | 'seek' | 'volume'; value?: number }
+  | { type: 'command'; id: string; name: 'export_image'; path: string }
   | { type: 'command'; id: string; name: 'edit'; action: 'insert_text' | 'insert_link' | 'format'; text?: string }
 
 export interface RunApi {
@@ -90,6 +91,8 @@ export interface RunApi {
   send(msg: RunToPython): void
   /** Pede ao processo principal que abra um endereço no navegador (ele valida: só http, https e mailto). */
   openUrl(url: string): void
+  /** Grava a imagem de um gráfico (PNG em data URL). O processo principal valida o caminho. */
+  saveImage(path: string, dataUrl: string): Promise<{ ok: boolean; error?: string }>
   /** Caminho no computador de um arquivo arrastado para a janela (só o sistema sabe; a página não consegue inventar um). */
   pathOfFile(file: File): string
   /** Abre a janela do sistema para escolher arquivos (o processo principal valida o pedido). */

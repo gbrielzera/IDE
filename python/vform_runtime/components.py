@@ -834,6 +834,17 @@ class Component:
             self._refresh_infos()
         self._runtime.flush()
 
+    def export_image(self, path: Any) -> None:
+        self._require("export_image")
+        import os
+
+        text = self._path(path, "o caminho da imagem")
+        if not text.lower().endswith(".png"):
+            raise ValueError("o arquivo da imagem deve terminar em .png.")
+        if os.path.isabs(text):
+            self._runtime.send({"type": "allow_path", "path": text})  # o script escolheu este arquivo
+        self._runtime.send({"type": "command", "id": self._id, "name": "export_image", "path": text})
+
     # ----- registro de mensagens (LogViewer) -----
     _LEVELS = ("info", "warning", "error")
 

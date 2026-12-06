@@ -683,6 +683,11 @@
       "detail": "format()",
       "doc": "Arruma o texto: JSON é reformatado com recuo; nas outras linguagens tira espaços sobrando no fim das linhas e garante uma quebra de linha final.",
       "insert": "format()"
+    },
+    "export_image": {
+      "detail": "export_image(caminho)",
+      "doc": "Salva o gráfico como imagem PNG. O caminho é relativo à pasta do projeto (ou completo, que o seu código escolheu) e deve terminar em .png.",
+      "insert": "export_image($0)"
     }
   },
   "components": [
@@ -725,6 +730,14 @@
         {
           "name": "click",
           "doc": "Quando o usuário clica."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -864,6 +877,26 @@
         {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        },
+        {
+          "name": "key_down",
+          "doc": "Quando o usuário aperta uma tecla dentro do campo. ev.key (o nome da tecla, como \"a\", \"Enter\" ou \"Escape\"), ev.ctrl, ev.shift e ev.alt (verdadeiro/falso)."
+        },
+        {
+          "name": "key_up",
+          "doc": "Quando o usuário solta uma tecla dentro do campo (mesmos dados de on_key_down)."
+        },
+        {
+          "name": "submit",
+          "doc": "Quando o usuário aperta Enter no campo (ev.value traz o conteúdo). Bom para buscar ou enviar sem precisar do botão."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -1009,6 +1042,22 @@
         {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        },
+        {
+          "name": "key_down",
+          "doc": "Quando o usuário aperta uma tecla dentro do campo. ev.key (o nome da tecla, como \"a\", \"Enter\" ou \"Escape\"), ev.ctrl, ev.shift e ev.alt (verdadeiro/falso)."
+        },
+        {
+          "name": "key_up",
+          "doc": "Quando o usuário solta uma tecla dentro do campo (mesmos dados de on_key_down)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -1077,6 +1126,14 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -1169,6 +1226,14 @@
         {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -1275,6 +1340,14 @@
         {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -1385,6 +1458,14 @@
         {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -1472,6 +1553,14 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -1533,6 +1622,14 @@
         {
           "name": "click",
           "doc": "Quando o usuário clica."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -1611,6 +1708,14 @@
         {
           "name": "click",
           "doc": "Quando o usuário clica."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -1671,6 +1776,14 @@
         {
           "name": "change",
           "doc": "Quando o valor/seleção muda. O handler pode receber `ev` (ev.value, ev.index, ev.checked...)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -1739,6 +1852,14 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -1867,6 +1988,26 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "key_down",
+          "doc": "Quando o usuário aperta uma tecla dentro do campo. ev.key (o nome da tecla, como \"a\", \"Enter\" ou \"Escape\"), ev.ctrl, ev.shift e ev.alt (verdadeiro/falso)."
+        },
+        {
+          "name": "key_up",
+          "doc": "Quando o usuário solta uma tecla dentro do campo (mesmos dados de on_key_down)."
+        },
+        {
+          "name": "submit",
+          "doc": "Quando o usuário aperta Enter no campo (ev.value traz o conteúdo). Bom para buscar ou enviar sem precisar do botão."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -2007,6 +2148,26 @@
         {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        },
+        {
+          "name": "key_down",
+          "doc": "Quando o usuário aperta uma tecla dentro do campo. ev.key (o nome da tecla, como \"a\", \"Enter\" ou \"Escape\"), ev.ctrl, ev.shift e ev.alt (verdadeiro/falso)."
+        },
+        {
+          "name": "key_up",
+          "doc": "Quando o usuário solta uma tecla dentro do campo (mesmos dados de on_key_down)."
+        },
+        {
+          "name": "submit",
+          "doc": "Quando o usuário aperta Enter no campo (ev.value traz o conteúdo). Bom para buscar ou enviar sem precisar do botão."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -2126,6 +2287,14 @@
         {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -2238,6 +2407,14 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -2333,6 +2510,14 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -2424,6 +2609,14 @@
         {
           "name": "complete",
           "doc": "Quando o valor chega ao máximo (inclusive quando é o script que muda o valor)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -2510,6 +2703,14 @@
         {
           "name": "dismiss",
           "doc": "Quando o usuário fecha o aviso pelo ×."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -2578,6 +2779,14 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -2669,6 +2878,14 @@
         {
           "name": "collapse",
           "doc": "Quando o usuário recolhe pelo cabeçalho."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -2748,6 +2965,14 @@
         {
           "name": "collapse",
           "doc": "Quando o usuário recolhe pelo cabeçalho."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -2865,6 +3090,14 @@
         {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -2989,6 +3222,14 @@
         {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -3037,6 +3278,12 @@
           "label": "Máscara",
           "type": "string",
           "default": "(##) #####-####"
+        },
+        {
+          "key": "maskCharacter",
+          "label": "Caractere dos espaços vazios",
+          "type": "string",
+          "default": "_"
         },
         {
           "key": "placeholder",
@@ -3109,6 +3356,26 @@
         {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        },
+        {
+          "name": "key_down",
+          "doc": "Quando o usuário aperta uma tecla dentro do campo. ev.key (o nome da tecla, como \"a\", \"Enter\" ou \"Escape\"), ev.ctrl, ev.shift e ev.alt (verdadeiro/falso)."
+        },
+        {
+          "name": "key_up",
+          "doc": "Quando o usuário solta uma tecla dentro do campo (mesmos dados de on_key_down)."
+        },
+        {
+          "name": "submit",
+          "doc": "Quando o usuário aperta Enter no campo (ev.value traz o conteúdo). Bom para buscar ou enviar sem precisar do botão."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -3246,6 +3513,14 @@
         {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -3323,6 +3598,14 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -3438,6 +3721,14 @@
         {
           "name": "invalid",
           "doc": "Quando a validação falha. O handler pode receber `ev` (ev.message é o texto do erro)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -3533,6 +3824,14 @@
         {
           "name": "click",
           "doc": "Quando o usuário clica."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -3622,6 +3921,14 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -3713,6 +4020,14 @@
         {
           "name": "scroll",
           "doc": "Quando o usuário rola a área (ev.x e ev.y são a posição)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -3812,6 +4127,14 @@
         {
           "name": "collapse",
           "doc": "Quando o usuário fecha uma seção (ev.index e ev.value)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -3981,6 +4304,14 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -4100,6 +4431,18 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "item_action",
+          "doc": "Quando o usuário aperta Enter com um item selecionado (ev.index e ev.value). Combina com on_double_click para abrir o item pelo teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -4191,6 +4534,14 @@
         {
           "name": "filter_change",
           "doc": "Quando o usuário muda o filtro de nível pelo próprio componente (ev.level)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -4297,6 +4648,14 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -4416,6 +4775,18 @@
         {
           "name": "legend_click",
           "doc": "Quando o usuário clica num item da legenda (ev.index e ev.label)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
+        },
+        {
+          "name": "error",
+          "doc": "Quando export_image não consegue salvar a imagem (caminho fora do projeto, sem permissão...). ev.message explica."
         }
       ],
       "methods": [
@@ -4425,6 +4796,7 @@
         "clear",
         "set_title",
         "refresh",
+        "export_image",
         "show",
         "hide",
         "set_visible",
@@ -4495,6 +4867,14 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -4587,6 +4967,14 @@
         {
           "name": "click",
           "doc": "Quando o usuário clica."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -4681,6 +5069,14 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -4776,6 +5172,14 @@
         {
           "name": "error",
           "doc": "Quando o arquivo não pôde ser carregado (não existe, está fora da pasta do projeto ou está estragado). ev.message explica."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -4881,6 +5285,14 @@
         {
           "name": "error",
           "doc": "Quando o arquivo não pôde ser carregado (não existe, está fora da pasta do projeto ou está estragado). ev.message explica."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -4983,6 +5395,14 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -5081,6 +5501,14 @@
         {
           "name": "reject",
           "doc": "Quando um arquivo é recusado (ev.file é o nome e ev.reason o motivo: tipo, tamanho ou quantidade)."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -5167,6 +5595,14 @@
         {
           "name": "error",
           "doc": "Quando o arquivo não pôde ser carregado (não existe, está fora da pasta do projeto ou está estragado). ev.message explica."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -5268,6 +5704,14 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [
@@ -5395,6 +5839,14 @@
         {
           "name": "blur",
           "doc": "Quando o componente perde o foco do teclado."
+        },
+        {
+          "name": "mouse_enter",
+          "doc": "Quando o ponteiro do mouse entra no componente."
+        },
+        {
+          "name": "mouse_leave",
+          "doc": "Quando o ponteiro do mouse sai do componente."
         }
       ],
       "methods": [

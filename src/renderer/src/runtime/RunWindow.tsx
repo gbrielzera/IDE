@@ -568,7 +568,7 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
           className="r-input"
           type="text"
           value={str(p.value)}
-          placeholder={str(p.placeholder) || str(p.mask).replace(/[#A*]/g, '_')}
+          placeholder={str(p.placeholder) || str(p.mask).replace(/[#A*]/g, str(p.maskCharacter || '_').slice(0, 1))}
           readOnly={p.readOnly === true}
           disabled={disabled}
           onChange={(e) => {
@@ -746,6 +746,44 @@ function NumberInput(props: { text: string; min: number; max: number; step: numb
   )
 }
 
+/** Teclas dentro de um campo: key_down/key_up e, com Enter num campo de uma linha, submit. */
+/** Desenha o gráfico num PNG (fundo branco) e entrega ao processo principal, que valida o caminho e grava. */
+async function exportChart(id: string, path: string, fail: (message: string) => void): Promise<void> {
+  try {
+    const svg = document.querySelector(`[data-run-id="${CSS.escape(id)}"] svg.chart-svg`)
+    if (!svg) return fail('o gráfico não está visível')
+    const box = svg.getBoundingClientRect()
+    const w = Math.max(1, Math.round(box.width))
+    const h = Math.max(1, Math.round(box.height))
+    const color = getComputedStyle(svg).color
+    const xml = new XMLSerializer().serializeToString(svg).replace(/currentColor/g, color)
+    const img = new Image()
+    await new Promise<void>((ok, bad) => {
+      img.onload = () => ok()
+      img.onerror = () => bad(new Error('não foi possível desenhar o gráfico'))
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml)
+    })
+    const canvas = document.createElement('canvas')
+    canvas.width = w * 2
+    canvas.height = h * 2
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+    const res = await window.vform.run.saveImage(path, canvas.toDataURL('image/png'))
+    if (!res.ok) fail(res.error ?? 'não foi possível salvar a imagem')
+  } catch (err) {
+    fail(err instanceof Error ? err.message : String(err))
+  }
+}
+
+function keyEvent(node: FormNode, e: React.KeyboardEvent, name: 'key_down' | 'key_up', fire: (id: string, name: string, args?: Record<string, unknown>) => void): void {
+  const target = e.target as HTMLElement
+  if (target.closest('[data-run-id]')?.getAttribute('data-run-id') !== node.id) return // a tecla é de um filho: ele avisa por conta própria
+  if (hasEvent(node.type, name)) fire(node.id, name, { key: e.key, ctrl: e.ctrlKey, shift: e.shiftKey, alt: e.altKey })
+  if (name === 'key_down' && e.key === 'Enter' && !e.nativeEvent.isComposing && hasEvent(node.type, 'submit') && target instanceof HTMLInputElement) fire(node.id, 'submit', { value: target.value })
+}
+
 function RunNode({ node, parent, offsetY = 0 }: { node: FormNode; parent: FormNode | null; offsetY?: number }): React.JSX.Element | null {
   const { state, fire, change } = useContext(RunContext)
   const p = state[node.id]
@@ -798,6 +836,10 @@ function RunNode({ node, parent, offsetY = 0 }: { node: FormNode; parent: FormNo
     <div
       className="run-node"
       data-run-id={node.id}
+      onMouseEnter={() => hasEvent(node.type, 'mouse_enter') && fire(node.id, 'mouse_enter')}
+      onMouseLeave={() => hasEvent(node.type, 'mouse_leave') && fire(node.id, 'mouse_leave')}
+      onKeyDown={(e) => keyEvent(node, e, 'key_down', fire)}
+      onKeyUp={(e) => keyEvent(node, e, 'key_up', fire)}
       onFocus={(e) => {
         // Chegou no componente (vindo de fora dele): evento focus.
         if (hasEvent(node.type, 'focus') && !e.currentTarget.contains(e.relatedTarget as Node | null)) fire(node.id, 'focus')
@@ -866,6 +908,10 @@ export function RunApp(): React.JSX.Element {
     const api = window.vform.run
     let alive = true
     const off = api.onMessage((msg) => {
+      if (msg.type === 'command' && msg.name === 'export_image') {
+        void exportChart(msg.id, msg.path, (m) => window.vform.run.send({ type: 'event', id: msg.id, name: 'error', args: { message: m } }))
+        return
+      }
       if (msg.type === 'command' && msg.name === 'edit') {
         runEdit(msg.id, msg.action, msg.text ?? '')
         return

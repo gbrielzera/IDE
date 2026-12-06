@@ -1,7 +1,7 @@
 import { HIDE_WINDOWS, showUnlessHidden, WEB_THROTTLING } from './testMode'
 import { app, BrowserWindow, dialog, ipcMain, screen, shell, type IpcMainEvent, type IpcMainInvokeEvent, type Rectangle } from 'electron'
 import { existsSync, promises as fs } from 'node:fs'
-import { basename, extname, isAbsolute, join } from 'node:path'
+import { basename, dirname, extname, isAbsolute, join } from 'node:path'
 import type { FormDocument } from '@shared/project'
 import { NO_PREVIEW_WINDOW, type RunConsoleMessage, type RunEnded, type RunInit, type RunPayload, type RunStartResult, type RunToPython } from '@shared/run'
 import type { RunScreen } from '@shared/run'
@@ -197,6 +197,8 @@ function onPythonMessage(run: Run, msg: PyMessage): void {
       if (typeof msg.id === 'string' && msg.name === 'media' && ['play', 'pause', 'stop', 'seek', 'volume'].includes(String(msg.action)) && !run.win.isDestroyed()) {
         const value = typeof msg.value === 'number' && Number.isFinite(msg.value) ? Math.min(Math.max(msg.value, 0), 10_000_000) : 0
         run.win.webContents.send('run:message', { type: 'command', id: msg.id, name: 'media', action: msg.action, value })
+      } else if (typeof msg.id === 'string' && msg.name === 'export_image' && typeof msg.path === 'string' && msg.path.length <= 4096 && !run.win.isDestroyed()) {
+        run.win.webContents.send('run:message', { type: 'command', id: msg.id, name: 'export_image', path: msg.path })
       } else if (typeof msg.id === 'string' && msg.name === 'edit' && ['insert_text', 'insert_link', 'format'].includes(String(msg.action)) && !run.win.isDestroyed()) {
         const text = typeof msg.text === 'string' ? msg.text.slice(0, 100_000) : ''
         run.win.webContents.send('run:message', { type: 'command', id: msg.id, name: 'edit', action: msg.action, text })
@@ -456,6 +458,26 @@ export function registerRunIpc(): void {
       filters: options.extensions.length > 0 && !options.directories ? [{ name: 'Arquivos aceitos', extensions: options.extensions }, { name: 'Todos os arquivos', extensions: ['*'] }] : undefined
     })
     return { canceled: res.canceled, paths: res.canceled ? [] : res.filePaths.slice(0, 500) }
+  })
+  ipcMain.handle('run:save-image', async (e: Electron.IpcMainInvokeEvent, path: unknown, dataUrl: unknown) => {
+    const run = byRunWindow.get(e.sender.id)
+    if (!run) return { ok: false, error: 'sem execução' }
+    const m = typeof dataUrl === 'string' ? /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl) : null
+    if (typeof path !== 'string' || !m || m[1].length > 40_000_000) return { ok: false, error: 'pedido inválido' }
+    if (extname(path).toLowerCase() !== '.png') return { ok: false, error: 'o arquivo deve terminar em .png' }
+    try {
+      // Caminho relativo: dentro da pasta do projeto (sem links para fora). Completo: só o que o script autorizou.
+      let target: string
+      if (isAbsolute(path)) {
+        if (!run.allowed.has(pathKey(path))) return { ok: false, error: 'caminho fora do projeto não autorizado' }
+        target = path
+      } else target = await insideProjectReal(run.dir, path)
+      await fs.mkdir(dirname(target), { recursive: true })
+      await fs.writeFile(target, Buffer.from(m[1], 'base64'))
+      return { ok: true }
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
   })
   ipcMain.on('run:open-url', (e: IpcMainEvent, url: unknown) => {
     const run = byRunWindow.get(e.sender.id)
