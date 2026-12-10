@@ -1363,6 +1363,17 @@ class StructuresVectorsTest(unittest.TestCase):
 
 
 class MenoresTest(unittest.TestCase):
+    def test_on_resize_e_tamanho_do_formulario(self) -> None:
+        h = Harness()
+        h.load("""
+            @form.on_resize
+            def mudou(ev):
+                form.lblInfo.text = f"{ev.width}x{ev.height}/{form.width}x{form.height}"
+        """)
+        h.rt.handle({"type": "event", "id": "__form__", "name": "resize", "args": {"width": 640, "height": 480}})
+        self.assertEqual(h.errors(), [])
+        self.assertTrue(any(c.get("value") == "640x480/640x480" for m in h.sent if m.get("type") == "patch" for c in m.get("changes", [])))
+
     def test_export_image_valida_o_arquivo_e_eventos_novos_existem(self) -> None:
         h = Harness()
         h.load("""

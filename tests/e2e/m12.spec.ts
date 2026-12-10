@@ -133,14 +133,14 @@ def clicou():
   expect((await s.consoleLines()).join('\n')).not.toContain('segredo123')
 
   // Data.
-  await run(rp, 'dt').locator('input').fill('2024-02-29')
+  await run(rp, 'dt').locator('input').fill('29/02/2024')
   await expect(run(rp, 'out')).toContainText('data 2024-02-29')
 
   // Métodos chamados pelo script.
   await run(rp, 'btn').locator('button').click()
   await expect(run(rp, 'pb').locator('[role=progressbar]')).toHaveAttribute('aria-valuenow', '100')
   await expect(pwd).toHaveAttribute('type', 'text')
-  await expect(run(rp, 'dt').locator('input')).toHaveValue(new Date().toLocaleDateString('sv-SE'))
+  await expect(run(rp, 'dt').locator('input')).toHaveValue(new Date().toLocaleDateString('pt-BR'))
   await expect(run(rp, 'lnk')).toContainText('abrir')
 
   // Link: endereço http é aceito (nos testes o navegador não abre; a IDE registra no console).

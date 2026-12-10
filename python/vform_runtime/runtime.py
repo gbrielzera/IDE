@@ -140,6 +140,7 @@ class Runtime:
         for comp_id, data in (message.get("components") or {}).items():
             components[comp_id] = Component(self, comp_id, data.get("type", ""), data.get("props") or {})
         form = Form(self, components)
+        object.__setattr__(form, "_size", (int(info.get("width") or 0), int(info.get("height") or 0)))
         app = App(self, str(info.get("title") or info.get("name") or ""))
         self.form = form
         self._changes = []
@@ -165,6 +166,14 @@ class Runtime:
             comp._sync(str(message.get("prop")), message.get("value"))
 
     def _event(self, message: dict[str, Any]) -> None:
+        if message.get("id") == "__form__" and message.get("name") == "resize" and self.form is not None:
+            args = message.get("args") or {}
+            size = tuple(int(args[k]) if isinstance(args.get(k), (int, float)) and not isinstance(args.get(k), bool) else 0 for k in ("width", "height"))
+            object.__setattr__(self.form, "_size", size)
+            for handler in list(self.form._on_resize):
+                self._call(handler, Event(_FormSender(self.form), "resize", {"width": size[0], "height": size[1]}))
+            self.flush()
+            return
         comp = self._component(message.get("id"))
         name = str(message.get("name"))
         if comp is not None and name == "_validate":

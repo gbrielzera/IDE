@@ -1,6 +1,7 @@
 // Controles de edição da janela de execução: PdfViewer, RichTextEditor e CodeEditor.
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { PdfView } from '../components/PdfView'
+import { formatDate, inRange, monthGrid, MONTHS, parseDate, pickFormat, validIso, weekdayLabels } from '../components/datepick'
 import { isSafeLink, sanitizeHtml, textLength } from '../components/richtext'
 import type { DataCtl } from './DataControls'
 import { registerEditor } from './editorBridge'
@@ -269,4 +270,120 @@ export function WebViewControl({ id, p, disabled }: DataCtl): React.JSX.Element 
   useEffect(() => pushRef.current(), [p.url, p.allowHttp, p.allowedDomains, p.userNavigation, disabled])
 
   return <div ref={box} className="r-webview" data-testid={`web-${id}`} />
+}
+
+/** DatePicker: texto no formato escolhido + calendário (primeiro dia da semana à escolha). O valor guardado é sempre AAAA-MM-DD. */
+export function DatePickerControl({ id, p, disabled, change }: DataCtl): React.JSX.Element {
+  const format = pickFormat(p.format)
+  const first: 0 | 1 = p.firstDayOfWeek === 'monday' ? 1 : 0
+  const value = validIso(str(p.value)) ? str(p.value) : ''
+  const min = str(p.minDate)
+  const max = str(p.maxDate)
+  const [text, setText] = useState(formatDate(value, format))
+  const [open, setOpen] = useState(false)
+  const [view, setView] = useState(() => {
+    const base = value || new Date().toLocaleDateString('sv-SE')
+    return { y: Number(base.slice(0, 4)), m: Number(base.slice(5, 7)) - 1 }
+  })
+  const box = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
+
+  useEffect(() => setText(formatDate(value, format)), [value, format])
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent): void => {
+      if (!box.current?.contains(e.target as Node) && !(e.target as HTMLElement).closest('.r-cal')) setOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [open])
+
+  const setDate = (iso: string): void => {
+    if (iso !== value) change(id, 'value', iso, { name: 'change', args: { value: iso } })
+  }
+  const toggle = (): void => {
+    if (!open && box.current) {
+      const r = box.current.getBoundingClientRect()
+      setPos({ left: Math.max(0, Math.min(r.left, window.innerWidth - 214)), top: r.bottom + 214 > window.innerHeight ? Math.max(0, r.top - 214) : r.bottom })
+      const base = value || new Date().toLocaleDateString('sv-SE')
+      setView({ y: Number(base.slice(0, 4)), m: Number(base.slice(5, 7)) - 1 })
+    }
+    setOpen(!open)
+  }
+  const shift = (delta: number): void => {
+    const d = new Date(Date.UTC(view.y, view.m + delta, 1))
+    setView({ y: d.getUTCFullYear(), m: d.getUTCMonth() })
+  }
+  const grid = monthGrid(view.y, view.m, first)
+
+  return (
+    <div className="r-password" ref={box}>
+      <input
+        className="r-input"
+        type="text"
+        value={text}
+        placeholder={format.replace('yyyy', 'aaaa').replace('dd', 'dd').toLowerCase()}
+        disabled={disabled}
+        onChange={(e) => {
+          setText(e.target.value)
+          const iso = parseDate(e.target.value, format)
+          if (iso && inRange(iso, min, max)) setDate(iso)
+          else if (e.target.value.trim() === '' && p.allowClear === true) setDate('')
+        }}
+        onBlur={() => setText(formatDate(value, format))} // texto que não virou data volta ao valor certo
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' && e.altKey) toggle()
+        }}
+      />
+      <button className="r-button r-eye" disabled={disabled} title="Abrir o calendário" aria-label="Abrir o calendário" onClick={toggle}>
+        ▦
+      </button>
+      {p.showTodayButton === true && (
+        <button className="r-button r-mini" disabled={disabled} onClick={() => setDate(new Date().toLocaleDateString('sv-SE'))}>
+          Hoje
+        </button>
+      )}
+      {p.allowClear === true && (
+        <button className="r-button r-eye" disabled={disabled || value === ''} title="Limpar a data" onClick={() => setDate('')}>
+          ×
+        </button>
+      )}
+      {open && pos && (
+        <div className="r-cal" role="dialog" aria-label="Calendário" style={{ left: pos.left, top: pos.top }}>
+          <div className="r-cal-head">
+            <button aria-label="Mês anterior" onClick={() => shift(-1)}>
+              ‹
+            </button>
+            <span>
+              {MONTHS[view.m]} de {view.y}
+            </span>
+            <button aria-label="Próximo mês" onClick={() => shift(1)}>
+              ›
+            </button>
+          </div>
+          <div className="r-cal-grid">
+            {weekdayLabels(first).map((w) => (
+              <span key={w} className="r-cal-wd">
+                {w}
+              </span>
+            ))}
+            {grid.map((c) => (
+              <button
+                key={c.iso}
+                className={`r-cal-day${c.inMonth ? '' : ' out'}${c.iso === value ? ' on' : ''}`}
+                disabled={!inRange(c.iso, min, max)}
+                aria-label={c.iso}
+                onClick={() => {
+                  setDate(c.iso)
+                  setOpen(false)
+                }}
+              >
+                {c.day}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }

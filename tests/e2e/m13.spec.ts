@@ -54,7 +54,7 @@ test('propriedades completas dos campos: prefixo/sufixo, sem negativos, limite d
 
   const date = run(rp, 'dt').locator('input')
   await run(rp, 'dt').getByRole('button', { name: 'Hoje' }).click()
-  await expect(date).toHaveValue(new Date().toLocaleDateString('sv-SE'))
+  await expect(date).toHaveValue(new Date().toLocaleDateString('pt-BR'))
   await run(rp, 'dt').getByTitle('Limpar a data').click()
   await expect(date).toHaveValue('')
 

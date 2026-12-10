@@ -10,7 +10,7 @@ import { formatMasked, rawMasked } from '../components/mask'
 import { ChartControl, DataGridView, ListViewControl, LogViewControl, PropertyGridControl, TreeViewControl } from './DataControls'
 import { initialExpandedPaths } from '../components/structures'
 import { ImageBox } from '../components/MediaViews'
-import { CodeEditorControl, PdfViewerControl, RichTextControl, WebViewControl } from './EditorControls'
+import { CodeEditorControl, DatePickerControl, PdfViewerControl, RichTextControl, WebViewControl } from './EditorControls'
 import { runEdit } from './editorBridge'
 import { FileDropZoneControl, FileListControl, GalleryControl, ImageViewerControl, PlayerControl } from './MediaControls'
 import { ALERT_ICON, clamp, formatNumber, num, percentOf, rangeOf, safeUrl, toggleText } from '../components/numeric'
@@ -344,34 +344,8 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
         </div>
       )
     }
-    case 'DatePicker': {
-      const setDate = (value: string): void => {
-        if (value !== str(p.value)) change(id, 'value', value, { name: 'change', args: { value } })
-      }
-      return (
-        <div className="r-password">
-          <input
-            className="r-input"
-            type="date"
-            value={str(p.value)}
-            min={str(p.minDate) || undefined}
-            max={str(p.maxDate) || undefined}
-            disabled={disabled}
-            onChange={(e) => setDate(e.target.value)}
-          />
-          {p.showTodayButton === true && (
-            <button className="r-button r-mini" disabled={disabled} onClick={() => setDate(new Date().toLocaleDateString('sv-SE'))}>
-              Hoje
-            </button>
-          )}
-          {p.allowClear === true && (
-            <button className="r-button r-eye" disabled={disabled || str(p.value) === ''} title="Limpar a data" onClick={() => setDate('')}>
-              ×
-            </button>
-          )}
-        </div>
-      )
-    }
+    case 'DatePicker':
+      return <DatePickerControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
     case 'Slider': {
       const { min, max } = rangeOf(p)
       const release = (): void => fire(id, 'release', { value: num(p.value) })
@@ -996,6 +970,26 @@ export function RunApp(): React.JSX.Element {
   }, [])
   const pickRef = useRef(pickFile)
   pickRef.current = pickFile
+
+  // Redimensionar a janela: o código do formulário fica sabendo (form.on_resize, form.width, form.height).
+  useEffect(() => {
+    let timer: number | undefined
+    let first = true
+    const send = (): void => {
+      if (first) return void (first = false)
+      window.vform.run.send({ type: 'event', id: '__form__', name: 'resize', args: { width: window.innerWidth, height: window.innerHeight } })
+    }
+    const onResize = (): void => {
+      window.clearTimeout(timer)
+      timer = window.setTimeout(send, 120)
+    }
+    first = false
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [])
 
   const fire = useCallback((id: string, name: string, args?: Record<string, unknown>) => {
     window.vform.run.send({ type: 'event', id, name, args })

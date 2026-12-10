@@ -102,6 +102,9 @@ export const APP_MEMBERS: Member[] = [
 
 export const FORM_EXTRAS: Member[] = [
   { name: 'on_load', kind: 'event', detail: 'evento (decorador)', doc: 'Roda quando o formulário termina de carregar.' },
+  { name: 'on_resize', kind: 'event', detail: 'evento (decorador)', doc: 'Roda quando o usuário muda o tamanho da janela (ev.width e ev.height).' },
+  { name: 'width', kind: 'property', detail: 'form.width', doc: 'Largura atual da janela, em pixels.' },
+  { name: 'height', kind: 'property', detail: 'form.height', doc: 'Altura atual da janela, em pixels.' },
   { name: 'validate', kind: 'method', detail: 'form.validate()', doc: 'Valida todos os campos visíveis e habilitados, mostra os erros e leva o foco ao primeiro com problema. Devolve True se está tudo certo.', insert: 'validate()' },
   { name: 'is_valid', kind: 'method', detail: 'form.is_valid()', doc: 'Diz se todos os campos passam nas regras, sem mostrar erros.', insert: 'is_valid()' },
   { name: 'clear_errors', kind: 'method', detail: 'form.clear_errors()', doc: 'Tira a mensagem de erro de todos os campos.', insert: 'clear_errors()' }

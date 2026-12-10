@@ -108,7 +108,7 @@ describe('autocompletar (completionsFor)', () => {
     expect(completionsFor('myform.', doc)).toBeNull()
     expect(completionsFor('x.form.', doc)).toBeNull()
     expect(completionsFor('form', doc)).toBeNull()
-    expect(completionsFor('form.', null)!.map((i) => i.name)).toEqual(['on_load', 'validate', 'is_valid', 'clear_errors']) // sem formulário legível
+    expect(completionsFor('form.', null)!.map((i) => i.name)).toEqual(['on_load', 'on_resize', 'width', 'height', 'validate', 'is_valid', 'clear_errors']) // sem formulário legível
   })
 })
 

@@ -2243,6 +2243,29 @@
           "default": ""
         },
         {
+          "key": "format",
+          "label": "Formato da data",
+          "type": "enum",
+          "default": "dd/MM/yyyy",
+          "options": [
+            "dd/MM/yyyy",
+            "MM/dd/yyyy",
+            "yyyy-MM-dd",
+            "dd-MM-yyyy",
+            "dd.MM.yyyy"
+          ]
+        },
+        {
+          "key": "firstDayOfWeek",
+          "label": "Primeiro dia da semana",
+          "type": "enum",
+          "default": "sunday",
+          "options": [
+            "sunday",
+            "monday"
+          ]
+        },
+        {
           "key": "minDate",
           "label": "Data mínima",
           "type": "string",
@@ -2350,7 +2373,7 @@
       ],
       "help": {
         "resumo": "Um campo para escolher uma data num calendário.",
-        "paraQue": "Data de nascimento, prazo, agendamento. O valor é um texto no formato AAAA-MM-DD.",
+        "paraQue": "Data de nascimento, prazo, agendamento. O valor é um texto no formato AAAA-MM-DD. O formato só muda o que aparece e o que se digita: o valor do código é sempre AAAA-MM-DD.",
         "exemplo": "form.dtNasc.set_today()\nprint(form.dtNasc.value)   # 2026-01-31"
       },
       "validates": true,

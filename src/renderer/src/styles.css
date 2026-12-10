@@ -2957,3 +2957,46 @@ body:has(.fatal-error) {
   height: 100%;
   background: var(--c-bg, #fff);
 }
+
+/* ---------- DatePicker: calendário ---------- */
+.r-cal {
+  position: fixed;
+  z-index: 1000;
+  width: 210px;
+  padding: 6px;
+  box-sizing: border-box;
+  background: var(--f-face);
+  color: var(--f-text);
+  border: 1px solid var(--f-sh);
+  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+}
+.r-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  text-transform: capitalize;
+  font-size: 12px;
+}
+.r-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+}
+.r-cal-wd {
+  text-align: center;
+  font-size: 10px;
+  color: var(--f-dk);
+}
+.r-cal-day {
+  min-height: 0;
+  padding: 3px 0;
+  font-size: 11px;
+}
+.r-cal-day.out {
+  opacity: 0.45;
+}
+.r-cal-day.on {
+  background: var(--f-hl-bg, #2a4f8f);
+  color: #fff;
+}

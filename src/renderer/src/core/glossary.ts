@@ -69,6 +69,11 @@ export const TERMS: Term[] = [
     nome: 'on_load',
     explicacao: 'Função que roda sozinha quando a janela termina de abrir. Boa para preparar listas e textos iniciais.',
     exemplo: '@form.on_load\ndef ao_abrir():\n    form.cbUF.add_item("SP")'
+  },
+  {
+    nome: 'on_resize',
+    explicacao: 'Função que roda quando o usuário muda o tamanho da janela. ev.width e ev.height trazem o tamanho novo; form.width e form.height também.',
+    exemplo: '@form.on_resize\ndef mudou(ev):\n    print(ev.width, ev.height)'
   }
 ]
 
@@ -314,6 +319,7 @@ export const NOVIDADES: Novidade[] = [
   {
     titulo: 'Versão atual',
     itens: [
+      'Versão 1.0: DatePicker com formato à escolha (dd/MM/yyyy, MM/dd/yyyy, yyyy-MM-dd...) e calendário com o primeiro dia da semana (domingo ou segunda); e o evento on_resize do formulário, com form.width e form.height.',
       'WebView: páginas da internet dentro do formulário, isoladas do programa e só https de sites públicos (domínios podem ser limitados). Veja o guia "WebView".',
       'Eventos de teclado e mouse: on_key_down e on_key_up (ev.key, ev.ctrl, ev.shift, ev.alt) e on_submit (Enter) nos campos de texto; on_mouse_enter e on_mouse_leave em todos os componentes; ListView ganhou on_item_action (Enter no item); MaskedField ganhou o caractere dos espaços vazios; Chart ganhou export_image("grafico.png").',
       'PdfViewer (lê PDFs), RichTextEditor (texto formatado, sempre limpo de marcações perigosas) e CodeEditor (editor de código com realce de cores).',

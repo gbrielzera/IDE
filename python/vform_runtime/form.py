@@ -18,11 +18,28 @@ class Form:
         object.__setattr__(self, "_runtime", runtime)
         object.__setattr__(self, "_components", components)
         object.__setattr__(self, "_on_load", [])
+        object.__setattr__(self, "_on_resize", [])
+        object.__setattr__(self, "_size", (0, 0))
 
     def on_load(self, fn: Callable[..., Any]) -> Callable[..., Any]:
         """Decorador: `@form.on_load` roda quando o formulário termina de carregar."""
         self._on_load.append(fn)
         return fn
+
+    def on_resize(self, fn: Callable[..., Any]) -> Callable[..., Any]:
+        """Decorador: `@form.on_resize` roda quando o usuário muda o tamanho da janela (ev.width e ev.height)."""
+        self._on_resize.append(fn)
+        return fn
+
+    @property
+    def width(self) -> int:
+        """Largura atual da janela, em pixels (muda quando o usuário a redimensiona)."""
+        return self._size[0]
+
+    @property
+    def height(self) -> int:
+        """Altura atual da janela, em pixels."""
+        return self._size[1]
 
     def validate(self) -> bool:
         """Valida todos os campos visíveis e habilitados. Mostra os erros e leva o foco ao primeiro campo com problema."""

@@ -4,6 +4,7 @@ import { activeTab } from '../core/props'
 import { sectionTitles } from './accordion'
 import { ChartSvg } from './ChartSvg'
 import { sanitizeHtml } from './richtext'
+import { formatDate, pickFormat } from './datepick'
 import { FileListView, GalleryView, ImageBox, ImageViewerView } from './MediaViews'
 import { initialExpandedPaths, parsePoints, parseProps, parseTree, visibleIndexes } from './structures'
 import { ALERT_ICON, formatNumber, percentOf, toggleText } from './numeric'
@@ -141,7 +142,7 @@ export function renderContent(node: FormNode): ReactNode {
     case 'DatePicker':
       return (
         <div className="cmp cmp-input cmp-combo">
-          <span>{str(p.value) || <span className="cmp-placeholder">dd/mm/aaaa</span>}</span>
+          <span>{formatDate(str(p.value), pickFormat(p.format)) || <span className="cmp-placeholder">{pickFormat(p.format).replace('yyyy', 'aaaa').toLowerCase()}</span>}</span>
           <span className="cmp-caret">
             {p.showTodayButton === true && 'Hoje '}
             {p.allowClear === true && '× '}▦
