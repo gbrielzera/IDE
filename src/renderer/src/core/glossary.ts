@@ -201,6 +201,18 @@ export const GUIDES: Guide[] = [
     ]
   },
   {
+    id: 'webview',
+    titulo: 'WebView: páginas da internet no formulário',
+    blocos: [
+      { tipo: 'p', texto: 'O WebView mostra uma página da internet dentro do formulário. Ele só aparece na execução (no editor é um quadro com o endereço). A página roda isolada do programa: não enxerga o seu código, o seu computador nem os seus arquivos.' },
+      { tipo: 'li', texto: 'Por padrão só abre endereços https de sites públicos. "Permitir http e rede local" libera http e endereços do próprio computador, e serve só para testar. Em "Domínios permitidos" você pode limitar a alguns sites (o domínio e seus subdomínios).' },
+      { tipo: 'li', texto: 'Segurança: sem janelas novas, downloads, câmera, microfone, localização ou notificações; sem endereços file: ou ftp:; sem usuário e senha no endereço; os cookies e dados somem quando a execução termina. Não existe comando para executar código dentro da página.' },
+      { tipo: 'li', texto: 'Métodos: open(endereço), go_back(), go_forward(), reload(), stop_loading(), get_url(), get_title(). Eventos: on_load (ev.url, ev.title), on_navigate (ev.url), on_error (ev.message) e on_blocked (ev.url, ev.reason) quando algo é recusado por segurança.' },
+      { tipo: 'li', texto: 'Limites: no máximo 4 WebViews por tela, e a página aparece por cima dos outros componentes que estiverem no mesmo lugar. Esconder o componente fecha a página.' },
+      { tipo: 'code', texto: '@form.web.on_blocked\ndef recusou(ev):\n    print("Recusado:", ev.url, ev.reason)\n\n@form.on_load\ndef inicio():\n    form.web.open("https://exemplo.com")' }
+    ]
+  },
+  {
     id: 'validacao',
     titulo: 'Validação de campos',
     blocos: [
@@ -302,6 +314,7 @@ export const NOVIDADES: Novidade[] = [
   {
     titulo: 'Versão atual',
     itens: [
+      'WebView: páginas da internet dentro do formulário, isoladas do programa e só https de sites públicos (domínios podem ser limitados). Veja o guia "WebView".',
       'Eventos de teclado e mouse: on_key_down e on_key_up (ev.key, ev.ctrl, ev.shift, ev.alt) e on_submit (Enter) nos campos de texto; on_mouse_enter e on_mouse_leave em todos os componentes; ListView ganhou on_item_action (Enter no item); MaskedField ganhou o caractere dos espaços vazios; Chart ganhou export_image("grafico.png").',
       'PdfViewer (lê PDFs), RichTextEditor (texto formatado, sempre limpo de marcações perigosas) e CodeEditor (editor de código com realce de cores).',
       'Mídia: Image agora mostra a figura de verdade; ImageViewer, ImageGallery, AudioPlayer, VideoPlayer, FileList e FileDropZone, com acesso aos arquivos validado pelo programa.',

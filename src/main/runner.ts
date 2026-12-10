@@ -9,6 +9,7 @@ import { getProjectDir } from './projectFs'
 import { ALL_MEDIA_EXTENSIONS, pathKey } from './media'
 import { clampText, parsePickFileOptions, sanitizePatch } from './protocol'
 import { insideProjectReal } from './pathSafety'
+import { applyWebState, disposeWebViews, webCommand, type WebHost } from './webview'
 import { findPython, PythonHost, type PyMessage, type PythonCommand } from './pythonHost'
 
 interface Run {
@@ -34,6 +35,8 @@ interface Run {
   ended: boolean
   /** Quem pediu o fim: a IDE (Parar) ou quem fechou a janela de execução. */
   stopping: boolean
+  /** WebViews desta execução (ver webview.ts). */
+  web: WebHost
 }
 
 interface Screen {
@@ -134,6 +137,8 @@ function scheduleDockRestore(ide: BrowserWindow): void {
 function endRun(run: Run, reason: RunEnded['reason'], code: number | null = null, force = false): void {
   if (run.ended) return
   run.ended = true
+  run.web.ended = true
+  disposeWebViews(run.web)
   clearLoadTimer(run)
   byRunWindow.delete(run.winContentsId)
   if (byIde.get(run.ide.id) === run) byIde.delete(run.ide.id)
@@ -197,6 +202,8 @@ function onPythonMessage(run: Run, msg: PyMessage): void {
       if (typeof msg.id === 'string' && msg.name === 'media' && ['play', 'pause', 'stop', 'seek', 'volume'].includes(String(msg.action)) && !run.win.isDestroyed()) {
         const value = typeof msg.value === 'number' && Number.isFinite(msg.value) ? Math.min(Math.max(msg.value, 0), 10_000_000) : 0
         run.win.webContents.send('run:message', { type: 'command', id: msg.id, name: 'media', action: msg.action, value })
+      } else if (typeof msg.id === 'string' && msg.name === 'web' && ['back', 'forward', 'reload', 'stop'].includes(String(msg.action))) {
+        webCommand(run.web, msg.id, String(msg.action))
       } else if (typeof msg.id === 'string' && msg.name === 'export_image' && typeof msg.path === 'string' && msg.path.length <= 4096 && !run.win.isDestroyed()) {
         run.win.webContents.send('run:message', { type: 'command', id: msg.id, name: 'export_image', path: msg.path })
       } else if (typeof msg.id === 'string' && msg.name === 'edit' && ['insert_text', 'insert_link', 'format'].includes(String(msg.action)) && !run.win.isDestroyed()) {
@@ -257,6 +264,7 @@ async function loadScreens(dir: string, screens: RunScreen[] | undefined): Promi
 
 /** Troca a tela exibida: reinicia só o Python (script novo), ajusta o tamanho/título da janela e recarrega o layout. */
 function swapScreen(run: Run, init: RunInit, scriptPath: string, script: string, fallbackTitle: string): void {
+  disposeWebViews(run.web) // as páginas da tela antiga não sobrevivem à troca
   clearLoadTimer(run)
   const previous = run.init.doc
   const oldHost = run.host
@@ -383,7 +391,16 @@ async function startRun(e: IpcMainInvokeEvent, raw: unknown): Promise<RunStartRe
     loadTimer: null,
     ended: false,
     stopping: false,
-    host: null as unknown as PythonHost
+    host: null as unknown as PythonHost,
+    web: null as unknown as WebHost
+  }
+  run.web = {
+    win,
+    id: run.id,
+    ended: false,
+    views: new Map(),
+    send: (m) => run.host.send(m),
+    log: (level, text) => ideConsole(run, { level, text })
   }
   attachHost(run, python, runtime, dir)
 
@@ -478,6 +495,10 @@ export function registerRunIpc(): void {
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : String(err) }
     }
+  })
+  ipcMain.on('run:webview', (e: IpcMainEvent, msg: unknown) => {
+    const run = byRunWindow.get(e.sender.id)
+    if (run) applyWebState(run.web, msg)
   })
   ipcMain.on('run:open-url', (e: IpcMainEvent, url: unknown) => {
     const run = byRunWindow.get(e.sender.id)

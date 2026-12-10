@@ -91,6 +91,8 @@ export interface RunApi {
   send(msg: RunToPython): void
   /** Pede ao processo principal que abra um endereço no navegador (ele valida: só http, https e mailto). */
   openUrl(url: string): void
+  /** Posição e endereço de um WebView (o processo principal cria a vista isolada e revalida tudo). */
+  webView(state: { id: string; remove?: boolean; url?: string; allowHttp?: boolean; allowedDomains?: string[]; userNavigation?: boolean; x?: number; y?: number; width?: number; height?: number; visible?: boolean }): void
   /** Grava a imagem de um gráfico (PNG em data URL). O processo principal valida o caminho. */
   saveImage(path: string, dataUrl: string): Promise<{ ok: boolean; error?: string }>
   /** Caminho no computador de um arquivo arrastado para a janela (só o sistema sabe; a página não consegue inventar um). */

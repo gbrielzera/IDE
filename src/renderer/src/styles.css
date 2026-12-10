@@ -2937,3 +2937,23 @@ body:has(.fatal-error) {
   padding: 8px;
   color: var(--f-dk);
 }
+
+/* ---------- WebView ---------- */
+.cmp-webview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--c-bg, #eceae3);
+  border: 1px dashed var(--f-sh);
+  color: var(--f-text);
+}
+.r-webview {
+  width: 100%;
+  height: 100%;
+  background: var(--c-bg, #fff);
+}

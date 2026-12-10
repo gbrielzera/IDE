@@ -27,6 +27,7 @@ const api: VformApi = {
     init: () => ipcRenderer.invoke('run:init'),
     ready: () => ipcRenderer.send('run:ready'),
     send: (msg) => ipcRenderer.send('run:send', msg),
+    webView: (state) => ipcRenderer.send('run:webview', state),
     openUrl: (url) => ipcRenderer.send('run:open-url', url),
     saveImage: (path, dataUrl) => ipcRenderer.invoke('run:save-image', path, dataUrl),
     pathOfFile: (file) => {

@@ -213,3 +213,60 @@ export function CodeEditorControl({ id, p, disabled, change, fire }: DataCtl): R
     </div>
   )
 }
+
+/**
+ * WebView: aqui fica só o "buraco" onde a página aparece. A página de verdade é uma vista isolada do processo principal
+ * (veja src/main/webview.ts); esta tela só diz onde ela deve ficar e o que o script pediu, e o principal revalida tudo.
+ */
+export function WebViewControl({ id, p, disabled }: DataCtl): React.JSX.Element {
+  const box = useRef<HTMLDivElement>(null)
+  const latest = useRef({ p, disabled })
+  latest.current = { p, disabled }
+  const sent = useRef('')
+  const pushRef = useRef<() => void>(() => undefined)
+
+  useEffect(() => {
+    const push = (): void => {
+      const el = box.current
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      const { p: q, disabled: off } = latest.current
+      const domains = Array.isArray(q.allowedDomains) ? q.allowedDomains.filter((d): d is string => typeof d === 'string') : []
+      const state = {
+        id,
+        url: str(q.url),
+        allowHttp: q.allowHttp === true,
+        allowedDomains: domains,
+        userNavigation: q.userNavigation !== false,
+        x: Math.round(r.left),
+        y: Math.round(r.top),
+        width: Math.round(r.width),
+        height: Math.round(r.height),
+        visible: !off && r.width > 0 && r.height > 0
+      }
+      const key = JSON.stringify(state)
+      if (key === sent.current) return
+      sent.current = key
+      window.vform.run.webView(state)
+    }
+    pushRef.current = push
+    push()
+    const ro = new ResizeObserver(push)
+    if (box.current) ro.observe(box.current)
+    window.addEventListener('resize', push)
+    document.addEventListener('scroll', push, true)
+    const timer = window.setInterval(push, 250) // pega mudanças de posição que nenhum evento avisa (pais se movendo)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', push)
+      document.removeEventListener('scroll', push, true)
+      window.clearInterval(timer)
+      window.vform.run.webView({ id, remove: true })
+    }
+  }, [id])
+
+  // Mudou o endereço ou uma regra: manda de novo na hora.
+  useEffect(() => pushRef.current(), [p.url, p.allowHttp, p.allowedDomains, p.userNavigation, disabled])
+
+  return <div ref={box} className="r-webview" data-testid={`web-${id}`} />
+}

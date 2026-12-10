@@ -10,7 +10,7 @@ import { formatMasked, rawMasked } from '../components/mask'
 import { ChartControl, DataGridView, ListViewControl, LogViewControl, PropertyGridControl, TreeViewControl } from './DataControls'
 import { initialExpandedPaths } from '../components/structures'
 import { ImageBox } from '../components/MediaViews'
-import { CodeEditorControl, PdfViewerControl, RichTextControl } from './EditorControls'
+import { CodeEditorControl, PdfViewerControl, RichTextControl, WebViewControl } from './EditorControls'
 import { runEdit } from './editorBridge'
 import { FileDropZoneControl, FileListControl, GalleryControl, ImageViewerControl, PlayerControl } from './MediaControls'
 import { ALERT_ICON, clamp, formatNumber, num, percentOf, rangeOf, safeUrl, toggleText } from '../components/numeric'
@@ -692,6 +692,8 @@ function Control({ node, p }: { node: FormNode; p: Record<string, unknown> }): R
       return <FileListControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
     case 'FileDropZone':
       return <FileDropZoneControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
+    case 'WebView':
+      return <WebViewControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
     case 'PdfViewer':
       return <PdfViewerControl id={id} p={p} disabled={disabled} change={change} fire={fire} />
     case 'RichTextEditor':

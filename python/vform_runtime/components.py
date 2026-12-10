@@ -458,6 +458,9 @@ class Component:
         if self._type == "PdfViewer":
             self.set_source(path)
             return
+        if self._type == "WebView":
+            self._set("url", self._path(path, "o endereço da página"))
+            return
         if path is not None:
             raise TypeError(f"{self._type} '{self._id}' não recebe um caminho em open().")
         self._runtime.flush()
@@ -833,6 +836,34 @@ class Component:
         if self._type == "FileList":
             self._refresh_infos()
         self._runtime.flush()
+
+    # ----- WebView (a página de verdade fica no processo principal, isolada) -----
+    def _web(self, action: str) -> None:
+        self._runtime.send({"type": "command", "id": self._id, "name": "web", "action": action})
+
+    def go_back(self) -> None:
+        self._require("go_back")
+        self._web("back")
+
+    def go_forward(self) -> None:
+        self._require("go_forward")
+        self._web("forward")
+
+    def reload(self) -> None:
+        self._require("reload")
+        self._web("reload")
+
+    def stop_loading(self) -> None:
+        self._require("stop_loading")
+        self._web("stop")
+
+    def get_url(self) -> str:
+        self._require("get_url")
+        return str(self._props.get("currentUrl", ""))
+
+    def get_title(self) -> str:
+        self._require("get_title")
+        return str(self._props.get("title", ""))
 
     def export_image(self, path: Any) -> None:
         self._require("export_image")

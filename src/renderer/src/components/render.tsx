@@ -429,6 +429,13 @@ export function renderContent(node: FormNode): ReactNode {
           <span>{str(p.message) || 'Solte os arquivos aqui'}</span>
         </div>
       )
+    case 'WebView':
+      return (
+        <div className="cmp cmp-webview">
+          <span className="cmp-pdf-icon">🌐</span>
+          <small>{str(p.url) || 'Sem endereço'}</small>
+        </div>
+      )
     case 'PdfViewer':
       return (
         <div className="cmp cmp-pdf">

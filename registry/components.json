@@ -186,7 +186,7 @@
     },
     "open": {
       "detail": "open()",
-      "doc": "Link: abre o endereço no navegador (só http, https e mailto). FilePicker: abre a janela de escolha de arquivo. PdfViewer: open(caminho) mostra aquele PDF.",
+      "doc": "Link: abre o endereço no navegador (só http, https e mailto). FilePicker: abre a janela de escolha de arquivo. PdfViewer: open(caminho) mostra aquele PDF. WebView: open(endereço) carrega aquela página (segue as mesmas regras de segurança).",
       "insert": "open()"
     },
     "collapse": {
@@ -688,6 +688,36 @@
       "detail": "export_image(caminho)",
       "doc": "Salva o gráfico como imagem PNG. O caminho é relativo à pasta do projeto (ou completo, que o seu código escolheu) e deve terminar em .png.",
       "insert": "export_image($0)"
+    },
+    "go_back": {
+      "detail": "go_back()",
+      "doc": "WebView: volta para a página anterior.",
+      "insert": "go_back()"
+    },
+    "go_forward": {
+      "detail": "go_forward()",
+      "doc": "WebView: avança para a página seguinte.",
+      "insert": "go_forward()"
+    },
+    "reload": {
+      "detail": "reload()",
+      "doc": "WebView: carrega a página de novo.",
+      "insert": "reload()"
+    },
+    "stop_loading": {
+      "detail": "stop_loading()",
+      "doc": "WebView: para de carregar a página.",
+      "insert": "stop_loading()"
+    },
+    "get_url": {
+      "detail": "get_url()",
+      "doc": "WebView: o endereço da página que está aberta agora (vazio até carregar).",
+      "insert": "get_url()"
+    },
+    "get_title": {
+      "detail": "get_title()",
+      "doc": "WebView: o título da página que está aberta agora.",
+      "insert": "get_title()"
     }
   },
   "components": [
@@ -5873,6 +5903,91 @@
         "resumo": "Um editor de código com realce de cores, números de linha e atalhos (o mesmo motor do editor da IDE).",
         "paraQue": "Deixar o usuário escrever ou ver scripts, consultas SQL, JSON, HTML e outras linguagens dentro do programa.",
         "exemplo": "form.codConsulta.set_language(\"sql\")\nform.codConsulta.set_value(\"SELECT * FROM clientes;\")\nprint(form.codConsulta.get_value())"
+      }
+    },
+    {
+      "type": "WebView",
+      "label": "WebView",
+      "category": "Mídia",
+      "width": 420,
+      "height": 300,
+      "props": [
+        {
+          "key": "url",
+          "label": "Endereço (https)",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "key": "allowHttp",
+          "label": "Permitir http e rede local (só para testes)",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "allowedDomains",
+          "label": "Domínios permitidos (vazio = qualquer site público)",
+          "type": "items",
+          "default": []
+        },
+        {
+          "key": "userNavigation",
+          "label": "Usuário pode seguir links",
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "common": [
+        "enabled",
+        "visible",
+        "background",
+        "tooltip"
+      ],
+      "runtimeProps": {
+        "currentUrl": "",
+        "title": ""
+      },
+      "events": [
+        {
+          "name": "load",
+          "doc": "Quando a página termina de carregar (ev.url e ev.title)."
+        },
+        {
+          "name": "navigate",
+          "doc": "Quando o endereço muda, por link ou pelo código (ev.url)."
+        },
+        {
+          "name": "blocked",
+          "doc": "Quando o programa recusa um endereço, janela nova ou link por segurança (ev.url e ev.reason)."
+        },
+        {
+          "name": "error",
+          "doc": "Quando a página não pôde ser carregada (ev.message)."
+        }
+      ],
+      "methods": [
+        "open",
+        "go_back",
+        "go_forward",
+        "reload",
+        "stop_loading",
+        "get_url",
+        "get_title",
+        "show",
+        "hide",
+        "set_visible",
+        "enable",
+        "disable",
+        "set_enabled",
+        "set_tooltip",
+        "set_position",
+        "set_size",
+        "reset"
+      ],
+      "help": {
+        "resumo": "Mostra uma página da internet dentro do formulário, isolada do programa.",
+        "paraQue": "Documentação online, painel de um serviço, mapa ou qualquer site que o usuário precise ver sem sair do programa. A página não tem acesso ao seu computador nem ao seu código, e o programa só abre endereços https de sites públicos (e, se você listar domínios, só eles).",
+        "exemplo": "form.web.open(\"https://exemplo.com\")\n\n@form.web.on_blocked\ndef recusou(ev):\n    print(ev.url, ev.reason)"
       }
     }
   ]
