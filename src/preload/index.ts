@@ -15,6 +15,12 @@ const api: VformApi = {
   media: { resolve: (source, kind) => ipcRenderer.invoke('media:resolve', source, kind) },
   trustProject: () => ipcRenderer.invoke('project:trust'),
   help: { openManual: () => ipcRenderer.invoke('help:manual') },
+  player: {
+    load: () => ipcRenderer.invoke('player:load'),
+    log: (text) => ipcRenderer.send('player:log', text),
+    quit: (failure) => ipcRenderer.send('player:quit', failure)
+  },
+  exportProgram: () => ipcRenderer.invoke('export:program'),
   settings: {
     get: () => ipcRenderer.invoke('settings:get'),
     set: (patch) => ipcRenderer.invoke('settings:set', patch)

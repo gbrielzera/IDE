@@ -211,6 +211,17 @@ export function registerProjectIpc(): void {
   })
 }
 
+/** Modo programa: o projeto que vai dentro do app exportado é aberto na janela dada (é o código do próprio programa: confiável). */
+export async function loadProjectInto(windowId: number, dir: string): Promise<ProjectResult> {
+  try {
+    const project = { ...(await readProject(dir)), trusted: true }
+    openDirs.set(windowId, dir)
+    return { ok: true, project }
+  } catch (err) {
+    return { ok: false, error: errorMessage(err) }
+  }
+}
+
 export function forgetWindow(id: number): void {
   openDirs.delete(id)
 }

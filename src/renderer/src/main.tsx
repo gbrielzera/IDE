@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { PlayerApp } from './PlayerApp'
 import { ErrorBoundary } from './ErrorBoundary'
 import { RunApp } from './runtime/RunWindow'
 import { initTheme } from './theme'
@@ -10,6 +11,7 @@ initTheme()
 
 // A janela de execução carrega a mesma página, com `#run` no endereço.
 const isRunWindow = window.location.hash === '#run'
+const isPlayer = window.location.hash === '#player' // programa exportado: janela escondida que inicia a execução
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -24,7 +26,7 @@ createRoot(document.getElementById('root')!).render(
         </div>
       )}
     >
-      {isRunWindow ? <RunApp /> : <App />}
+      {isRunWindow ? <RunApp /> : isPlayer ? <PlayerApp /> : <App />}
     </ErrorBoundary>
   </StrictMode>
 )

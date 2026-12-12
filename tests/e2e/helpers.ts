@@ -17,7 +17,9 @@ export async function launchApp(
   existingProfile?: string
 ): Promise<{ app: ElectronApplication; profile: string; cleanup: () => Promise<void> }> {
   const profile = existingProfile ?? (await mkdtemp(join(tmpdir(), 'vform-profile-')))
-  const app = await electron.launch({ args: [MAIN, `--user-data-dir=${profile}`], env: { ...process.env, VFORM_HIDE_WINDOWS: process.env.VFORM_SHOW_WINDOWS ? '' : '1', ...env } as Record<string, string> })
+  // VFORM_E2E_EXE: testa a IDE já empacotada (`npm run package`) em vez do build de desenvolvimento.
+  const exe = process.env.VFORM_E2E_EXE
+  const app = await electron.launch({ ...(exe ? { executablePath: exe } : {}), args: [...(exe ? [] : [MAIN]), `--user-data-dir=${profile}`], env: { ...process.env, VFORM_HIDE_WINDOWS: process.env.VFORM_SHOW_WINDOWS ? '' : '1', ...env } as Record<string, string> })
   return {
     app,
     profile,

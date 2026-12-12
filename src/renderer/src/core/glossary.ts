@@ -218,6 +218,17 @@ export const GUIDES: Guide[] = [
     ]
   },
   {
+    id: 'exportar',
+    titulo: 'Exportar o programa como .exe',
+    blocos: [
+      { tipo: 'p', texto: 'Em Arquivo > Exportar programa (.exe) a IDE salva o projeto e cria uma pasta com o nome dele. Dentro vai o programa (.exe), as telas, o código, os arquivos do projeto e um Python: quem recebe não precisa instalar nada.' },
+      { tipo: 'li', texto: 'Para levar a outro computador Windows (64 bits), copie ou compacte a pasta INTEIRA; o .exe sozinho não funciona. A pasta tem algumas centenas de MB.' },
+      { tipo: 'li', texto: 'O programa abre na primeira tela do projeto e fecha quando a janela é fechada. Erros do código ficam registrados em %APPDATA%/VForm Programas/<nome>/erros.log.' },
+      { tipo: 'li', texto: 'Só vai o Python padrão: bibliotecas instaladas com pip não são incluídas. Arquivos que começam com ponto, __pycache__, .bak e telas removidas ficam de fora.' },
+      { tipo: 'li', texto: 'Atenção: o código Python e os arquivos vão legíveis dentro da pasta. Não coloque senhas nem chaves no projeto. O .exe não é assinado, então o Windows pode avisar "editor desconhecido" ao abrir.' }
+    ]
+  },
+  {
     id: 'validacao',
     titulo: 'Validação de campos',
     blocos: [
@@ -319,6 +330,7 @@ export const NOVIDADES: Novidade[] = [
   {
     titulo: 'Versão atual',
     itens: [
+      'Exportar programa (.exe): o projeto vira uma pasta que roda em outro computador, com o Python junto. Veja o guia "Exportar o programa como .exe".',
       'Versão 1.0: DatePicker com formato à escolha (dd/MM/yyyy, MM/dd/yyyy, yyyy-MM-dd...) e calendário com o primeiro dia da semana (domingo ou segunda); e o evento on_resize do formulário, com form.width e form.height.',
       'WebView: páginas da internet dentro do formulário, isoladas do programa e só https de sites públicos (domínios podem ser limitados). Veja o guia "WebView".',
       'Eventos de teclado e mouse: on_key_down e on_key_up (ev.key, ev.ctrl, ev.shift, ev.alt) e on_submit (Enter) nos campos de texto; on_mouse_enter e on_mouse_leave em todos os componentes; ListView ganhou on_item_action (Enter no item); MaskedField ganhou o caractere dos espaços vazios; Chart ganhou export_image("grafico.png").',

@@ -150,6 +150,8 @@ interface IdeState {
   closeDictionary(): void
   /** Abre o manual (.chm); avisa no console se não der. */
   openManual(): Promise<void>
+  /** Salva e gera a pasta com o programa (.exe). */
+  exportProgram(): Promise<void>
   /** Componente cujo texto está sendo editado no canvas (F2 / menu do botão direito), ou null. */
   editingText: string | null
   startTextEdit(id?: string): void
@@ -490,6 +492,21 @@ export const useIde = create<IdeState>((set, get) => {
       set({ dictionary: { kind: 'component', type: first ?? CATALOG[0].type } })
     },
     closeDictionary: () => set({ dictionary: null }),
+    async exportProgram() {
+      if (!get().project || get().busy) return
+      if (get().dirty || Object.keys(get().scriptDirty).length > 0) await get().saveProject({ silent: true }) // exporta o que está na tela
+      if (get().dirty) return // o salvamento falhou (o erro já está no console)
+      set({ busy: true })
+      get().log('info', 'Exportando o programa... (copia o programa e um Python; pode levar um minuto)')
+      try {
+        const res = await window.vform.exportProgram()
+        if (res.ok) get().log('info', `Programa exportado: ${res.path}. Para levar a outro computador, copie a pasta inteira.`)
+        else if (!res.canceled) get().log('error', `Não foi possível exportar: ${res.error}`)
+      } finally {
+        set({ busy: false })
+      }
+    },
+
     async openManual() {
       const res = await window.vform.help.openManual()
       if (res.ok) get().log('info', `Manual aberto (${res.path}).`)

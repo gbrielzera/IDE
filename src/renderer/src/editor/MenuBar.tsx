@@ -71,6 +71,7 @@ export function MenuBar(): React.JSX.Element {
         { label: 'Novo projeto...', shortcut: 'Ctrl+N', disabled: busy, onClick: () => void ide.newProject() },
         { label: 'Abrir projeto...', shortcut: 'Ctrl+O', disabled: busy, onClick: () => void ide.openProject() },
         { label: 'Salvar', shortcut: 'Ctrl+S', disabled: busy || !hasProject, onClick: () => void ide.saveProject() },
+        { label: 'Exportar programa (.exe)...', disabled: busy || !hasProject, onClick: () => void ide.exportProgram() },
         { label: '', separator: true },
         { label: 'Nova tela...', disabled: !hasProject, onClick: () => ide.openFormDialog({ kind: 'new' }) },
         {

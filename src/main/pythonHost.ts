@@ -1,4 +1,6 @@
 import { execFile, execFileSync, spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { LineSplitter, MAX_MESSAGE_CHARS } from './protocol'
 
 export interface PythonCommand {
@@ -39,9 +41,11 @@ function probe(command: string, args: string[]): Promise<PythonCommand | string>
 export async function findPython(): Promise<PythonCommand> {
   if (cached) return cached
   const override = process.env['VFORM_PYTHON']
+  // Python que vai junto com a IDE instalada ou com o programa exportado: tem preferência sobre o do computador.
+  const bundled = join(process.resourcesPath ?? '', 'python-embed', 'python.exe')
   const candidates: [string, string[]][] = override
     ? [[override, []]]
-    : [['py', ['-3']], ['python', []], ['python3', []]]
+    : [...(existsSync(bundled) ? [[bundled, []] as [string, string[]]] : []), ['py', ['-3']], ['python', []], ['python3', []]]
   const problems: string[] = []
   for (const [command, args] of candidates) {
     const result = await probe(command, args)

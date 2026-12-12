@@ -81,6 +81,15 @@ export interface VformApi {
   trustProject(): Promise<void>
   /** Abre o manual (VForm.chm) no leitor de ajuda do Windows. */
   help: { openManual(): Promise<{ ok: true; path: string } | { ok: false; error: string }> }
+  /** Só no programa exportado (janela escondida que inicia a execução). */
+  player: {
+    load(): Promise<ProjectResult>
+    log(text: string): void
+    /** Encerra o programa; com texto, mostra o erro antes. */
+    quit(failure: string): void
+  }
+  /** Gera uma pasta com o programa (.exe) do projeto aberto. */
+  exportProgram(): Promise<{ ok: true; path: string } | { ok: false; canceled?: boolean; error?: string }>
   settings: SettingsApi
 }
 
