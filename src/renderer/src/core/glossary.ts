@@ -152,7 +152,7 @@ export const GUIDES: Guide[] = [
       { tipo: 'li', texto: 'IDs ou propriedades que não existem ganham um aviso sublinhado na linha.' },
       { tipo: 'li', texto: 'Renomear um ID no painel Propriedades atualiza o código automaticamente (e Desfazer volta o código também).' },
       { tipo: 'p', texto: 'Ações que quase todo componente entende (cada tipo só oferece as que fazem sentido para ele):' },
-      { tipo: 'code', texto: 'form.btnSalvar.hide()          # esconde  (show() mostra)\nform.btnSalvar.disable()       # desabilita  (enable() habilita)\nform.txtNome.focus()           # leva o cursor para o campo\nform.btnSalvar.set_tooltip("Grava os dados")\nform.btnSalvar.set_position(20, 300)\nform.btnSalvar.set_size(120, 32)\nform.txtNome.reset()           # volta ao padrão (não mexe em posição e tamanho)' },
+      { tipo: 'code', texto: 'form.btnSalvar.hide()          # esconde  (show() mostra)\nform.btnSalvar.disable()       # desabilita  (enable() habilita)\nform.txtNome.focus()           # leva o cursor para o campo\nform.btnSalvar.set_tooltip("Grava os dados")\nform.btnSalvar.set_position(20, 300)\nform.btnSalvar.set_size(120, 32)\nform.txtNome.reset()           # volta a como foi desenhado (não mexe em posição e tamanho)' },
       { tipo: 'li', texto: 'Erros do programa em execução aparecem no Console; clicar na linha do erro leva ao código.' }
     ]
   },
@@ -343,6 +343,7 @@ export const NOVIDADES: Novidade[] = [
   {
     titulo: 'Versão atual',
     itens: [
+      'Mudança: reset() agora volta o componente a como foi desenhado no formulário (textos, itens, "Obrigatório"...), e não mais ao padrão do tipo de componente.',
       'Cinco apps de exemplo (saudação, calculadora, lista de tarefas, cadastro de contatos e controle de gastos), na pasta "exemplos" e no manual, com passo a passo.',
       'A IDE agora tem instalador para Windows (VForm-IDE-Setup), com atalhos e desinstalador; não precisa ter Python nem Node no computador.',
       'Exportar programa (.exe): o projeto vira uma pasta que roda em outro computador, com o Python junto. Veja o guia "Exportar o programa como .exe".',

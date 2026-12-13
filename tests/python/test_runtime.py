@@ -620,7 +620,7 @@ class CommonApiTest(unittest.TestCase):
         h.load("form.lblInfo.focus()")  # Label não recebe foco
         self.assertIn("não tem o método 'focus'", h.errors()[0]["text"])
 
-    def test_reset_volta_ao_padrao_sem_mexer_em_posicao_e_tamanho(self) -> None:
+    def test_reset_volta_ao_desenhado_sem_mexer_em_posicao_e_tamanho(self) -> None:
         h = Harness()
         h.load("""
             form.cbUF.add_item("SP")
@@ -632,11 +632,40 @@ class CommonApiTest(unittest.TestCase):
         got = {c["prop"]: c["value"] for c in self.changes(h)}
         self.assertEqual((got["x"], got["y"]), (5, 5))  # posição e tamanho não são tocados pelo reset
         self.assertNotIn("width", got)
-        self.assertEqual(got["items"], ["Item 1", "Item 2"])  # volta aos valores padrão do tipo (os do registro)
-        self.assertEqual((got["selectedIndex"], got["tooltip"]), (-1, ""))
+        cb = comps()["cbUF"]["props"]  # volta ao que foi desenhado, não ao padrão do tipo
+        self.assertEqual(got["items"], cb["items"])
+        self.assertEqual((got["selectedIndex"], got["tooltip"]), (cb.get("selectedIndex", -1), cb.get("tooltip", "")))
         h.clear()
         h.event("cbUF", "change")  # o runtime segue vivo
         self.assertEqual(h.errors(), [])
+
+
+class ResetTest(unittest.TestCase):
+    def test_reset_mantem_o_que_foi_definido_no_desenho(self) -> None:
+        sent: list = []
+        rt = Runtime(sent.append)
+        rt.handle({
+            "type": "load_form",
+            "form": {"name": "Main"},
+            "components": {
+                "txt": {"type": "TextField", "props": {"value": "oi", "required": True, "validation": "email"}},
+                "cb": {"type": "ComboBox", "props": {"items": ["Recife", "Natal"], "selectedIndex": 1}},
+            },
+            "script": textwrap.dedent("""
+                for _ in range(2):  # o segundo reset confere que o desenho original não foi alterado
+                    form.txt.value = "x"
+                    form.txt.set_required(False)
+                    form.cb.items.append("Belém")
+                    form.cb.selected_index = 2
+                    form.txt.reset()
+                    form.cb.reset()
+            """),
+            "script_name": "Main.py",
+        })
+        self.assertEqual([m for m in sent if m["type"] == "console" and m["level"] == "error"], [])
+        txt, cb = rt.form.txt, rt.form.cb
+        self.assertEqual((txt.value, txt.required, txt.validation), ("oi", True, "email"))
+        self.assertEqual((list(cb.items), cb.selected_item), (["Recife", "Natal"], "Natal"))
 
 
 class V03ComponentsTest(unittest.TestCase):

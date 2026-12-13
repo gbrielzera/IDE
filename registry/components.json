@@ -136,7 +136,7 @@
     },
     "reset": {
       "detail": "reset()",
-      "doc": "Volta as propriedades do componente aos valores padrão (posição e tamanho não mudam).",
+      "doc": "Volta o componente a como foi desenhado no formulário (posição e tamanho não mudam).",
       "insert": "reset()"
     },
     "increment": {
@@ -3902,7 +3902,7 @@
       "help": {
         "resumo": "Uma área que organiza os componentes em linhas e colunas, como uma grade.",
         "paraQue": "Formulários alinhados (rótulo e campo lado a lado) sem precisar acertar as posições uma por uma.",
-        "exemplo": "form.grdCampos.reset()   # volta ao padrão: 2 colunas"
+        "exemplo": "form.grdCampos.reset()   # volta a como foi desenhada"
       }
     },
     {

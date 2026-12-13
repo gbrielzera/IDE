@@ -6,6 +6,7 @@ escrever atualiza o espelho e acumula uma mudança, enviada à IDE em lote no fi
 
 from __future__ import annotations
 
+import copy
 import re
 from typing import TYPE_CHECKING, Any, Callable
 
@@ -70,6 +71,14 @@ class Event:
         return f"<Event {self.name} de {self.sender._id} {self.args}>"
 
 
+# O que a janela mede do arquivo ou da página em uso: o reset() só zera se o arquivo/endereço voltar a ser outro.
+_MEASURED = {
+    "PdfViewer": ("pageCount",),
+    "AudioPlayer": ("duration", "currentTime", "playing"),
+    "VideoPlayer": ("duration", "currentTime", "playing"),
+    "WebView": ("currentUrl", "title"),
+}
+
 _MEDIA_SOURCE_TYPES = {"Image", "ImageViewer", "AudioPlayer", "VideoPlayer", "PdfViewer"}
 
 
@@ -107,7 +116,7 @@ class _DualError:
 class Component:
     """Um componente do formulário. As propriedades dependem do tipo (veja o painel da IDE)."""
 
-    __slots__ = ("_id", "_type", "_props", "_handlers", "_runtime")
+    __slots__ = ("_id", "_type", "_props", "_handlers", "_runtime", "_initial")
 
     def __init__(self, runtime: "Runtime", comp_id: str, comp_type: str, props: dict[str, Any]) -> None:
         object.__setattr__(self, "_id", comp_id)
@@ -119,6 +128,7 @@ class Component:
             self._props["expandedPaths"] = self._initial_paths()  # mesma regra de components/structures.ts
         if comp_type == "Accordion" and self._props.get("expandedIndexes") is None:
             self._props["expandedIndexes"] = self._initial_expanded()  # mesma regra de components/accordion.ts
+        object.__setattr__(self, "_initial", copy.deepcopy(self._props))  # como foi desenhado: é para onde o reset() volta
 
     # ----- identificação -----
     @property
@@ -286,10 +296,16 @@ class Component:
         self._runtime.send({"type": "command", "id": self._id, "name": "blur"})
 
     def reset(self) -> None:
-        """Volta as propriedades aos valores padrão do tipo. Posição, tamanho e ID não mudam."""
+        """Volta as propriedades a como foram desenhadas no formulário. Posição, tamanho e ID não mudam."""
         self._require("reset")
-        for key, value in defaults(self._type).items():
-            self._set(key, value)
+        origin = "url" if self._type == "WebView" else "source"
+        same_origin = self._props.get(origin) == self._initial.get(origin)
+        for key, default in defaults(self._type).items():
+            if same_origin and key in _MEASURED.get(self._type, ()):
+                continue
+            self._set(key, copy.deepcopy(self._initial.get(key, default)))
+        if self._type == "FileList":
+            self._refresh_infos()
 
     # ----- números (NumericField, Slider, ProgressBar) -----
     def _range(self) -> tuple[float, float]:

@@ -8,9 +8,9 @@ def cadastrar():
         form.txtEmail.value,
         form.cbCidade.selected_item,
     ])
-    form.txtNome.value = ""
-    form.txtEmail.value = ""
-    form.cbCidade.selected_index = -1
+    form.txtNome.reset()   # reset() volta o campo a como foi desenhado
+    form.txtEmail.reset()
+    form.cbCidade.reset()
     form.txtNome.focus()
 
 
