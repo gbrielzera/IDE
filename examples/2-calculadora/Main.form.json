@@ -1,0 +1,101 @@
+{
+  "format": "vform-form",
+  "version": 2,
+  "name": "Main",
+  "title": "Calculadora",
+  "width": 360,
+  "height": 260,
+  "children": [
+    {
+      "uid": "a5a4ffcf-20d6-4136-ad20-cb9cdfe7a3b6",
+      "id": "numA",
+      "type": "NumericField",
+      "x": 24,
+      "y": 24,
+      "width": 120,
+      "height": 28,
+      "props": {
+        "value": 0,
+        "minValue": -1000000,
+        "maxValue": 1000000,
+        "step": 1,
+        "decimals": 2,
+        "readOnly": false,
+        "placeholder": "",
+        "prefix": "",
+        "suffix": "",
+        "showSpinner": true,
+        "allowNegative": true
+      }
+    },
+    {
+      "uid": "096a9f59-f746-4c63-a5ac-55c2022efc49",
+      "id": "cbOperacao",
+      "type": "ComboBox",
+      "x": 152,
+      "y": 24,
+      "width": 56,
+      "height": 28,
+      "props": {
+        "items": [
+          "+",
+          "-",
+          "×",
+          "÷"
+        ],
+        "selectedIndex": 0,
+        "required": false,
+        "errorMessage": "",
+        "validateOnChange": false,
+        "validateOnBlur": true
+      }
+    },
+    {
+      "uid": "fb2c6082-3fae-4aed-b1b0-faf031e4009a",
+      "id": "numB",
+      "type": "NumericField",
+      "x": 216,
+      "y": 24,
+      "width": 120,
+      "height": 28,
+      "props": {
+        "value": 0,
+        "minValue": -1000000,
+        "maxValue": 1000000,
+        "step": 1,
+        "decimals": 2,
+        "readOnly": false,
+        "placeholder": "",
+        "prefix": "",
+        "suffix": "",
+        "showSpinner": true,
+        "allowNegative": true
+      }
+    },
+    {
+      "uid": "d87752ab-bd90-4f73-8d77-a8e712481635",
+      "id": "btnCalcular",
+      "type": "Button",
+      "x": 120,
+      "y": 80,
+      "width": 120,
+      "height": 32,
+      "props": {
+        "text": "Calcular"
+      }
+    },
+    {
+      "uid": "671949dd-9760-4288-b7d4-9cfc5566d92d",
+      "id": "lblResultado",
+      "type": "Label",
+      "x": 24,
+      "y": 144,
+      "width": 312,
+      "height": 32,
+      "props": {
+        "text": "Resultado:",
+        "align": "center"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "format": "vform-project",
+  "version": 1,
+  "name": "Saudacao",
+  "forms": [
+    {
+      "name": "Main",
+      "layout": "Main.form.json",
+      "script": "Main.py"
+    }
+  ]
+}

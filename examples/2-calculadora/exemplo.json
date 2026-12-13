@@ -1,0 +1,11 @@
+{
+  "projeto": "Calculadora",
+  "titulo": "Exemplo 2: Calculadora",
+  "resumo": "Soma, subtrai, multiplica e divide dois números, sem deixar dividir por zero.",
+  "aprende": [
+    "Usar campos numéricos (NumericField), que já entregam um número",
+    "Saber o que foi escolhido numa caixa de seleção (selected_item)",
+    "Tratar um caso que daria erro (divisão por zero)"
+  ],
+  "teste": "Aperte F5, preencha os dois números, escolha a conta e clique em \"Calcular\"."
+}

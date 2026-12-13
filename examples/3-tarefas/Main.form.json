@@ -1,0 +1,82 @@
+{
+  "format": "vform-form",
+  "version": 2,
+  "name": "Main",
+  "title": "Minhas tarefas",
+  "width": 360,
+  "height": 340,
+  "children": [
+    {
+      "uid": "cc7ac770-fed2-4f11-ad8d-b3793b3be1d1",
+      "id": "txtTarefa",
+      "type": "TextField",
+      "x": 24,
+      "y": 24,
+      "width": 208,
+      "height": 28,
+      "props": {
+        "value": "",
+        "placeholder": "Nova tarefa",
+        "readOnly": false,
+        "required": false,
+        "errorMessage": "",
+        "validateOnChange": false,
+        "validateOnBlur": true,
+        "minLength": 0,
+        "maxLength": 0,
+        "validation": "none",
+        "pattern": ""
+      }
+    },
+    {
+      "uid": "fb59e9ed-0d95-42aa-a398-cdc8e4954222",
+      "id": "btnAdicionar",
+      "type": "Button",
+      "x": 240,
+      "y": 24,
+      "width": 96,
+      "height": 28,
+      "props": {
+        "text": "Adicionar"
+      }
+    },
+    {
+      "uid": "fc10e999-2e00-4d74-8b5c-e35b670f7eb7",
+      "id": "lstTarefas",
+      "type": "ListBox",
+      "x": 24,
+      "y": 64,
+      "width": 312,
+      "height": 184,
+      "props": {
+        "items": [],
+        "selectedIndex": -1
+      }
+    },
+    {
+      "uid": "d1f4726a-4271-4849-8924-1eb31a48061e",
+      "id": "btnRemover",
+      "type": "Button",
+      "x": 24,
+      "y": 264,
+      "width": 144,
+      "height": 32,
+      "props": {
+        "text": "Remover marcada"
+      }
+    },
+    {
+      "uid": "09c163c7-4668-45ad-9a5f-5590134dd16e",
+      "id": "lblTotal",
+      "type": "Label",
+      "x": 208,
+      "y": 268,
+      "width": 128,
+      "height": 24,
+      "props": {
+        "text": "Tarefas: 0",
+        "align": "right"
+      }
+    }
+  ]
+}

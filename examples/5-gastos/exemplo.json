@@ -1,0 +1,11 @@
+{
+  "projeto": "Gastos",
+  "titulo": "Exemplo 5: Controle de gastos com gráfico",
+  "resumo": "Lance um gasto por categoria e veja o gráfico e o total se atualizarem.",
+  "aprende": [
+    "Somar valores num dicionário do Python",
+    "Desenhar um gráfico com set_data",
+    "Guardar dados em variáveis do programa enquanto ele está aberto"
+  ],
+  "teste": "Aperte F5, escolha a categoria, digite um valor e clique em \"Lançar\". Repita com outras categorias."
+}

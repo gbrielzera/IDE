@@ -1,0 +1,11 @@
+{
+  "projeto": "Saudacao",
+  "titulo": "Exemplo 1: Saudação",
+  "resumo": "Digite o nome, clique no botão (ou aperte Enter) e o programa cumprimenta você.",
+  "aprende": [
+    "Ler o que foi digitado num campo (form.txtNome.value)",
+    "Escrever num rótulo (form.lblResposta.text)",
+    "Reagir ao clique e à tecla Enter"
+  ],
+  "teste": "Aperte F5, digite um nome e clique em \"Cumprimentar\"."
+}

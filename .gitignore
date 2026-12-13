@@ -11,3 +11,5 @@ playwright-report/
 projetos_teste/
 out-tools/
 release/
+examples/**/tarefas.json
+examples/**/contatos.csv

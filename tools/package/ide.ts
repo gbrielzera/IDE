@@ -25,6 +25,8 @@ await writeFile(join(resources, 'app', 'package.json'), JSON.stringify({ name: '
 await cp(join(root, 'python'), join(resources, 'python'), { recursive: true, filter: (src) => !src.endsWith('__pycache__') })
 await cp(join(root, 'registry'), join(resources, 'registry'), { recursive: true })
 await cp(join(root, 'docs', 'VForm.chm'), join(resources, 'docs', 'VForm.chm'))
+// Exemplos ao lado do .exe (arquivos que o programa grava ao rodar e as fotos do manual não vão).
+await cp(join(root, 'examples'), join(out, 'exemplos'), { recursive: true, filter: (src) => !/(__pycache__|tela\.png|tarefas\.json|contatos\.csv)$/.test(src) })
 await copyPython(await pythonHome(await findPython()), join(resources, 'python-embed'))
 await rename(join(out, 'electron.exe'), join(out, 'VForm IDE.exe'))
 console.log(`IDE ${version} pronta em ${out}`)

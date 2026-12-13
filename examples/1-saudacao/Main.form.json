@@ -1,0 +1,70 @@
+{
+  "format": "vform-form",
+  "version": 2,
+  "name": "Main",
+  "title": "Saudação",
+  "width": 360,
+  "height": 220,
+  "children": [
+    {
+      "uid": "679baf88-d0c3-4bd4-9203-d69af978dec1",
+      "id": "lblPergunta",
+      "type": "Label",
+      "x": 24,
+      "y": 24,
+      "width": 240,
+      "height": 24,
+      "props": {
+        "text": "Qual é o seu nome?",
+        "align": "left"
+      }
+    },
+    {
+      "uid": "b4b9146f-24b7-4f73-9c84-92a42a92357a",
+      "id": "txtNome",
+      "type": "TextField",
+      "x": 24,
+      "y": 56,
+      "width": 200,
+      "height": 28,
+      "props": {
+        "value": "",
+        "placeholder": "Seu nome",
+        "readOnly": false,
+        "required": false,
+        "errorMessage": "",
+        "validateOnChange": false,
+        "validateOnBlur": true,
+        "minLength": 0,
+        "maxLength": 0,
+        "validation": "none",
+        "pattern": ""
+      }
+    },
+    {
+      "uid": "6c007407-791e-466f-b5b3-2115539e62ab",
+      "id": "btnOla",
+      "type": "Button",
+      "x": 232,
+      "y": 56,
+      "width": 104,
+      "height": 28,
+      "props": {
+        "text": "Cumprimentar"
+      }
+    },
+    {
+      "uid": "7e77d574-42e9-4735-8c3f-9cf8ebccf0ec",
+      "id": "lblResposta",
+      "type": "Label",
+      "x": 24,
+      "y": 112,
+      "width": 312,
+      "height": 32,
+      "props": {
+        "text": "",
+        "align": "left"
+      }
+    }
+  ]
+}

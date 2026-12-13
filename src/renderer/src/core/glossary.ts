@@ -107,6 +107,19 @@ export const GUIDES: Guide[] = [
     ]
   },
   {
+    id: 'exemplos',
+    titulo: 'Exemplos prontos',
+    blocos: [
+      { tipo: 'p', texto: 'A IDE vem com 5 programas simples na pasta "exemplos". Abra com Arquivo → Abrir projeto, escolha a pasta do exemplo e aperte F5. No manual (VForm.chm), a seção "Exemplos" mostra a tela, os componentes e o código de cada um.' },
+      { tipo: 'li', texto: '1-saudacao: ler um campo, escrever num rótulo, reagir ao clique e ao Enter.' },
+      { tipo: 'li', texto: '2-calculadora: campos numéricos, caixa de seleção e como evitar a divisão por zero.' },
+      { tipo: 'li', texto: '3-tarefas: lista que acrescenta e remove itens e grava tudo num arquivo.' },
+      { tipo: 'li', texto: '4-contatos: validação de campos, tabela (DataGrid) e exportação para o Excel.' },
+      { tipo: 'li', texto: '5-gastos: soma por categoria com gráfico.' },
+      { tipo: 'p', texto: 'Quer mexer num exemplo? Copie a pasta para os seus documentos antes: reinstalar a IDE substitui os originais.' }
+    ]
+  },
+  {
     id: 'telas',
     titulo: 'Várias telas e navegação',
     blocos: [
@@ -330,6 +343,7 @@ export const NOVIDADES: Novidade[] = [
   {
     titulo: 'Versão atual',
     itens: [
+      'Cinco apps de exemplo (saudação, calculadora, lista de tarefas, cadastro de contatos e controle de gastos), na pasta "exemplos" e no manual, com passo a passo.',
       'A IDE agora tem instalador para Windows (VForm-IDE-Setup), com atalhos e desinstalador; não precisa ter Python nem Node no computador.',
       'Exportar programa (.exe): o projeto vira uma pasta que roda em outro computador, com o Python junto. Veja o guia "Exportar o programa como .exe".',
       'Versão 1.0: DatePicker com formato à escolha (dd/MM/yyyy, MM/dd/yyyy, yyyy-MM-dd...) e calendário com o primeiro dia da semana (domingo ou segunda); e o evento on_resize do formulário, com form.width e form.height.',

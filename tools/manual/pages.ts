@@ -4,6 +4,8 @@ import { allPropDefs, CATALOG, CATALOG_BY_TYPE } from '../../src/renderer/src/co
 import { ATALHOS, COMPONENT_HELP, GUIDES, NOVIDADES, TERMS } from '../../src/renderer/src/core/glossary'
 import { APP_MEMBERS, EVENTS, FORM_EXTRAS, membersOf, toSnake } from '../../src/renderer/src/core/pyapi'
 
+import { changedProps, loadExamples, type Example } from './examples'
+
 export interface Page {
   /** Nome do arquivo dentro do .chm. */
   file: string
@@ -38,6 +40,7 @@ h1 { font-size: 17pt; border-bottom: 2px solid #41618a; padding-bottom: 4px; }
 h2 { font-size: 12.5pt; margin-top: 22px; color: #41618a; }
 pre { background: #e9e8e1; border: 1px solid #9a9990; padding: 7px 10px; font-family: Consolas, "Lucida Console", monospace; font-size: 9.5pt; }
 code { font-family: Consolas, "Lucida Console", monospace; background: #e9e8e1; padding: 0 3px; }
+img { border: 1px solid #9a9990; max-width: 100%; }
 table { border-collapse: collapse; } td, th { border: 1px solid #b5b4aa; padding: 3px 9px; text-align: left; }
 th { background: #e3e3d9; } .nav { margin-top: 28px; font-size: 9pt; color: #63625e; }
 `
@@ -92,6 +95,31 @@ function componentBody(type: string): string {
   return out.join('\n')
 }
 
+function exampleBody(ex: Example): string {
+  const list = (items: string[]): string => `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
+  const rows = ex.form.children.map((n) => {
+    const changes = changedProps(n)
+      .map((c) => `${esc(c.label)}: <code>${esc(c.value)}</code>`)
+      .join('<br>')
+    return `<tr><td>${esc(CATALOG_BY_TYPE[n.type].label)}</td><td><code>${esc(n.id)}</code></td><td>${changes}</td><td>${n.x}, ${n.y}</td><td>${n.width} × ${n.height}</td></tr>`
+  })
+  return [
+    `<p>${esc(ex.resumo)}</p>`,
+    ex.foto ? `<p><img src="exemplo-${ex.slug}.png" alt="${esc(ex.titulo)} em execução"></p>` : '',
+    '<h2>O que você aprende</h2>',
+    list(ex.aprende),
+    '<h2>Abrir o exemplo pronto</h2>',
+    `<p>Use Arquivo → Abrir projeto e escolha a pasta <code>exemplos/${esc(ex.slug)}</code>, dentro da pasta onde a IDE está. Na primeira execução a IDE pergunta se você confia no projeto.</p>`,
+    '<h2>Ou montar do zero</h2>',
+    `<p>Crie um projeto novo. Formulário: título <code>${esc(ex.form.title)}</code>, ${ex.form.width} × ${ex.form.height}. Arraste cada componente abaixo, dê o ID indicado e mude só o que aparece na terceira coluna.</p>`,
+    `<table><tr><th>Componente</th><th>ID</th><th>Mudar no painel</th><th>x, y</th><th>Largura × altura</th></tr>${rows.join('')}</table>`,
+    '<h2>Código</h2>',
+    code(ex.codigo),
+    '<h2>Para testar</h2>',
+    `<p>${esc(ex.teste)}</p>`
+  ].join('\n')
+}
+
 function apiBody(): string {
   const rows = (items: Array<{ name: string; detail: string; doc?: string }>, prefix: string): string =>
     `<table><tr><th>Uso</th><th>O que faz</th></tr>${items
@@ -122,6 +150,8 @@ export function buildPages(): Page[] {
   })
   for (const g of GUIDES)
     pages.push({ file: `guia-${g.id}.html`, title: g.titulo, section: 'Guias', keywords: [g.titulo], html: wrap(g.titulo, guideBody(g.id)) })
+  for (const ex of loadExamples())
+    pages.push({ file: `exemplo-${ex.slug}.html`, title: ex.titulo, section: 'Exemplos', keywords: [ex.titulo, 'exemplo'], html: wrap(ex.titulo, exampleBody(ex)) })
   pages.push({
     file: 'atalhos.html',
     title: 'Atalhos do teclado',

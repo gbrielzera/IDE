@@ -92,7 +92,7 @@ export async function exportProgram(projectDir: string, parentDir: string): Prom
 
   const resources = join(out, 'resources')
   await withoutAsar(async () => {
-    const skipShell = [join(shellDir, 'resources', 'program'), join(shellDir, 'resources', 'docs')]
+    const skipShell = [join(shellDir, 'resources', 'program'), join(shellDir, 'resources', 'docs'), join(shellDir, 'exemplos')]
     await fs.cp(shellDir, out, { recursive: true, filter: (src) => !skipShell.includes(src) && !/^Uninstall .*\.exe$/i.test(basename(src)) })
     if (!app.isPackaged) {
       // Em desenvolvimento o "app" não está empacotado: leva o build e o runtime Python.

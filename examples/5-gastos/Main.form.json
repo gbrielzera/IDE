@@ -1,0 +1,110 @@
+{
+  "format": "vform-form",
+  "version": 2,
+  "name": "Main",
+  "title": "Meus gastos",
+  "width": 520,
+  "height": 440,
+  "children": [
+    {
+      "uid": "928acf70-f242-4c54-b151-01628b14a995",
+      "id": "cbCategoria",
+      "type": "ComboBox",
+      "x": 24,
+      "y": 24,
+      "width": 160,
+      "height": 28,
+      "props": {
+        "items": [
+          "Alimentação",
+          "Transporte",
+          "Lazer",
+          "Contas"
+        ],
+        "selectedIndex": 0,
+        "required": false,
+        "errorMessage": "",
+        "validateOnChange": false,
+        "validateOnBlur": true
+      }
+    },
+    {
+      "uid": "0b19a920-4048-469d-b99a-1a59522ad05c",
+      "id": "numValor",
+      "type": "NumericField",
+      "x": 192,
+      "y": 24,
+      "width": 120,
+      "height": 28,
+      "props": {
+        "value": 0,
+        "minValue": 0,
+        "maxValue": 1000000,
+        "step": 1,
+        "decimals": 2,
+        "readOnly": false,
+        "placeholder": "",
+        "prefix": "R$",
+        "suffix": "",
+        "showSpinner": true,
+        "allowNegative": true
+      }
+    },
+    {
+      "uid": "ef33902c-633f-46c7-b96a-9c13b2a584d7",
+      "id": "btnLancar",
+      "type": "Button",
+      "x": 320,
+      "y": 24,
+      "width": 80,
+      "height": 28,
+      "props": {
+        "text": "Lançar"
+      }
+    },
+    {
+      "uid": "4d7cfddb-8495-4166-a851-309eb57d098d",
+      "id": "btnLimpar",
+      "type": "Button",
+      "x": 408,
+      "y": 24,
+      "width": 88,
+      "height": 28,
+      "props": {
+        "text": "Limpar"
+      }
+    },
+    {
+      "uid": "b0c0b1b6-7d57-489c-a4df-cdb210b2cb75",
+      "id": "chtGastos",
+      "type": "Chart",
+      "x": 24,
+      "y": 72,
+      "width": 472,
+      "height": 304,
+      "props": {
+        "kind": "bar",
+        "title": "Gastos por categoria",
+        "data": [],
+        "showLegend": false,
+        "showGrid": true,
+        "showValues": true,
+        "xAxis": "",
+        "yAxis": ""
+      }
+    },
+    {
+      "uid": "f36af5f6-e381-4a32-87d0-c9b449770871",
+      "id": "lblTotal",
+      "type": "Label",
+      "x": 24,
+      "y": 392,
+      "width": 472,
+      "height": 24,
+      "props": {
+        "text": "Total: R$ 0,00",
+        "align": "right"
+      }
+    }
+  ]
+}

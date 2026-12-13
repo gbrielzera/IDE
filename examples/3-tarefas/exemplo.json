@@ -1,0 +1,11 @@
+{
+  "projeto": "Lista de tarefas",
+  "titulo": "Exemplo 3: Lista de tarefas",
+  "resumo": "Anota tarefas, remove as feitas e guarda tudo num arquivo, para continuarem lá quando o programa abrir de novo.",
+  "aprende": [
+    "Acrescentar e remover itens de uma lista",
+    "Rodar código quando a janela abre (on_load)",
+    "Gravar e ler um arquivo (tarefas.json, na pasta do projeto)"
+  ],
+  "teste": "Aperte F5, escreva uma tarefa e aperte Enter. Pare (Shift+F5), execute de novo: a tarefa continua lá."
+}

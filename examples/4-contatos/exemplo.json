@@ -1,0 +1,11 @@
+{
+  "projeto": "Contatos",
+  "titulo": "Exemplo 4: Cadastro de contatos",
+  "resumo": "Um cadastro com campos obrigatórios, conferência de e-mail, tabela e exportação para o Excel.",
+  "aprende": [
+    "Validação sem código: Obrigatório e \"Regra pronta\" no painel Propriedades",
+    "form.validate() para conferir tudo de uma vez",
+    "Acrescentar linhas numa tabela (DataGrid) e exportar CSV"
+  ],
+  "teste": "Aperte F5 e clique em \"Cadastrar\" sem preencher nada: os erros aparecem. Preencha, cadastre e clique em \"Exportar\"."
+}

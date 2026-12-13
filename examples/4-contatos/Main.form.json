@@ -1,0 +1,166 @@
+{
+  "format": "vform-form",
+  "version": 2,
+  "name": "Main",
+  "title": "Contatos",
+  "width": 560,
+  "height": 420,
+  "children": [
+    {
+      "uid": "134c13e1-ba6e-405f-b79a-8d96f96137b1",
+      "id": "lblNome",
+      "type": "Label",
+      "x": 24,
+      "y": 24,
+      "width": 80,
+      "height": 24,
+      "props": {
+        "text": "Nome",
+        "align": "left"
+      }
+    },
+    {
+      "uid": "46961efa-8828-4de9-9b35-6c6cb23b368d",
+      "id": "txtNome",
+      "type": "TextField",
+      "x": 112,
+      "y": 24,
+      "width": 240,
+      "height": 28,
+      "props": {
+        "value": "",
+        "placeholder": "",
+        "readOnly": false,
+        "required": true,
+        "errorMessage": "",
+        "validateOnChange": false,
+        "validateOnBlur": true,
+        "minLength": 0,
+        "maxLength": 0,
+        "validation": "none",
+        "pattern": ""
+      }
+    },
+    {
+      "uid": "587b04f5-1617-415f-97c8-ad7e947cf2d8",
+      "id": "lblEmail",
+      "type": "Label",
+      "x": 24,
+      "y": 72,
+      "width": 80,
+      "height": 24,
+      "props": {
+        "text": "E-mail",
+        "align": "left"
+      }
+    },
+    {
+      "uid": "bd9df847-5515-420b-8655-eae1e56345ed",
+      "id": "txtEmail",
+      "type": "TextField",
+      "x": 112,
+      "y": 72,
+      "width": 240,
+      "height": 28,
+      "props": {
+        "value": "",
+        "placeholder": "",
+        "readOnly": false,
+        "required": true,
+        "errorMessage": "",
+        "validateOnChange": false,
+        "validateOnBlur": true,
+        "minLength": 0,
+        "maxLength": 0,
+        "validation": "email",
+        "pattern": ""
+      }
+    },
+    {
+      "uid": "727926e5-9987-40d5-aec5-a5977f353477",
+      "id": "lblCidade",
+      "type": "Label",
+      "x": 24,
+      "y": 120,
+      "width": 80,
+      "height": 24,
+      "props": {
+        "text": "Cidade",
+        "align": "left"
+      }
+    },
+    {
+      "uid": "9f6859ae-1ea7-49c4-a07c-ab2b3e3f7208",
+      "id": "cbCidade",
+      "type": "ComboBox",
+      "x": 112,
+      "y": 120,
+      "width": 240,
+      "height": 28,
+      "props": {
+        "items": [
+          "Belo Horizonte",
+          "Recife",
+          "Rio de Janeiro",
+          "São Paulo"
+        ],
+        "selectedIndex": -1,
+        "required": true,
+        "errorMessage": "",
+        "validateOnChange": false,
+        "validateOnBlur": true
+      }
+    },
+    {
+      "uid": "6144ae07-67f1-4322-b8c2-1900010926dc",
+      "id": "btnCadastrar",
+      "type": "Button",
+      "x": 392,
+      "y": 24,
+      "width": 144,
+      "height": 32,
+      "props": {
+        "text": "Cadastrar"
+      }
+    },
+    {
+      "uid": "3ba9c8bf-4456-4e71-b9b7-05f4b2c712ee",
+      "id": "btnExportar",
+      "type": "Button",
+      "x": 392,
+      "y": 72,
+      "width": 144,
+      "height": 32,
+      "props": {
+        "text": "Exportar"
+      }
+    },
+    {
+      "uid": "dcac2b3e-03b5-437b-8e55-882e9a0a441d",
+      "id": "dgContatos",
+      "type": "DataGrid",
+      "x": 24,
+      "y": 176,
+      "width": 512,
+      "height": 216,
+      "props": {
+        "columns": [
+          "Nome",
+          "E-mail",
+          "Cidade"
+        ],
+        "showHeader": true,
+        "sortable": true,
+        "filterable": false,
+        "selectable": true,
+        "selectionMode": "single",
+        "editable": false,
+        "pagination": false,
+        "pageSize": 20,
+        "emptyMessage": "Nenhum contato ainda",
+        "alternatingRows": true,
+        "showGridLines": true
+      }
+    }
+  ]
+}
