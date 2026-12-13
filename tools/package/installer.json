@@ -1,0 +1,19 @@
+{
+  "appId": "br.vform.ide",
+  "productName": "VForm IDE",
+  "electronVersion": "45.2.3",
+  "directories": { "output": "release/instalador" },
+  "win": { "target": "nsis", "signAndEditExecutable": false },
+  "nsis": {
+    "artifactName": "VForm-IDE-Setup-${version}.exe",
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "VForm IDE",
+    "installerLanguages": ["pt_BR"],
+    "language": "1046"
+  },
+  "publish": null
+}

@@ -330,6 +330,7 @@ export const NOVIDADES: Novidade[] = [
   {
     titulo: 'Versão atual',
     itens: [
+      'A IDE agora tem instalador para Windows (VForm-IDE-Setup), com atalhos e desinstalador; não precisa ter Python nem Node no computador.',
       'Exportar programa (.exe): o projeto vira uma pasta que roda em outro computador, com o Python junto. Veja o guia "Exportar o programa como .exe".',
       'Versão 1.0: DatePicker com formato à escolha (dd/MM/yyyy, MM/dd/yyyy, yyyy-MM-dd...) e calendário com o primeiro dia da semana (domingo ou segunda); e o evento on_resize do formulário, com form.width e form.height.',
       'WebView: páginas da internet dentro do formulário, isoladas do programa e só https de sites públicos (domínios podem ser limitados). Veja o guia "WebView".',

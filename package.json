@@ -12,6 +12,7 @@
     "test": "vitest run",
     "manual": "rolldown tools/manual/write.ts -p node -f esm -o out-tools/manual.mjs && node out-tools/manual.mjs",
     "package": "electron-vite build && rolldown tools/package/ide.ts -p node -f esm -o out-tools/package.mjs && node out-tools/package.mjs",
+    "installer": "npm run package && electron-builder --prepackaged \"release/VForm IDE\" --win nsis --config tools/package/installer.json",
     "test:py": "python -m unittest discover -s tests/python -v",
     "test:e2e": "electron-vite build && playwright test"
   },
@@ -22,13 +23,14 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.2.1",
     "electron": "^45.2.3",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.6",
     "vitest": "^5.1.0"
   },
   "dependencies": {
-    "dompurify": "^3.4.17",
+    "dompurify": "3.4.17",
     "immer": "^11.2.9",
     "monaco-editor": "0.57.0",
     "pdfjs-dist": "^6.5.438",
